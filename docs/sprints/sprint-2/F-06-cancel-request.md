@@ -1,6 +1,6 @@
 # Feature contract F-06: Cancel a purchase request
 
-Contract version 1.1, 25 November 2026. Version 1.0 was reviewed in PR #48; this revision records the confirmed decision and the requested boundary and cross-feature checks. It must be reviewed before implementation.
+Contract version 1.2, 25 November 2026. Version 1.0 was reviewed in PR #48; this revision records the confirmed decision and the requested boundary and cross-feature checks. It must be reviewed before implementation.
 
 Linked requirements: FR-05, BR-11, BR-12, BR-17, BR-21, NFR-01, NFR-02, NFR-06, NFR-07, NFR-10. Depends on F-02 and F-03. The proposed BR-21 is recorded in the SRS: only the request owner may cancel a request.
 
@@ -10,6 +10,7 @@ Linked requirements: FR-05, BR-11, BR-12, BR-17, BR-21, NFR-01, NFR-02, NFR-06, 
 |---|---|---|
 | 1.0 | 25 November 2026 | Initial contract proposed in PR #48. |
 | 1.1 | 25 November 2026 | Confirmed DRAFT/SUBMITTED decision; aligned errors with the existing API; added decision-race, atomicity, same-origin, boundary and cross-feature checks; documented existing CANCELLED enums and baseline updates. |
+| 1.2 | 29 November 2026 | Release integration (INT-01): a user who is now an administrator gets 404 when cancelling their own earlier request, as BR-12 makes the administrator read only. Tested by TEST-INT-01 and CT-INT-01. |
 
 ## 1. Feature design
 

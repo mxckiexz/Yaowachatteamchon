@@ -1,0 +1,42 @@
+
+ RUN  v2.1.9 /Users/aphisamai/Downloads/buyflow-f10/client
+
+stderr | tests/requests/uat-defects.test.tsx > Lab 6 UAT defects (component) > CT-L6-01 / DEF-03 (#69): an administrator who owns a draft sees it read-only, with no edit form and no Submit button
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ❯ tests/requests/uat-defects.test.tsx (3 tests | 1 failed) 186ms
+   × Lab 6 UAT defects (component) > CT-INT-01 / DEF-03 (#69): an administrator who owns a draft is not offered Cancel 24ms
+     → expect(element).not.toBeInTheDocument()
+
+expected document not to contain element, found <button
+  class="btn btn-outline-danger"
+>
+  Cancel request
+</button> instead
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/requests/uat-defects.test.tsx > Lab 6 UAT defects (component) > CT-INT-01 / DEF-03 (#69): an administrator who owns a draft is not offered Cancel
+Error: expect(element).not.toBeInTheDocument()
+
+expected document not to contain element, found <button
+  class="btn btn-outline-danger"
+>
+  Cancel request
+</button> instead
+ ❯ tests/requests/uat-defects.test.tsx:64:74
+     62|     renderAt("/requests/8");
+     63|     expect(await screen.findByTestId("total")).toBeInTheDocument();
+     64|     expect(screen.queryByRole("button", { name: "Cancel request" })).n…
+       |                                                                          ^
+     65|   });
+     66| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  14:45:39
+   Duration  1.19s (transform 160ms, setup 75ms, collect 230ms, tests 186ms, environment 421ms, prepare 85ms)
+

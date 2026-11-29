@@ -1,6 +1,6 @@
 # PurchaseFlow Traceability Matrix
 
-Version 2.22. Requirement, feature or responsibility, sprint, acceptance criteria and test references. Sprint 1 actual results are in `docs/sprints/sprint-1/results.md`; Sprint 2 results are in `docs/sprints/sprint-2/results.md`; Sprint 3 results are in `docs/sprints/sprint-3/results.md`. F-07 server and browser tests are executed at commit `fc0189f`; F-08, F-09, F-10, F-11 and F-12 are implemented and merged into `staging`. F-13 API and browser tests are executed at `c537b70`; remaining red/full-server/migration evidence is tracked there. F-17 is implemented on branch `feature/F-17-reports`, pending review and merge.
+Version 2.23. Requirement, feature or responsibility, sprint, acceptance criteria and test references. Sprint 1 actual results are in `docs/sprints/sprint-1/results.md`; Sprint 2 results are in `docs/sprints/sprint-2/results.md`; Sprint 3 results are in `docs/sprints/sprint-3/results.md`. F-07 server and browser tests are executed at commit `fc0189f`; F-08, F-09, F-10, F-11 and F-12 are implemented and merged into `staging`. F-13 API and browser tests are executed at `c537b70`; remaining red/full-server/migration evidence is tracked there. F-17 is implemented on branch `feature/F-17-reports`, pending review and merge.
 
 | Requirement | Feature or responsibility | Sprint | AC | Tests / results |
 |---|---|---|---|---|
@@ -43,7 +43,7 @@ Version 2.22. Requirement, feature or responsibility, sprint, acceptance criteri
 | BR-09 | F-03 | 1 | AC-25 | TEST-38 |
 | BR-10 | F-02 | 1 | AC-17 | TEST-24 |
 | BR-11 | F-02, F-03, F-04, F-06, F-11 | 1, 2 | AC-18, AC-24, AC-25, AC-36, AC-60, AC-162 | TEST-26, 36, 37, 54, 57, 95, 191 |
-| BR-12 | F-04, F-06, F-08, F-09, F-10, F-11, F-12, F-13, F-17, F-14 | 1, 2, 3 | AC-35, AC-37, AC-70, AC-73, AC-102, AC-112, AC-115, AC-116, AC-129, AC-131, AC-147, AC-149, AC-150, AC-167, AC-172, AC-189, AC-202, AC-204, AC-216, AC-300, AC-301, AC-302, AC-307, AC-320, AC-328, AC-332 | TEST-55, 56, 58, 103, 104, 134, 144, 146, 147, 160, 162, 178, 180, 181, 196, 201, 220, 233, 235, 247, 331, 332, 333, 338, 351, 359, 363 |
+| BR-12 | F-04, F-06, F-08, F-09, F-10, F-11, F-12, F-13, F-17, F-14 | 1, 2, 3 | AC-35, AC-37, AC-70, AC-73, AC-102, AC-112, AC-115, AC-116, AC-129, AC-131, AC-147, AC-149, AC-150, AC-167, AC-172, AC-189, AC-202, AC-204, AC-216, AC-300, AC-301, AC-302, AC-307, AC-320, AC-328, AC-332 | TEST-55, 56, 58, 103, 104, 134, 144, 146, 147, 160, 162, 178, 180, 181, 196, 201, 220, 233, 235, 247, 331, 332, 333, 338, 351, 359, 363; TEST-INT-01, TEST-INT-02 (release integration, `docs/sprints/release/`) |
 | BR-13 | F-01, F-05 | 1 | AC-07, AC-40 | TEST-10, 11, 63 |
 | BR-14 | F-02 | 1 | AC-15 | TEST-22 |
 | BR-15 | F-02, F-17 | 1, 3 | AC-14, AC-304, AC-306 | TEST-21, 34, 335, 337 |
@@ -54,10 +54,10 @@ Version 2.22. Requirement, feature or responsibility, sprint, acceptance criteri
 | BR-20 | F-14 | 3 | AC-321 to AC-324, AC-326 | TEST-352 to 355, 357 (planned) |
 | BR-21 | F-06 | 2 | AC-58 to AC-73 | TEST-93 to TEST-105 |
 | BR-22 | F-09 | 2 | AC-117 to AC-123 | TEST-148 to TEST-154 |
-| BR-23 | F-09 | 2 | AC-124 to AC-127, AC-132, AC-137 | TEST-155 to 158, 163, 168 |
-| BR-24 | F-10 | 2 | AC-141 to AC-146 | TEST-172 to TEST-177 |
+| BR-23 | F-09 | 2 | AC-124 to AC-127, AC-132, AC-137 | TEST-155 to 158, 163, 168; TEST-INT-02 (release integration, `docs/sprints/release/`) |
+| BR-24 | F-10 | 2 | AC-141 to AC-146 | TEST-172 to TEST-177; TEST-INT-03 (release integration, `docs/sprints/release/`) |
 | BR-25 | F-10 | 2 | AC-152, AC-153 | TEST-183, 184 |
-| BR-26 | F-11 | 2 | AC-160 to AC-179 | TEST-191 to TEST-208 |
+| BR-26 | F-11 | 2 | AC-160 to AC-179 | TEST-191 to TEST-208; TEST-INT-04 (release integration, `docs/sprints/release/`) |
 | BR-27 | F-12 | 2 | AC-180 to AC-187 | TEST-211 to TEST-218 |
 | BR-28 | F-12 | 2 | AC-188 to AC-192 | TEST-219 to TEST-223 |
 | BR-29 | F-13, F-14 | 3 | AC-201 to AC-221, AC-322, AC-325 | TEST-232 to TEST-252 (partial execution; gaps recorded in Sprint 3 results); TEST-353, 356 (planned) |

@@ -1,6 +1,6 @@
 # Feature contract F-10: Comments
 
-Contract version 1.1, 27 November 2026. Contract only, for review before implementation. Tracks Issue #59 and implements FR-20.
+Contract version 1.2, 27 November 2026. Contract only, for review before implementation. Tracks Issue #59 and implements FR-20.
 
 Linked requirements: FR-20, BR-12, BR-24, BR-25, NFR-01, NFR-02, NFR-04, NFR-05, NFR-07, NFR-09 and NFR-10. Depends on F-04 for the visibility rules. It does not depend on F-09.
 
@@ -10,6 +10,7 @@ Linked requirements: FR-20, BR-12, BR-24, BR-25, NFR-01, NFR-02, NFR-04, NFR-05,
 |---|---|---|
 | 1.0 | 27 November 2026 | Initial F-10 contract proposed for review. |
 | 1.1 | 27 November 2026 | Review of Pull Request 60: AC-143 and TEST-174 now also require approver comments on another user's request in every status an approver can see. |
+| 1.2 | 29 November 2026 | Release integration (INT-02): invisible format characters are removed at both ends and do not count, as in DEF-02. Tested by TEST-INT-03. |
 
 ## 1. Feature design
 
