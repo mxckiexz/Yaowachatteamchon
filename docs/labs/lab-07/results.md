@@ -1,7 +1,8 @@
 # Lab 7 results: reopen rejected requests
 
-Status on 30 November 2026: **implemented on a local branch; not reviewed, not run in CI, not merged and not
-deployed.** The maintained scope is **NOT READY**. Parts C and D of the worksheet are not written here.
+Status on 30 November 2026: **implemented on branch `feature/lab7-reopen-rejected`; at the time of writing not
+reviewed, not merged and not deployed. Review and CI results are recorded in the Pull Request.** The maintained
+scope is **NOT READY**. Parts C and D of the worksheet are not written here.
 
 Two worksheet conditions are not met:
 
@@ -119,7 +120,7 @@ Taken by a temporary browser script at `5a8969d` on a local test database with s
 | Item | Owner |
 |---|---|
 | Instructor or TA approval, or a written statement that it is missing | team |
-| Push, Pull Request, partner review, CI, merge into `staging` | team |
+| Partner review, a passing CI run and merge of the Pull Request into `staging` | team |
 | Reviewed release to `main` that keeps the Lab 6 fix, GCP deployment, checks of the changed and preserved behaviour | team |
 | Part C metrics, Part D readiness and retrospective, contributions, AI-use declaration, submission PDF | team |
 | When F-16 is implemented, a reopen must also clear `decidedByDelegateId` (F-16 contract) | whoever implements the second of the two |
