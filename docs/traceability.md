@@ -1,6 +1,6 @@
 # PurchaseFlow Traceability Matrix
 
-Version 2.21. Requirement, feature or responsibility, sprint, acceptance criteria and test references. Sprint 1 actual results are in `docs/sprints/sprint-1/results.md`; Sprint 2 results are in `docs/sprints/sprint-2/results.md`; Sprint 3 F-13 results are in `docs/sprints/sprint-3/results.md`. F-13 API and browser tests are executed at `c537b70`; remaining red/full-server/migration evidence is tracked there. F-17 is a planned contract in this branch.
+Version 2.22. Requirement, feature or responsibility, sprint, acceptance criteria and test references. Sprint 1 actual results are in `docs/sprints/sprint-1/results.md`; Sprint 2 results are in `docs/sprints/sprint-2/results.md`; Sprint 3 results are in `docs/sprints/sprint-3/results.md`. F-07 server and browser tests are executed at commit `fc0189f`; F-08, F-09, F-10, F-11 and F-12 are implemented and merged into `staging`. F-13 API and browser tests are executed at `c537b70`; remaining red/full-server/migration evidence is tracked there. F-17 is implemented on branch `feature/F-17-reports`, pending review and merge.
 
 | Requirement | Feature or responsibility | Sprint | AC | Tests / results |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@ Version 2.21. Requirement, feature or responsibility, sprint, acceptance criteri
 | FR-24 | F-14 | 3 | AC-321 to AC-336 | TEST-352 to TEST-367 (planned) |
 | FR-25 | F-15 | 3 | planned | planned |
 | FR-26 | F-16 | 3 | planned | planned |
-| FR-27 | F-17 | 3 | AC-300 to AC-320 | TEST-331 to TEST-351 (planned) |
+| FR-27 | F-17 | 3 | AC-300 to AC-320 | TEST-331 to TEST-351 |
 | FR-28 | F-18 | 3 | planned | planned |
 | BR-01 | F-02 | 1 | AC-14 | TEST-18, 34 |
 | BR-02 | F-02 | 1 | AC-14 | TEST-18, 34 |
@@ -61,8 +61,8 @@ Version 2.21. Requirement, feature or responsibility, sprint, acceptance criteri
 | BR-27 | F-12 | 2 | AC-180 to AC-187 | TEST-211 to TEST-218 |
 | BR-28 | F-12 | 2 | AC-188 to AC-192 | TEST-219 to TEST-223 |
 | BR-29 | F-13, F-14 | 3 | AC-201 to AC-221, AC-322, AC-325 | TEST-232 to TEST-252 (partial execution; gaps recorded in Sprint 3 results); TEST-353, 356 (planned) |
-| BR-40 | F-17 | 3 | AC-300 to AC-305, AC-307, AC-308, AC-312, AC-320 | TEST-331 to 336, 338, 339, 343, 351 (planned) |
-| BR-41 | F-17 | 3 | AC-310 | TEST-341 (planned) |
+| BR-40 | F-17 | 3 | AC-300 to AC-305, AC-307, AC-308, AC-312, AC-320 | TEST-331 to 336, 338, 339, 343, 351 |
+| BR-41 | F-17 | 3 | AC-310 | TEST-341 |
 | BR-42 | F-14 | 3 | AC-321 to AC-331 | TEST-352 to 362 (planned) |
 | NFR-01 | F-01, F-06, F-07, F-08, F-09, F-10, F-11, F-12, F-13, F-17, F-14 | 1, 2, 3 | AC-08, AC-26, AC-34, AC-37, AC-39, AC-68, AC-84, AC-105, AC-114, AC-126, AC-127, AC-146 to AC-148, AC-168, AC-193, AC-202, AC-307, AC-328 | TEST-12, 39, 53, 58, 62, 101, 116, 137, 145, 157, 158, 177 to 179, 197, 224, 233, 338, 359 |
 | NFR-02 | F-04, F-06, F-07, F-08, F-09, F-10, F-11, F-12, F-13, F-17, F-14 | 1, 2, 3 | AC-35, AC-70, AC-73, AC-80, AC-84, AC-102, AC-103, AC-106, AC-112, AC-126, AC-129, AC-131, AC-147, AC-149, AC-150, AC-167, AC-172, AC-188, AC-189, AC-191, AC-216, AC-300, AC-301, AC-307, AC-311, AC-328, AC-332 | TEST-55, 56, 103, 104, 112, 116, 134, 135, 138, 144, 157, 160, 162, 167, 178, 180, 181, 196, 201, 219, 220, 222, 247, 331, 332, 338, 342, 359, 363 |
@@ -82,4 +82,4 @@ Version 2.21. Requirement, feature or responsibility, sprint, acceptance criteri
 
 F-11 final verification at commit `8ca0b20`: server TEST-191 to TEST-199 and browser TEST-200 to TEST-205 passed. Red/green and full-suite output are recorded in `docs/sprints/sprint-2/tdd/` and `docs/sprints/sprint-2/test-output/`. F-13 implementation is in progress: API TEST-232 to TEST-247 and TEST-251 to TEST-252 pass, and browser TEST-248 to TEST-250 pass at the current branch. Red-run, full-server output and migration evidence remain pending; the known coverage gaps are recorded in `docs/sprints/sprint-3/results.md`.
 
-F-07 server tests TEST-106 to TEST-118 and TEST-124 to TEST-128 (18 passed) and browser tests TEST-119 to TEST-123 and TEST-129 to TEST-131 (8 passed) have executed at commit `fc0189f`. F-08 tests TEST-132 to TEST-147 are implemented and recorded in `docs/sprints/sprint-2/results.md`; the server and client suites are green and the Playwright run is recorded there. F-09 AC-117 to AC-140 are implemented, TEST-148 to TEST-171 passed, and the branch was merged into `staging` (merge commit `7d50cdc`). F-10 AC-141 to AC-159 are implemented, TEST-172 to TEST-190 passed, and the branch was merged into `staging` (merge commit `f7dd9d7`). F-11 AC-160 to AC-179 (TEST-191 to TEST-208) are implemented, verified at commit `8ca0b20` and merged into `staging` (merge commit `301a65c`). F-12 AC-180 to AC-200 are implemented, TEST-211 to TEST-231 passed at commit `41ec23e`, and merged into `staging` (merge commit `d2f3067`). F-13 implementation is in progress as described above. The F-17 contract (AC-300 to AC-320, TEST-331 to TEST-351) is proposed for review; implementation has not started. The F-14 contract (AC-321 to AC-336, TEST-352 to TEST-367) is proposed for review; implementation has not started. F-15, F-16, F-18 and F-19 remain planned because they have not started. This is planned, not forgotten.
+F-07 server tests TEST-106 to TEST-118 and TEST-124 to TEST-128 (18 passed) and browser tests TEST-119 to TEST-123 and TEST-129 to TEST-131 (8 passed) have executed at commit `fc0189f`. F-08 tests TEST-132 to TEST-147 are implemented and recorded in `docs/sprints/sprint-2/results.md`; the server and client suites are green and the Playwright run is recorded there. F-09 AC-117 to AC-140 are implemented, TEST-148 to TEST-171 passed, and the branch was merged into `staging` (merge commit `7d50cdc`). F-10 AC-141 to AC-159 are implemented, TEST-172 to TEST-190 passed, and the branch was merged into `staging` (merge commit `f7dd9d7`). F-11 AC-160 to AC-179 (TEST-191 to TEST-208) are implemented, verified at commit `8ca0b20` and merged into `staging` (merge commit `301a65c`). F-12 AC-180 to AC-200 are implemented, TEST-211 to TEST-231 passed at commit `41ec23e`, and merged into `staging` (merge commit `d2f3067`). F-13 implementation is in progress as described above. F-17 AC-300 to AC-320 are implemented and TEST-331 to TEST-351 passed at commit `fde6754` on branch `feature/F-17-reports`, pending review and merge; the manual spreadsheet check of its Definition of Done passed on 29 November 2026. Results are in `docs/sprints/sprint-3/results.md`. The F-14 contract (AC-321 to AC-336, TEST-352 to TEST-367) is approved and merged into `staging`; implementation has not started. F-15, F-16, F-18 and F-19 remain planned because they have not started. This is planned, not forgotten.
