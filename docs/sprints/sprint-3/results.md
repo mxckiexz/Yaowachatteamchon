@@ -66,3 +66,11 @@ Known limitations:
 - Exports are not recorded (a later audit log, F-18, may add this).
 - There is no schema change, so no migration check. No production deployment has been performed.
 - The report page has no separate client unit tests; its behaviour is covered by the browser tests.
+
+## Combined run: F-13 and F-17
+
+Merge commit `ea29398` (`staging` at `45f8f05` merged into `feature/F-17-reports`), 29 November 2026, on a new local PostgreSQL database with all migrations applied. This is the first run with F-13 and F-17 together.
+
+Full local suites: server 234 passed, client 17 passed, full Playwright 61 passed; type check and build of server and client passed. Raw output is in `test-output/merge-f13-f17-server.txt`, `test-output/merge-f13-f17-client.txt` and `test-output/merge-f13-f17-playwright.txt`.
+
+The server output is a full-suite run that includes the F-13 tests. The F-13 section above is left for its author to update. This run does not close the F-13 coverage gaps, and it is not a migration run on existing data.
