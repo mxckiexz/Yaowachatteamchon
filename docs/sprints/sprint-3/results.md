@@ -80,3 +80,42 @@ Merge commit `ea29398` (`staging` at `45f8f05` merged into `feature/F-17-reports
 Full local suites: server 234 passed, client 17 passed, full Playwright 61 passed; type check and build of server and client passed. Raw output is in `test-output/merge-f13-f17-server.txt`, `test-output/merge-f13-f17-client.txt` and `test-output/merge-f13-f17-playwright.txt`.
 
 The server output is a full-suite run that includes the F-13 tests. The F-13 section above is left for its author to update. This run does not close the F-13 coverage gaps, and it is not a migration run on existing data.
+
+## F-14 Approval by amount
+
+Implementation commit: `c8da87e`, on branch `feature/F-14-approval-by-amount`; not reviewed or merged yet. Contract: `F-14-approval-by-amount.md` v1.1. Run date: 29 November 2026, on a new local PostgreSQL database.
+
+**Order of work.** The contract requires F-13 and F-17 in `staging` before F-14 is implemented. Work started at 14:09 on 29 November 2026 on a branch made from the F-17 branch (`ac2cbb1`). F-17 (#80) was merged at 14:16. The files of `staging` after that merge (`61361dd`) are identical to `ac2cbb1`, and the branch was then moved onto `staging`. So the work began about 7 minutes before the condition was met.
+
+| AC | Implementation | Test | Actual result | Commit |
+|---|---|---|---|---|
+| AC-321 | `requiredApprovalSteps` in satang | TEST-352 | Passed: 10,000.00 needs 0, 10,000.01 and 100,000.00 need 2, 100,000.01 needs 3, also from several units | `c8da87e` |
+| AC-322 | No minimum up to 10,000.00 | TEST-353 | Passed: empty chain, 1 and 5 steps (passed before the feature too: unchanged behaviour) | `c8da87e` |
+| AC-323 | Check in the submit transaction | TEST-354 | Passed: exact body; request, history, steps and notifications unchanged | `c8da87e` |
+| AC-324 | Three-step band | TEST-355 | Passed: 0 to 2 refused, 3 to 5 accepted | `c8da87e` |
+| AC-325 | F-13 activation after the check | TEST-356 | Passed (passed before the feature too: unchanged behaviour) | `c8da87e` |
+| AC-326 | Stored total read at submit | TEST-357 | Passed: a total sent by the client changed nothing | `c8da87e` |
+| AC-327 | Same check after a return | TEST-358 | Passed | `c8da87e` |
+| AC-328 | Order of checks | TEST-359 | Passed: 404, 409, `INCOMPLETE`, amount rule, then `APPROVER_IN_USE` | `c8da87e` |
+| AC-329 | Check after the row lock | TEST-360 | Passed: 34 timed rounds and 2 cases that hold the lock | `c8da87e` |
+| AC-330 | Chain update unchanged | TEST-361 | Passed (passed before the feature too: unchanged behaviour) | `c8da87e` |
+| AC-331 | No check on already submitted requests | TEST-362 | Passed: approve, reject, return; the rule applied to the new submit | `c8da87e` |
+| AC-332 | Field on draft detail only | TEST-363 | Passed | `c8da87e` |
+| AC-333 | Notice on the detail page | TEST-364 | Passed in the browser | `c8da87e` |
+| AC-334 | Server message in the submit alert | TEST-365 | Passed in the browser; unsaved text was kept | `c8da87e` |
+| AC-335 | Keyboard, text, layout | TEST-366 | Passed: keyboard submit, no new live region, 375, 768 and 1280 px, axe found no serious or critical violation | `c8da87e` |
+| AC-336 | Nothing stored on refusal | TEST-367 | Passed | `c8da87e` |
+
+Full local suites at commit `c8da87e`: server 248 passed, client 17 passed, full Playwright 64 passed; type check and build of server and client passed. Raw output is in `test-output/server-f14-full-vitest.txt`, `test-output/client-f14.txt` and `test-output/browser-f14-full-playwright.txt`. CI does not run Playwright. The F-14 server file also passed 10 times in a row and the F-14 browser file 5 times in a row.
+
+**Two older browser tests changed.** In the first full run with the feature, TEST-71 (AC-23) and TEST-88 (AC-53) failed, because each submitted a request above 10,000.00 baht without a chain, which BR-42 now refuses (`test-output/browser-f14-before-old-test-update.txt`; that run was made before the commit). Only their prices or quantity were lowered, so that they stay at 10,000.00 or less. What they check is unchanged, and TEST-88 now also checks that its submit answers 200.
+
+Checks of the tests: the code was broken on purpose 22 times, one rule at a time, and each break made at least one F-14 test fail. Server (13): check moved before the transaction, submit without the row lock, total read before the lock, 10,000.00 needing 2, 100,000.00 needing 3, top band needing 2, one step too few accepted, the exact number refused, approver check first, field on every status, field in every response, wrong `configuredSteps`, status 409. User interface (9): unsaved choices counted, no sentence for the owner, that sentence when the chain is long enough, notice when no step is needed, notice hidden from the administrator, notice after the submit button, notice as a live region, submit button disabled, refusal not an alert. Moving the check before the transaction and removing the lock were each repeated 5 times and caught every time, by the timed rounds and by the lock cases of TEST-360. The source was restored after each run.
+
+Known limitations:
+
+- The demo data has two approver accounts, so a request above 100,000.00 baht can be submitted only after a third account gets the approver role.
+- The administrator is not told that a draft needs steps.
+- The notice is not shown on the **New request** form before the draft is saved.
+- There is no schema change, so no migration check. No production deployment has been performed.
+- The notice has no separate client unit tests; it is covered by the browser tests.
