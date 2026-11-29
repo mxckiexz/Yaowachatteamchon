@@ -49,7 +49,8 @@ export default function RequestDetail() {
   if (!request || !user) return <p>Loading...</p>;
 
   const isOwner = request.requester.id === user.id;
-  const canEdit = isOwner && request.status === "DRAFT";
+  // DEF-03 (UAT #69): the administrator only reads requests, even a draft they created before a promotion.
+  const canEdit = isOwner && request.status === "DRAFT" && user.role !== "ADMIN";
   const canCancel = isOwner && (request.status === "DRAFT" || request.status === "SUBMITTED");
   const currentStep = request.approvalSteps?.find((step) => step.status === "CURRENT");
   const hasApprovalChain = (request.approvalSteps?.length ?? 0) > 0;
@@ -62,7 +63,8 @@ export default function RequestDetail() {
   return (
     <>
       <div className="d-flex align-items-center gap-3 flex-wrap mb-2">
-        <h1 className="h4 mb-0">{request.requestNumber}: {request.itemName}</h1>
+        {/* DEF-01 (UAT #67): text-break lets a long unbroken item name wrap instead of widening the page. */}
+        <h1 className="h4 mb-0 text-break">{request.requestNumber}: {request.itemName}</h1>
         <StatusBadge status={request.status} />
       </div>
       <p className="text-muted mb-1">Requested by {request.requester.name} on {formatDateTime(request.createdAt)}</p>
