@@ -8,6 +8,7 @@ CREATE TABLE "Department" (
   CONSTRAINT "Department_pkey" PRIMARY KEY ("id")
 );
 CREATE UNIQUE INDEX "Department_code_key" ON "Department"("code");
+CREATE UNIQUE INDEX "Department_code_lower_key" ON "Department"(LOWER("code"));
 ALTER TABLE "User" ADD COLUMN "departmentId" INTEGER;
 INSERT INTO "Department" ("code", "name", "isActive", "updatedAt") VALUES ('GENERAL', 'General', true, CURRENT_TIMESTAMP);
 UPDATE "User" SET "departmentId" = (SELECT "id" FROM "Department" WHERE "code" = 'GENERAL');
