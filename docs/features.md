@@ -1,6 +1,6 @@
 # PurchaseFlow Feature Inventory
 
-Version 2.2. Every baseline FR, BR and NFR is covered by a feature (F-xx) or a system responsibility (R-xx). F-15 is implemented and pending pull-request review; its evidence and remaining coverage gaps are recorded in Sprint 3 results.
+Version 2.3. Every baseline FR, BR and NFR is covered by a feature (F-xx) or a system responsibility (R-xx). F-15 is implemented and pending pull-request review; its evidence and remaining coverage gaps are recorded in Sprint 3 results.
 
 ## 1. Features
 
@@ -21,7 +21,7 @@ Version 2.2. Every baseline FR, BR and NFR is covered by a feature (F-xx) or a s
 | F-13 | Multi-step approval | An administrator configures an ordered approval chain; a request advances through distinct approvers one step at a time. | FR-23, BR-19, BR-29, NFR-01, NFR-02, NFR-04, NFR-05, NFR-07, NFR-09, NFR-10 | F-03, F-04, F-06, F-11, F-12 | 3 |
 | F-14 | Approval by amount | The total decides how many approval steps a request needs before it can be submitted: none up to 10,000.00 baht, 2 up to 100,000.00 baht, 3 above. | FR-24, BR-05, BR-12, BR-17, BR-20, BR-29, BR-42, NFR-01, NFR-02, NFR-04, NFR-05, NFR-06, NFR-07, NFR-10 | F-02, F-04, F-06, F-11, F-12, F-13, F-17 | 3 |
 | F-15 | Departments | Every user belongs to one active department. Administrators manage departments and assign another user's department; department membership does not change request visibility or approval in this feature. | FR-25, BR-12, BR-13, BR-16, BR-45, BR-46, NFR-01, NFR-02, NFR-04, NFR-05, NFR-07, NFR-09, NFR-10 | F-01, F-04, F-05 | 3 |
-| F-16 | Delegation | An approver delegates approval. | FR-26 | F-13 | 3 |
+| F-16 | Delegation | An approver lets another approver decide their approval steps for a period of at most 30 days; the delegate never decides two steps of one request. | FR-26, BR-07, BR-12, BR-17, BR-19, BR-26, BR-27, BR-29, BR-43, BR-44, NFR-01, NFR-02, NFR-04, NFR-05, NFR-06, NFR-07, NFR-09, NFR-10 | F-03, F-04, F-05, F-11, F-12, F-13, F-17 | 3 |
 | F-17 | Reports and export | Every role sees counts and amounts by status and category of the requests it may see, filtered by date, status and category, and exports them as CSV. | FR-27, BR-05, BR-12, BR-15, BR-40, BR-41, NFR-01, NFR-02, NFR-04, NFR-05, NFR-07, NFR-09, NFR-10 | F-02, F-04, F-06, F-11 | 3 |
 | F-18 | Audit log | An audit log of important actions. | FR-28 | F-05 | 3 |
 | F-19 | Accessibility and responsive hardening | Fix remaining accessibility and layout problems found by tests and UAT. | NFR-05, NFR-10 | all UI | 3 |
