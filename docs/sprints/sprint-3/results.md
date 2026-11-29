@@ -24,6 +24,19 @@ The API tests cover configuration, visibility, validation, submit snapshotting, 
 - Browser F-13 test source: `e2e/requests/multi-step-approval.spec.ts`.
 - Raw Playwright output: `docs/sprints/sprint-3/test-output/browser-f13-playwright.txt` (56 passed). Full-server output, migration evidence and staging red runs remain pending and must be captured before merge.
 
+## F-15 Departments
+
+Implementation commit: `6c902c3`; UI focus fix commit: `ee0a9bc`; test/evidence commit: pending.
+
+| Acceptance criteria | Test | Actual result |
+|---|---|---|
+| AC-389 to AC-398 | TEST-389 to TEST-398 | Server targeted suite: 15 tests passed, including migration assignment, validation, safe responses, locking and race checks. |
+| AC-399 to AC-403 | TEST-399 to TEST-403 | Browser targeted suite: 5 passed; admin access, validation, keyboard focus/status, user-row department select, responsive widths and axe checks. |
+
+Raw targeted server output: `test-output/server-f15-vitest.txt`; raw browser output: `test-output/browser-f15-playwright.txt`. Full server output: `test-output/server-f15-full-vitest.txt` (263 passed). Full Playwright output: `test-output/browser-f15-full-playwright.txt` (63 passed, 1 pre-existing flaky TEST-249 failure). Client output: `test-output/client-f15-full-vitest.txt` (17 passed and build passed). Red outputs against `origin/staging` are `tdd/F-15-red-server.txt` (14 failed, 1 unchanged test passed) and `tdd/F-15-red-browser.txt`. Migration evidence is `test-output/migration-f15-existing-data.txt`.
+
+The F-15 tests were written before implementation. The targeted red run against staging failed for all feature-specific cases, while the unchanged migration baseline check passed. The migration evidence records matching before/after row counts and MD5 checksums for the existing tables; `prisma migrate deploy` reported no pending migrations.
+
 ## F-17 Reports and export
 
 Implementation commit: `fde6754`. Contract: `F-17-reports-and-export.md` v1.1. Run date: 29 November 2026, on a local PostgreSQL database.

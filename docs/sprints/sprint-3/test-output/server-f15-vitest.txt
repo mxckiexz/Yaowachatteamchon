@@ -1,0 +1,17 @@
+
+> purchaseflow-server@1.0.0 test
+> vitest run tests/f15/departments.test.ts
+
+
+ RUN  v2.1.9 C:/Users/Thanwarat/OneDrive/KMUTT/cpe/CPE334/Yaowachatteamchon/server
+
+ ✓ tests/f15/departments.test.ts (15 tests) 3829ms
+   ✓ F-15 departments > TEST-394 / AC-394: department responses contain only safe fields 367ms
+   ✓ F-15 departments > TEST-395 / AC-395: assignment returns the safe department in login, me and list 766ms
+   ✓ F-15 departments > TEST-399 / AC-399: only administrators can access department administration 670ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  22:12:55
+   Duration  4.99s (transform 243ms, setup 0ms, collect 696ms, tests 3.83s, environment 0ms, prepare 169ms)
+
