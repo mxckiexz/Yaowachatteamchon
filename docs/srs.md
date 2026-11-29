@@ -192,6 +192,5 @@ NFR-01 to NFR-08 are those of the proposal, with measurable targets and a verifi
 | 2.7 | 2026-11-28 | Revised F-13 baseline: administrator-only configuration, legacy empty chains, current-approver return, step storage/reset, and stepped notification/history rules. |
 | 2.8 | 2026-11-28 | Added BR-40 and BR-41 for F-17 reports and export. Reason: FR-27 did not define who may see what in a report or how an export file is kept safe. BR-30 to BR-39 are left for other Sprint 3 features. |
 | 2.9 | 2026-11-29 | Added BR-42, the thresholds of BR-20, for F-14 approval by amount, and limited the empty chain of BR-29 to totals that need no steps. Reason: BR-20 left the thresholds to the Sprint 3 contract. |
-| 3.0 | 2026-11-29 | Lab 7 maintenance change: a request owner may reopen a REJECTED request as DRAFT, preserve rejection history, reset active decision fields and approval steps, then edit and resubmit it. |
 | 2.10 | 2026-11-29 | Added BR-45 and BR-46 for F-15 departments. Reason: FR-25 did not define membership, department lifecycle or the existing-user migration. |
 | 3.0 | 2026-11-29 | Lab 7 maintenance change: FR-29 allows an owner to reopen a REJECTED request as DRAFT, preserve rejection history, reset active decision fields and approval steps, then edit and resubmit it. |
