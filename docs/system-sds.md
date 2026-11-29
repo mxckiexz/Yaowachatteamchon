@@ -1,6 +1,6 @@
 # PurchaseFlow System-Level Software Design Specification
 
-Version 3.4. Version 2.1 (27 November 2026) changes the planned attachment storage to PostgreSQL and adds the F-09 endpoints. Version 2.2 (27 November 2026) adds the planned Comment entity, endpoints and permissions of F-10. Version 2.3 (27 November 2026) records the implemented F-08 dashboard endpoint and screen. Version 2.4 (27 November 2026) records F-09 as implemented. Version 2.5 (27 November 2026) records F-10 as implemented. Version 2.6 (28 November 2026) records the planned F-11 return transition. Version 2.7 (28 November 2026) records the F-11 return endpoint and RETURNED history transition. Version 2.8 (28 November 2026) adds the planned Notification entity, endpoints and permissions of F-12. Version 2.9 (28 November 2026) records F-12 as implemented. Version 3.0 (28 November 2026) adds the planned ApprovalStep entity and F-13 configuration and decision endpoints. Version 3.1 clarifies administrator-only configuration, empty legacy chains and current-step permissions. Version 3.2 (28 November 2026) adds the planned F-17 report page, endpoints and permissions. Version 3.3 (29 November 2026) records F-13 as implemented in this branch. Version 3.4 (29 November 2026) adds the planned F-14 approval-by-amount rule to submit.
+Version 3.5. Version 2.1 (27 November 2026) changes the planned attachment storage to PostgreSQL and adds the F-09 endpoints. Version 2.2 (27 November 2026) adds the planned Comment entity, endpoints and permissions of F-10. Version 2.3 (27 November 2026) records the implemented F-08 dashboard endpoint and screen. Version 2.4 (27 November 2026) records F-09 as implemented. Version 2.5 (27 November 2026) records F-10 as implemented. Version 2.6 (28 November 2026) records the planned F-11 return transition. Version 2.7 (28 November 2026) records the F-11 return endpoint and RETURNED history transition. Version 2.8 (28 November 2026) adds the planned Notification entity, endpoints and permissions of F-12. Version 2.9 (28 November 2026) records F-12 as implemented. Version 3.0 (28 November 2026) adds the planned ApprovalStep entity and F-13 configuration and decision endpoints. Version 3.1 clarifies administrator-only configuration, empty legacy chains and current-step permissions. Version 3.2 (28 November 2026) adds the planned F-17 report page, endpoints and permissions. Version 3.3 (29 November 2026) records F-13 as implemented in this branch. Version 3.4 (29 November 2026) adds the planned F-14 approval-by-amount rule to submit. Version 3.5 (29 November 2026) adds the planned F-16 delegation entity, page, endpoints and permissions.
 
 ## 1. Architecture and stack
 
@@ -30,6 +30,7 @@ Attachment (Sprint 2): PurchaseRequest 1 ---- * Attachment, User 1 ---- * Attach
 Comment (Sprint 2): PurchaseRequest 1 ---- * Comment, User 1 ---- * Comment (author)
 Notification (Sprint 2): PurchaseRequest 1 ---- * Notification, User 1 ---- * Notification (recipient, actor)
 PurchaseRequest 1 ---- * ApprovalStep (Sprint 3), User 1 ---- * ApprovalStep (assigned approver)
+Delegation (Sprint 3, planned): User 1 ---- * Delegation (as delegator, as delegate)
 ```
 
 | Entity | Fields | Constraints and ownership |
@@ -42,6 +43,7 @@ PurchaseRequest 1 ---- * ApprovalStep (Sprint 3), User 1 ---- * ApprovalStep (as
 | Comment (Sprint 2) | id, requestId, authorId, text, createdAt | F-10; 1 to 1000 characters (CHECK); append only, the API has no update or delete |
 | Notification (Sprint 2) | id, recipientId, requestId, actorId, type (SUBMITTED, APPROVED, REJECTED, RETURNED), createdAt, readAt (nullable) | implemented in F-12; created only by the server in the transaction of a status change; a user reads and marks only their own |
 | ApprovalStep (Sprint 3, planned) | id, requestId, stepNumber, approverId, status, decidedAt, decisionComment, createdAt | ordered and unique per request; distinct active approvers; immutable after submission; only the current approver can decide |
+| Delegation (Sprint 3, planned) | id, delegatorId, delegateId, startDate, endDate, createdAt, cancelledAt (nullable) | F-16; at most 30 days; periods of one delegator do not overlap; cancelled, never deleted. F-16 also adds the nullable ApprovalStep.decidedByDelegateId and RequestHistory.onBehalfOfId |
 
 Money is stored as integer satang (1 baht = 100 satang). The API sends and receives baht as decimal numbers and converts at the boundary.
 
@@ -97,6 +99,7 @@ Endpoint list (details are in the feature contracts):
 | `GET /api/notifications`, `POST /api/notifications/:id/read`, `POST /api/notifications/read-all` | F-12 (implemented) |
 | `GET`, `PUT /api/requests/:id/approval-steps` | F-13 |
 | `POST /api/requests/:id/submit` also checks the approval steps the total needs, and `GET /api/requests/:id` of a draft returns `requiredApprovalSteps` | F-14 (planned) |
+| `GET /api/delegations/candidates`, `GET`, `POST /api/delegations`, `POST /api/delegations/:id/cancel` | F-16 (planned) |
 | `GET /api/reports/summary`, `GET /api/reports/export.csv` | F-17 (planned) |
 | `GET /api/admin/users`, `PATCH /api/admin/users/:id` | F-05 |
 
@@ -116,6 +119,7 @@ Endpoint list (details are in the feature contracts):
 | Return for editing (F-11) | 401 | 403 | submitted request of another user (own, draft or hidden: 404; approved, rejected or cancelled: 409) | 403 |
 | Configure approval steps (F-13) | 401 | 403 | 403 | any draft; empty or 1–5 valid steps |
 | Decide current approval step (F-13) | 401 | 403 | assigned current step only; others `NOT_CURRENT_APPROVER` | 403 |
+| Delegate approval and manage own delegations (F-16, planned) | 401 | 403 | own delegations; as a delegate, the delegator's current step when BR-44 allows | 403 |
 | Read the report and export it (F-17, planned) | 401 | own requests | own requests, and every request that is not a draft | all, read only |
 | List and mark notifications (F-12) | 401 | own, for requests they may see (other: 404) | own, for requests they may see (other: 404) | 403 |
 | List and download attachments (F-09) | 401 | own request (other: 404) | requests the approver may read (a draft of another: 404) | all |
