@@ -2,7 +2,7 @@
 
 Contract version 1.3, 29 November 2026. Contract and implementation are merged into `staging`. Tracks Issue #71 and FR-22.
 
-Linked requirements: FR-22, BR-12, BR-17, BR-27, BR-28, NFR-01, NFR-02, NFR-04, NFR-05, NFR-07, NFR-09 and NFR-10. Depends on F-03 (decisions) and F-11 (return for editing, Issue #64), and uses the visibility rules of F-04. It follows F-11 contract v1.1 and implementation PR #66, both merged. If F-11 changes its transition, history action or visibility, this contract must be revised.
+Linked requirements: FR-22, BR-12, BR-17, BR-27, BR-28, NFR-01, NFR-02, NFR-04, NFR-05, NFR-07, NFR-09 and NFR-10. Depends on F-03 (decisions) and F-11 (return for editing, Issue #64), and uses the visibility rules of F-04. It was implemented after F-11 contract v1.1 and implementation PR #66; the current F-11 contract is v1.4. F-16 (planned) adds the notification of an allowed delegate (BR-27, AC-180 and AC-182). If F-11 changes its transition, history action or visibility, this contract must be revised.
 
 ## Change log
 

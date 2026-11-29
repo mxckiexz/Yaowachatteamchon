@@ -1,6 +1,6 @@
 # Feature contract F-16: Delegation
 
-Contract version 1.2, 29 November 2026. Contract only, for review before implementation. Implements FR-26.
+Contract version 1.3, 29 November 2026. Contract only, for review before implementation. Implements FR-26.
 
 Linked requirements: FR-26, BR-07, BR-12, BR-17, BR-19, BR-26, BR-27, BR-29, BR-43, BR-44, NFR-01, NFR-02, NFR-04, NFR-05, NFR-06, NFR-07, NFR-09 and NFR-10. Depends on F-13 (approval steps), and uses F-03 (decisions), F-04 (visibility and history), F-05 (accounts), F-11 (return), F-12 (notifications) and F-17 (reports, only in the checks of AC-350). The implementations of F-13 and F-17 must be in `staging` before F-16 is implemented. The Lab 7 maintenance contract (reopen a rejected request) resets the steps of a request; the rule of this contract for `decidedByDelegate` applies to that reset too, in whichever of F-16 and Lab 7 is implemented second. If F-13 changes how a step is assigned or decided, or if F-15 (departments) limits who may approve, this contract must be revised.
 
@@ -11,6 +11,7 @@ Linked requirements: FR-26, BR-07, BR-12, BR-17, BR-19, BR-26, BR-27, BR-29, BR-
 | 1.0 | 29 November 2026 | Initial F-16 contract proposed for review. Revises F-11 BR-26, F-12 BR-27 and F-13 BR-29 for delegates. |
 | 1.1 | 29 November 2026 | After the merge of the Lab 7 contract: a reopen of a rejected request also clears `decidedByDelegate` (section 3, AC-345, AC-346, TEST-377). The revisions of F-11 and F-13 are renumbered to 1.4. |
 | 1.2 | 29 November 2026 | Review of Pull Request 84: AC-343 and TEST-374 say which decisions one delegate may make; the results that equal those of the assigned approver are named; the locks of create, cancel and decision are stated (TEST-370, TEST-379); the answer for a bad delegation id on the cancel route is stated (AC-341, TEST-372). |
+| 1.3 | 29 November 2026 | Second review of Pull Request 84: the date format in responses and the check of the delegate account during create are stated. The System SDS and the F-12 dependency text are brought up to date. |
 
 ## 1. Feature design
 
@@ -70,7 +71,7 @@ Every route needs a session. The delegation routes are for approvers: a requeste
 | `POST /api/delegations` | `{ "delegateId": 7, "startDate": "2026-12-01", "endDate": "2026-12-05" }` | 201 `{ "delegation": ... }` |
 | `POST /api/delegations/:id/cancel` | none | 200 `{ "delegation": ... }` |
 
-A delegation is exactly `{ id, delegator: { id, name }, delegate: { id, name }, startDate, endDate, status, createdAt, cancelledAt }`. `status` is `SCHEDULED`, `ACTIVE`, `ENDED` or `CANCELLED`, calculated from the dates and `cancelledAt`. No email address is returned by these routes.
+A delegation is exactly `{ id, delegator: { id, name }, delegate: { id, name }, startDate, endDate, status, createdAt, cancelledAt }`. In responses `startDate` and `endDate` are strings in the form `YYYY-MM-DD`, without a time or a time zone. `status` is `SCHEDULED`, `ACTIVE`, `ENDED` or `CANCELLED`, calculated from the dates and `cancelledAt`. No email address is returned by these routes.
 
 Order of checks for **create**:
 
@@ -112,7 +113,7 @@ All other response fields, and the list, review queue, dashboard and report resp
 
 **Transactions and locks.** All at the default isolation level (READ COMMITTED).
 
-- **Create** runs in one transaction. It first locks the delegator's `User` row with `FOR NO KEY UPDATE`, then reads the delegator's delegations that are not cancelled, checks the overlap and inserts. Two creations of one delegator therefore run one after the other, and the second one sees the first row. `FOR UPDATE` must not be used here: the insert checks the foreign key to the delegate's row, which takes a key-share lock, so two approvers who delegate to each other at the same time could deadlock. `FOR NO KEY UPDATE` allows that lock.
+- **Create** runs in one transaction. It first locks the delegator's `User` row with `FOR NO KEY UPDATE`, then reads the delegator's delegations that are not cancelled, checks the overlap and inserts. Two creations of one delegator therefore run one after the other, and the second one sees the first row. `FOR UPDATE` must not be used here: the insert checks the foreign key to the delegate's row, which takes a key-share lock, so two approvers who delegate to each other at the same time could deadlock. `FOR NO KEY UPDATE` allows that lock. The same transaction checks that the delegate is another active approver. It does not lock the delegate's row, because that lock could make two approvers who delegate to each other wait for each other. A change of the delegate's role or active state that commits after this check is not refused here: the delegation is then not effective, because effectiveness is checked again at every action.
 - **Cancel** is one conditional update of the delegation row: it sets `cancelledAt` only when the row belongs to the caller, `cancelledAt` is null and the end day is not before today. When no row changes, the route answers 404 or 409 as above.
 - **Approve, reject and return** by a delegate keep the request row lock of F-13 (`FOR UPDATE`). After it, the transaction locks the delegation row it relies on with `FOR SHARE` and both `User` rows with `FOR SHARE`, then checks again that the delegation is effective and that BR-44 allows the caller. The step is changed by a conditional update on the id of the step that was current at the first check, with status `CURRENT`; when no row changes, the whole call changes nothing. A cancel needs the delegation row, so it waits for a decision that holds it, and a decision that locks the row after a cancel sees `cancelledAt`.
 - The order is always the request row, then the delegation row, then the `User` rows. Create and cancel lock no request row.
