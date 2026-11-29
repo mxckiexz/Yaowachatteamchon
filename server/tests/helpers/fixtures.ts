@@ -10,7 +10,7 @@ export const COOKIE_NAME = "purchaseflow_session";
 
 export async function createUser(
   email: string,
-  overrides: { role?: Role; isActive?: boolean; name?: string; password?: string } = {}
+  overrides: { role?: Role; isActive?: boolean; name?: string; password?: string; departmentId?: number } = {}
 ) {
   const prisma = getPrisma();
   const passwordHash = await hashPassword(overrides.password ?? FIXTURE_PASSWORD);
@@ -23,6 +23,7 @@ export async function createUser(
       passwordHash,
       role: overrides.role ?? "REQUESTER",
       isActive: overrides.isActive ?? true,
+      department: overrides.departmentId ? { connect: { id: overrides.departmentId } } : { connectOrCreate: { where: { code: "GENERAL" }, create: { code: "GENERAL", name: "General", isActive: true } } },
     },
   });
 }

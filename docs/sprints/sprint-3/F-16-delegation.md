@@ -1,14 +1,15 @@
 # Feature contract F-16: Delegation
 
-Contract version 1.0, 29 November 2026. Contract only, for review before implementation. Implements FR-26.
+Contract version 1.1, 29 November 2026. Contract only, for review before implementation. Implements FR-26.
 
-Linked requirements: FR-26, BR-07, BR-12, BR-17, BR-19, BR-26, BR-27, BR-29, BR-43, BR-44, NFR-01, NFR-02, NFR-04, NFR-05, NFR-06, NFR-07, NFR-09 and NFR-10. Depends on F-13 (approval steps), and uses F-03 (decisions), F-04 (visibility and history), F-05 (accounts), F-11 (return), F-12 (notifications) and F-17 (reports, only in the checks of AC-350). The implementations of F-13 and F-17 must be in `staging` before F-16 is implemented. If F-13 changes how a step is assigned or decided, or if F-15 (departments) limits who may approve, this contract must be revised.
+Linked requirements: FR-26, BR-07, BR-12, BR-17, BR-19, BR-26, BR-27, BR-29, BR-43, BR-44, NFR-01, NFR-02, NFR-04, NFR-05, NFR-06, NFR-07, NFR-09 and NFR-10. Depends on F-13 (approval steps), and uses F-03 (decisions), F-04 (visibility and history), F-05 (accounts), F-11 (return), F-12 (notifications) and F-17 (reports, only in the checks of AC-350). The implementations of F-13 and F-17 must be in `staging` before F-16 is implemented. The Lab 7 maintenance contract (reopen a rejected request) resets the steps of a request; the rule of this contract for `decidedByDelegate` applies to that reset too, in whichever of F-16 and Lab 7 is implemented second. If F-13 changes how a step is assigned or decided, or if F-15 (departments) limits who may approve, this contract must be revised.
 
 ## Change log
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 29 November 2026 | Initial F-16 contract proposed for review. Revises F-11 BR-26, F-12 BR-27 and F-13 BR-29 for delegates. |
+| 1.1 | 29 November 2026 | After the merge of the Lab 7 contract: a reopen of a rejected request also clears `decidedByDelegate` (section 3, AC-345, AC-346, TEST-377). The revisions of F-11 and F-13 are renumbered to 1.4. |
 
 ## 1. Feature design
 
@@ -102,7 +103,7 @@ The caller is always the delegator; a `delegatorId` sent by the client is ignore
 - A history entry in responses has the extra field `onBehalfOf: { id, name }` **only** when a delegate made it.
 - A step in responses has the extra field `decidedByDelegate: { id, name }` **only** when a delegate decided it. This extends the F-13 step response.
 - `GET /api/requests/:id` has the extra field `actingFor: { id, name }` **only** when the caller may decide the current step now as a delegate.
-- A return resets the steps, including `decidedByDelegate`; the history keeps both names.
+- A return, and a Lab 7 reopen of a rejected request, reset the steps, including `decidedByDelegate`; the history keeps both names.
 
 All other response fields, and the list, review queue, dashboard and report responses, are unchanged.
 
@@ -131,8 +132,8 @@ The migration only adds. It has no backfill: existing steps and history entries 
 | AC-342 | A delegation is effective from 00:00 of its start day to 23:59:59 of its end day in Thailand, whatever the time zone of the server. |
 | AC-343 | An effective delegate can approve an intermediate and a final step, reject and return the delegator's current step, with the same results as the assigned approver, and the delegator can still do the same. |
 | AC-344 | There is no right before the start, after the end or after a cancel, when either account is inactive or no longer an approver, on a step of another approver, or through a second delegation: 403 `NOT_CURRENT_APPROVER`, nothing changes. |
-| AC-345 | A delegate who is assigned to any step of the chain, or has already decided a step since the last submit, gets 403 `DELEGATE_NOT_ALLOWED`; the requester cannot act as a delegate. No request ever has two steps decided by the same person. After a return and a new submit the rule is applied again from the start. |
-| AC-346 | A delegate's decision or return stores the delegate as actor with the delegator, the response fields appear only then, the assigned approver of the step is unchanged, and a return clears the step field and keeps the history. |
+| AC-345 | A delegate who is assigned to any step of the chain, or has already decided a step since the last submit, gets 403 `DELEGATE_NOT_ALLOWED`; the requester cannot act as a delegate. No request ever has two steps decided by the same person. After a return, or a Lab 7 reopen, and a new submit the rule is applied again from the start. |
+| AC-346 | A delegate's decision or return stores the delegate as actor with the delegator, the response fields appear only then, the assigned approver of the step is unchanged, and a return or a Lab 7 reopen clears the step field and keeps the history. |
 | AC-347 | When a step becomes current, the assigned approver and an effective, allowed delegate are each notified once; a delegate who is not effective or not allowed is not notified; a refused action notifies nobody; the requester is notified with the delegate as actor; unconfigured requests are unchanged. |
 | AC-348 | When the assigned approver and the delegate act at the same time, one action wins. A decision that runs with a cancel of the delegation either finishes before the cancel or changes nothing. A call never decides a later step because the chain moved while it was running. |
 | AC-349 | If writing the history or a notification fails, the request, its steps and notifications are unchanged. |
@@ -160,7 +161,7 @@ The migration only adds. It has no backfill: existing steps and history entries 
 | TEST-374 | AC-343 | API integration | A two-step chain; the delegate approves each kind of step, rejects and returns; the delegator also acts | Same status, step, history and notification results as the assigned approver |
 | TEST-375 | AC-344 | API/security integration | Scheduled, ended, cancelled, inactive and role-changed accounts, another approver's step, and A to B to C | 403 `NOT_CURRENT_APPROVER`; nothing changes |
 | TEST-376 | AC-345 | API/security integration | Delegate assigned to a later and to an earlier step; delegate of two approvers who decided step 1; requester as delegate; return and submit again | `DELEGATE_NOT_ALLOWED` or the requester answer; one person never decides two steps; allowed again after the new submit |
-| TEST-377 | AC-346 | API integration | Approve, reject and return by a delegate and by the assigned approver; read detail and history before and after a return | Extra fields only for the delegate's actions, with exact keys |
+| TEST-377 | AC-346 | API integration | Approve, reject and return by a delegate and by the assigned approver; read detail and history before and after a return, and, when Lab 7 is implemented, before and after a reopen of a request that a delegate rejected | Extra fields only for the delegate's actions, with exact keys |
 | TEST-378 | AC-347 | API integration | Submit and intermediate approval with effective, scheduled and disallowed delegates; a refused action; an unconfigured request | Exactly the stated notification rows and actors |
 | TEST-379 | AC-348 | API integration | Over many rounds, start two actions 0 to 40 ms apart: assigned approver and delegate; decision and cancel; the assigned approver of step 1 and a delegate of the approvers of steps 1 and 2 | The stated outcomes in every round. The test must fail when the checks inside the transaction or the step condition are removed |
 | TEST-380 | AC-349 | API integration | Force the history and then the notification insert to fail during a delegate's decision | 500 and full rollback |

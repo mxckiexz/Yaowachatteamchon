@@ -4,6 +4,7 @@ export interface User {
   name: string;
   email: string;
   role: Role;
+  department?: { id: number; code: string; name: string };
 }
 
 export class ApiError extends Error {
@@ -80,6 +81,7 @@ export interface RequestDetail {
   decidedAt: string | null;
   history?: HistoryEntry[];
   approvalSteps?: ApprovalStep[];
+  requiredApprovalSteps?: number; // F-14: sent only with the detail of a draft
 }
 export interface ApprovalStep {
   id: number;
@@ -116,6 +118,7 @@ export interface AdminUser {
   role: Role;
   isActive: boolean;
   createdAt: string;
+  department?: { id: number; code: string; name: string };
 }
 
 export type Scope = "mine" | "review" | "all";
@@ -144,8 +147,13 @@ export const cancelRequest = (id: number) =>
 export const returnRequest = (id: number, reason: string) =>
   api<{ request: RequestDetail }>(`/requests/${id}/return`, { method: "POST", body: { reason } });
 export const listUsers = () => api<{ users: AdminUser[] }>("/admin/users");
-export const updateUser = (id: number, patch: { isActive?: boolean; role?: Role }) =>
+export const updateUser = (id: number, patch: { isActive?: boolean; role?: Role; departmentId?: number }) =>
   api<{ user: AdminUser }>(`/admin/users/${id}`, { method: "PATCH", body: patch });
+export interface Department { id: number; code: string; name: string; isActive: boolean; userCount?: number }
+export const listActiveDepartments = () => api<{ departments: Department[] }>("/departments");
+export const listAdminDepartments = () => api<{ departments: Department[] }>("/admin/departments");
+export const createDepartment = (body: { code: string; name: string }) => api<{ department: Department }>("/admin/departments", { method: "POST", body });
+export const updateDepartment = (id: number, body: Partial<Pick<Department, "code" | "name" | "isActive">>) => api<{ department: Department }>(`/admin/departments/${id}`, { method: "PATCH", body });
 
 // F-09: the file goes as the raw body and its name in a header, so the name is not part of a URL.
 export interface Attachment {
@@ -203,3 +211,34 @@ export interface AppNotification {
 export const listNotifications = () => api<{ notifications: AppNotification[]; unreadCount: number }>("/notifications");
 export const markNotificationRead = (id: number) => api<{ notification: AppNotification }>(`/notifications/${id}/read`, { method: "POST" });
 export const markAllNotificationsRead = () => api<{ unreadCount: number }>("/notifications/read-all", { method: "POST" });
+
+// F-17: the report summary and the CSV export. "search" is the page's query string, with or without "?".
+export interface ReportAmount {
+  count: number;
+  total: number;
+}
+export interface ReportSummary extends ReportAmount {
+  byStatus: (ReportAmount & { status: Status })[];
+  byCategory: (ReportAmount & { category: Category | null })[];
+}
+const reportQuery = (search: string) => (search && !search.startsWith("?") ? `?${search}` : search);
+export const getReportSummary = (search: string) => api<{ summary: ReportSummary }>(`/reports/summary${reportQuery(search)}`);
+
+// The file is fetched here, not opened as a link, so an error from the server can be shown on the page.
+export async function downloadReport(search: string) {
+  const response = await fetch(`/api/reports/export.csv${reportQuery(search)}`, { credentials: "include" });
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw new ApiError(response.status, data?.error ?? "Something went wrong.", data?.code, data?.fields);
+  }
+  const name = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "")?.[1] ?? "purchase-requests.csv";
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  // The browser needs the address a moment longer than the click.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

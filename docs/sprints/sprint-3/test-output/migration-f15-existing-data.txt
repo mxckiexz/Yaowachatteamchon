@@ -1,0 +1,24 @@
+BEFORE
+user rows=5 md5=400c5eb6ee1268fa4554370229ac2115
+purchaseRequest rows=327 md5=92c6ab90875562433c26980a4dc8b4a0
+requestHistory rows=668 md5=721b284fa9354425215d63657be61282
+approvalStep rows=10 md5=4631b47207a77b1c8892bcad83050fa1
+notification rows=139 md5=475b3a590f230dbb410daf465060dda8
+
+> purchaseflow-server@1.0.0 prisma:deploy
+> prisma migrate deploy
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "purchaseflow", schema "public" at "localhost:5433"
+
+8 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+AFTER
+user rows=5 md5=400c5eb6ee1268fa4554370229ac2115
+purchaseRequest rows=327 md5=92c6ab90875562433c26980a4dc8b4a0
+requestHistory rows=668 md5=721b284fa9354425215d63657be61282
+approvalStep rows=10 md5=4631b47207a77b1c8892bcad83050fa1
+notification rows=139 md5=475b3a590f230dbb410daf465060dda8

@@ -1,0 +1,343 @@
+
+ RUN  v2.1.9 /Users/aphisamai/Downloads/buyflow-f10/server
+
+ ❯ tests/f14/approval-by-amount.test.ts (14 tests | 11 failed) 8977ms
+   × F-14 approval by amount > TEST-352 / AC-321: the needed number of steps at the four boundaries, in satang 11ms
+     → Failed to load url ../../src/approvalRules.js (resolved id: ../../src/approvalRules.js). Does the file exist?
+   × F-14 approval by amount > TEST-354 / AC-323: 10,000.01 with fewer than 2 steps is refused with the exact body and nothing changes 21ms
+     → expected 200 to be 422 // Object.is equality
+   × F-14 approval by amount > TEST-355 / AC-324: above 100,000.00, 0 to 2 steps are refused and 3 to 5 accepted 17ms
+     → 0 steps: expected 200 to be 422 // Object.is equality
+   × F-14 approval by amount > TEST-357 / AC-326: the amount stored at submit counts and a total sent by the client is ignored 26ms
+     → expected { request: { id: 7, …(16) } } to deeply equal { …(4) }
+   × F-14 approval by amount > TEST-358 / AC-327: after a return, a new submit applies the rule to the current amount 42ms
+     → expected { request: { id: 8, …(16) } } to deeply equal { …(4) }
+   × F-14 approval by amount > TEST-359 / AC-328: ownership, status and completeness come first; the amount comes before the approver check 37ms
+     → expected { …(2) } to deeply equal { …(4) }
+   × F-14 approval by amount > TEST-360 / AC-329: a submit that runs with a change never stores too few steps 56ms
+     → raise -40 ms: submitted with 0 step(s) for 10000001 satang: expected 0 to be greater than or equal to 3
+   × F-14 approval by amount > TEST-360 / AC-329: the check reads the amount and the steps after the request row is locked 539ms
+     → raise: expected 200 to be 422 // Object.is equality
+   × F-14 approval by amount > TEST-362 / AC-331: requests already submitted keep their route; the rule applies after a return 73ms
+     → expected { request: { id: 19, …(16) } } to deeply equal { …(4) }
+   × F-14 approval by amount > TEST-363 / AC-332: only the detail of a draft has requiredApprovalSteps 19ms
+     → expected undefined to be +0 // Object.is equality
+   × F-14 approval by amount > TEST-367 / AC-336: a refused submit leaves editing, notifications, reports, dashboard and cancel unchanged 24ms
+     → expected 200 to be 422 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-352 / AC-321: the needed number of steps at the four boundaries, in satang
+Error: Failed to load url ../../src/approvalRules.js (resolved id: ../../src/approvalRules.js). Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-354 / AC-323: 10,000.01 with fewer than 2 steps is refused with the exact body and nothing changes
+AssertionError: expected 200 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 200
+
+ ❯ tests/f14/approval-by-amount.test.ts:124:26
+    122|       const before = await stored(draft.id);
+    123|       const res = await submit(owner, draft.id);
+    124|       expect(res.status).toBe(422);
+       |                          ^
+    125|       expect(res.body).toEqual(refusal(2, count));
+    126|       expect(await stored(draft.id)).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-355 / AC-324: above 100,000.00, 0 to 2 steps are refused and 3 to 5 accepted
+AssertionError: 0 steps: expected 200 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 200
+
+ ❯ tests/f14/approval-by-amount.test.ts:138:46
+    136|       const res = await submit(owner, draft.id);
+    137|       if (count < 3) {
+    138|         expect(res.status, `${count} steps`).toBe(422);
+       |                                              ^
+    139|         expect(res.body).toEqual(refusal(3, count));
+    140|       } else {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-357 / AC-326: the amount stored at submit counts and a total sent by the client is ignored
+AssertionError: expected { request: { id: 7, …(16) } } to deeply equal { …(4) }
+
+- Expected
++ Received
+
+  Object {
+-   "code": "APPROVAL_STEPS_REQUIRED",
+-   "configuredSteps": 2,
+-   "error": "This amount needs at least 3 approval steps. Ask the administrator to set them.",
+-   "requiredSteps": 3,
++   "request": Object {
++     "approvalSteps": Array [
++       Object {
++         "approver": Object {
++           "id": 4,
++           "name": "F14 approver 1",
++         },
++         "decidedAt": null,
++         "decisionComment": null,
++         "id": 9,
++         "status": "CURRENT",
++         "stepNumber": 1,
++       },
++       Object {
++         "approver": Object {
++           "id": 5,
++           "name": "F14 approver 2",
++         },
++         "decidedAt": null,
++         "decisionComment": null,
++         "id": 10,
++         "status": "WAITING",
++         "stepNumber": 2,
++       },
++     ],
++     "category": "EQUIPMENT",
++     "createdAt": "2026-11-29T07:11:20.535Z",
++     "decidedAt": null,
++     "description": "Office printer for floor 2",
++     "id": 7,
++     "itemName": "Laser printer",
++     "quantity": 1,
++     "reason": "The old one broke",
++     "rejectionReason": null,
++     "requestNumber": "PR-2026-0007",
++     "requester": Object {
++       "id": 1,
++       "name": "F14 owner",
++     },
++     "status": "SUBMITTED",
++     "submittedAt": "2026-11-29T07:11:20.552Z",
++     "total": 100000.01,
++     "unitPrice": 100000.01,
++     "updatedAt": "2026-11-29T07:11:20.553Z",
++   },
+  }
+
+ ❯ tests/f14/approval-by-amount.test.ts:165:22
+    163|     expect((await edit(raised.id, { unitPrice: THREE_STEPS_MIN, total:…
+    164|     const res = await owner.post(`/api/requests/${raised.id}/submit`).…
+    165|     expect(res.body).toEqual(refusal(3, 2));
+       |                      ^
+    166| 
+    167|     // Lowered again: the chain of 2 is enough.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-358 / AC-327: after a return, a new submit applies the rule to the current amount
+AssertionError: expected { request: { id: 8, …(16) } } to deeply equal { …(4) }
+
+- Expected
++ Received
+
+  Object {
+-   "code": "APPROVAL_STEPS_REQUIRED",
+-   "configuredSteps": 1,
+-   "error": "This amount needs at least 2 approval steps. Ask the administrator to set them.",
+-   "requiredSteps": 2,
++   "request": Object {
++     "approvalSteps": Array [
++       Object {
++         "approver": Object {
++           "id": 4,
++           "name": "F14 approver 1",
++         },
++         "decidedAt": null,
++         "decisionComment": null,
++         "id": 11,
++         "status": "CURRENT",
++         "stepNumber": 1,
++       },
++     ],
++     "category": "EQUIPMENT",
++     "createdAt": "2026-11-29T07:11:20.561Z",
++     "decidedAt": null,
++     "description": "Office printer for floor 2",
++     "id": 8,
++     "itemName": "Laser printer",
++     "quantity": 1,
++     "reason": "The old one broke",
++     "rejectionReason": null,
++     "requestNumber": "PR-2026-0008",
++     "requester": Object {
++       "id": 1,
++       "name": "F14 owner",
++     },
++     "status": "SUBMITTED",
++     "submittedAt": "2026-11-29T07:11:20.595Z",
++     "total": 10000.01,
++     "unitPrice": 10000.01,
++     "updatedAt": "2026-11-29T07:11:20.596Z",
++   },
+  }
+
+ ❯ tests/f14/approval-by-amount.test.ts:183:50
+    181|     expect((await sendBack(approvers[0], draft.id)).status).toBe(200);
+    182|     expect((await edit(draft.id, { unitPrice: TWO_STEPS_MIN })).status…
+    183|     expect((await submit(owner, draft.id)).body).toEqual(refusal(2, 1)…
+       |                                                  ^
+    184|     await chain(draft.id, 2);
+    185|     expect((await submit(owner, draft.id)).status).toBe(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-359 / AC-328: ownership, status and completeness come first; the amount comes before the approver check
+AssertionError: expected { …(2) } to deeply equal { …(4) }
+
+- Expected
++ Received
+
+  Object {
+-   "code": "APPROVAL_STEPS_REQUIRED",
+-   "configuredSteps": 1,
+-   "error": "This amount needs at least 3 approval steps. Ask the administrator to set them.",
+-   "requiredSteps": 3,
++   "code": "APPROVER_IN_USE",
++   "error": "An approval step is no longer an active approver.",
+  }
+
+ ❯ tests/f14/approval-by-amount.test.ts:207:52
+    205|     await setActive(false);
+    206|     try {
+    207|       expect((await submit(owner, short.id)).body).toEqual(refusal(3, …
+       |                                                    ^
+    208|       // With enough steps the F-13 check of the saved approvers is re…
+    209|       await getPrisma().approvalStep.createMany({ data: [2, 3].map((n)…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-360 / AC-329: a submit that runs with a change never stores too few steps
+AssertionError: raise -40 ms: submitted with 0 step(s) for 10000001 satang: expected 0 to be greater than or equal to 3
+ ❯ expectEnoughSteps tests/f14/approval-by-amount.test.ts:81:96
+     79|   const total = Number(row.totalSatang);
+     80|   const needed = total <= 1_000_000 ? 0 : total <= 10_000_000 ? 2 : 3;
+     81|   expect(steps.length, `${round}: submitted with ${steps.length} step(…
+       |                                                                                                ^
+     82| }
+     83| 
+ ❯ tests/f14/approval-by-amount.test.ts:232:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-360 / AC-329: the check reads the amount and the steps after the request row is locked
+AssertionError: raise: expected 200 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 200
+
+ ❯ tests/f14/approval-by-amount.test.ts:255:32
+    253|       );
+    254|       const res = await pending;
+    255|       expect(res.status, kind).toBe(422);
+       |                                ^
+    256|       expect(res.body).toEqual(kind === "raise" ? refusal(3, 0) : refu…
+    257|       expect((await stored(draft.id)).request.status).toBe("DRAFT");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-362 / AC-331: requests already submitted keep their route; the rule applies after a return
+AssertionError: expected { request: { id: 19, …(16) } } to deeply equal { …(4) }
+
+- Expected
++ Received
+
+  Object {
+-   "code": "APPROVAL_STEPS_REQUIRED",
+-   "configuredSteps": 0,
+-   "error": "This amount needs at least 3 approval steps. Ask the administrator to set them.",
+-   "requiredSteps": 3,
++   "request": Object {
++     "approvalSteps": Array [],
++     "category": "EQUIPMENT",
++     "createdAt": "2026-11-29T07:11:21.320Z",
++     "decidedAt": null,
++     "description": "Office printer for floor 2",
++     "id": 19,
++     "itemName": "Laser printer",
++     "quantity": 1,
++     "reason": "The old one broke",
++     "rejectionReason": null,
++     "requestNumber": "PR-2026-0019",
++     "requester": Object {
++       "id": 1,
++       "name": "F14 owner",
++     },
++     "status": "SUBMITTED",
++     "submittedAt": "2026-11-29T07:11:21.335Z",
++     "total": 100000.01,
++     "unitPrice": 100000.01,
++     "updatedAt": "2026-11-29T07:11:21.336Z",
++   },
+  }
+
+ ❯ tests/f14/approval-by-amount.test.ts:282:46
+    280|       const id = await legacy(withStep);
+    281|       expect((await sendBack(approvers[0], id)).status).toBe(200);
+    282|       expect((await submit(owner, id)).body).toEqual(refusal(3, withSt…
+       |                                              ^
+    283|     }
+    284|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-363 / AC-332: only the detail of a draft has requiredApprovalSteps
+AssertionError: expected undefined to be +0 // Object.is equality
+
+- Expected: 
+0
+
++ Received: 
+undefined
+
+ ❯ tests/f14/approval-by-amount.test.ts:292:56
+    290|         const res = await detail(agent, drafts[i].id);
+    291|         expect(res.status).toBe(200);
+    292|         expect(res.body.request.requiredApprovalSteps).toBe(needed);
+       |                                                        ^
+    293|       }
+    294|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-367 / AC-336: a refused submit leaves editing, notifications, reports, dashboard and cancel unchanged
+AssertionError: expected 200 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 200
+
+ ❯ tests/f14/approval-by-amount.test.ts:344:52
+    342|     });
+    343|     const before = await read();
+    344|     expect((await submit(owner, draft.id)).status).toBe(422);
+       |                                                    ^
+    345|     expect(await read()).toEqual(before);
+    346|     expect((await owner.get("/api/reports/export.csv?status=DRAFT")).t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+ Test Files  1 failed (1)
+      Tests  11 failed | 3 passed (14)
+   Start at  14:11:11
+   Duration  9.47s (transform 126ms, setup 0ms, collect 291ms, tests 8.98s, environment 0ms, prepare 55ms)
+

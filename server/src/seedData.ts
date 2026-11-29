@@ -39,6 +39,15 @@ export async function seedDemoData(
   const accounts = options.accounts ?? DEMO_ACCOUNTS;
   const overwrite = options.overwrite ?? defaultSeedOverwrite(process.env.NODE_ENV);
   const prisma = getPrisma();
+  const departments = new Map<string, { id: number }>();
+  for (const d of [
+    { code: "GENERAL", name: "General" },
+    { code: "PROC", name: "Procurement" },
+    { code: "IT", name: "Information Technology" },
+  ]) {
+    const row = await prisma.department.upsert({ where: { code: d.code }, update: overwrite ? { name: d.name, isActive: true } : {}, create: { ...d, isActive: true }, select: { id: true } });
+    departments.set(d.code, row);
+  }
   const hashes = new Map<string, string>();
   const hashOf = async (value: string) => {
     if (!hashes.has(value)) hashes.set(value, await hashPassword(value));
@@ -51,7 +60,7 @@ export async function seedDemoData(
     await prisma.user.upsert({
       where: { email: account.email },
       update: overwrite ? { name: account.name, role: account.role, isActive: true, passwordHash } : {},
-      create: { ...account, passwordHash },
+      create: { ...account, passwordHash, departmentId: departments.get(account.role === "ADMIN" ? "IT" : account.role === "APPROVER" ? "PROC" : "GENERAL")!.id },
     });
   }
 }

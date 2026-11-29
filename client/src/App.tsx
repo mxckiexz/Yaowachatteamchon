@@ -1,11 +1,13 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import AdminUsers from "./AdminUsers";
+import Departments from "./Departments";
 import { AuthProvider, useAuth } from "./AuthContext";
 import Layout, { RequireRole } from "./Layout";
 import Login from "./Login";
 import NewRequest from "./NewRequest";
 import Notifications from "./Notifications";
 import RequestDetail from "./RequestDetail";
+import Reports from "./Reports";
 import RequestList from "./RequestList";
 import { homePath } from "./routes";
 import Dashboard from "./Dashboard";
@@ -22,6 +24,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route element={<Layout />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/reports" element={<Reports />} />
           <Route path="/notifications" element={<RequireRole roles={["REQUESTER", "APPROVER"]}><Notifications /></RequireRole>} />
           <Route
             path="/requests"
@@ -50,6 +53,7 @@ export default function App() {
             }
           />
           <Route path="/admin/users" element={<RequireRole roles={["ADMIN"]}><AdminUsers /></RequireRole>} />
+          <Route path="/admin/departments" element={<RequireRole roles={["ADMIN"]}><Departments /></RequireRole>} />
         </Route>
         <Route path="*" element={<Fallback />} />
       </Routes>

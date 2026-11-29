@@ -61,6 +61,7 @@ model User {
   passwordHash       String
   role               Role
   isActive           Boolean           @default(true)
+  departmentId       Int
   createdAt          DateTime          @default(now())
   sessions           Session[]
   requests           PurchaseRequest[]
@@ -69,7 +70,18 @@ model User {
   comments           Comment[]
   notifications      Notification[]    @relation("NotificationRecipient")
   actedNotifications Notification[]    @relation("NotificationActor")
-  approvalSteps     ApprovalStep[]
+  approvalSteps      ApprovalStep[]
+  department         Department        @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+}
+
+model Department {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique
+  name      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users     User[]
 }
 
 model Session {
@@ -102,7 +114,7 @@ model PurchaseRequest {
   attachments     Attachment[]
   comments        Comment[]
   notifications   Notification[]
-  approvalSteps    ApprovalStep[]
+  approvalSteps   ApprovalStep[]
 
   @@index([requesterId])
   @@index([status, submittedAt])
@@ -153,17 +165,17 @@ model Comment {
 }
 
 model ApprovalStep {
-  id              Int               @id @default(autoincrement())
+  id              Int                @id @default(autoincrement())
   requestId       Int
   stepNumber      Int
   approverId      Int
   status          ApprovalStepStatus @default(PLANNED)
   decidedAt       DateTime?
   decisionComment String?
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
-  request         PurchaseRequest   @relation(fields: [requestId], references: [id], onDelete: Cascade)
-  approver        User              @relation(fields: [approverId], references: [id], onDelete: Restrict)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  request         PurchaseRequest    @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  approver        User               @relation(fields: [approverId], references: [id], onDelete: Restrict)
 
   @@unique([requestId, stepNumber])
   @@unique([requestId, approverId])

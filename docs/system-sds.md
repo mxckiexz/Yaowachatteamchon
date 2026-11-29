@@ -1,6 +1,6 @@
 # PurchaseFlow System-Level Software Design Specification
 
-Version 3.5. Version 2.1 (27 November 2026) changes the planned attachment storage to PostgreSQL and adds the F-09 endpoints. Version 2.2 (27 November 2026) adds the planned Comment entity, endpoints and permissions of F-10. Version 2.3 (27 November 2026) records the implemented F-08 dashboard endpoint and screen. Version 2.4 (27 November 2026) records F-09 as implemented. Version 2.5 (27 November 2026) records F-10 as implemented. Version 2.6 (28 November 2026) records the planned F-11 return transition. Version 2.7 (28 November 2026) records the F-11 return endpoint and RETURNED history transition. Version 2.8 (28 November 2026) adds the planned Notification entity, endpoints and permissions of F-12. Version 2.9 (28 November 2026) records F-12 as implemented. Version 3.0 (28 November 2026) adds the planned ApprovalStep entity and F-13 configuration and decision endpoints. Version 3.1 clarifies administrator-only configuration, empty legacy chains and current-step permissions. Version 3.2 (28 November 2026) adds the planned F-17 report page, endpoints and permissions. Version 3.3 (29 November 2026) records F-13 as implemented in this branch. Version 3.4 (29 November 2026) adds the planned F-14 approval-by-amount rule to submit. Version 3.5 (29 November 2026) adds the planned F-16 delegation entity, page, endpoints and permissions.
+Version 3.11. Version 2.1 (27 November 2026) changes the planned attachment storage to PostgreSQL and adds the F-09 endpoints. Version 2.2 (27 November 2026) adds the planned Comment entity, endpoints and permissions of F-10. Version 2.3 (27 November 2026) records the implemented F-08 dashboard endpoint and screen. Version 2.4 (27 November 2026) records F-09 as implemented. Version 2.5 (27 November 2026) records F-10 as implemented. Version 2.6 (28 November 2026) records the planned F-11 return transition. Version 2.7 (28 November 2026) records the F-11 return endpoint and RETURNED history transition. Version 2.8 (28 November 2026) adds the planned Notification entity, endpoints and permissions of F-12. Version 2.9 (28 November 2026) records F-12 as implemented. Version 3.0 (28 November 2026) adds the planned ApprovalStep entity and F-13 configuration and decision endpoints. Version 3.1 clarifies administrator-only configuration, empty legacy chains and current-step permissions. Version 3.2 (28 November 2026) adds the planned F-17 report page, endpoints and permissions. Version 3.3 (29 November 2026) records F-13 as implemented in this branch. Version 3.4 (29 November 2026) adds the planned F-14 approval-by-amount rule to submit. Version 3.5 (29 November 2026) records F-17 as implemented. Version 3.6 (29 November 2026) records F-14 as implemented. Version 3.7 (29 November 2026) adds the planned Department entity, department endpoints and user membership of F-15. Version 3.8 (29 November 2026) clarifies the planned F-15 department assignment lock and User.departmentId data model. Version 3.9 (29 November 2026) records the planned Lab 7 REOPENED transition and its additive history migration. Version 3.10 (29 November 2026) records F-15 departments as implemented, pending pull-request review. Version 3.11 (29 November 2026) adds the planned Delegation entity, endpoints and permissions of F-16.
 
 ## 1. Architecture and stack
 
@@ -24,6 +24,7 @@ Where rules are enforced: in the API only. The database adds a second safety net
 ```
 User 1 ---- * Session
 User 1 ---- * PurchaseRequest   (as requester)
+Department (Sprint 3) 1 ---- * User
 PurchaseRequest 1 ---- * RequestHistory
 User 1 ---- * RequestHistory    (as actor)
 Attachment (Sprint 2): PurchaseRequest 1 ---- * Attachment, User 1 ---- * Attachment (uploader)
@@ -35,14 +36,15 @@ Delegation (Sprint 3, planned): User 1 ---- * Delegation (as delegator, as deleg
 
 | Entity | Fields | Constraints and ownership |
 |---|---|---|
-| User | id, name, email, passwordHash, role (REQUESTER, APPROVER, ADMIN), isActive, createdAt | email unique and stored in lower case; passwordHash is a bcrypt hash |
+| User | id, name, email, passwordHash, role (REQUESTER, APPROVER, ADMIN), isActive, departmentId, createdAt | email unique and stored in lower case; passwordHash is a bcrypt hash; departmentId references one active Department |
+| Department (Sprint 3, implemented; pending review) | id, code, name, isActive, createdAt, updatedAt | code unique case-insensitively; users belong to one active department; an in-use department cannot be made inactive and is never deleted |
 | Session | id (random UUID), userId, expiresAt, createdAt | deleted at logout; invalid after expiresAt; invalid when the user is inactive |
 | PurchaseRequest | id, requestNumber, requesterId, itemName, description, quantity, unitPriceSatang, totalSatang, reason, category (nullable), status (DRAFT, SUBMITTED, APPROVED, REJECTED, CANCELLED), rejectionReason (nullable), createdAt, updatedAt, submittedAt, decidedAt | requestNumber unique (format `PR-YYYY-NNNN` from the database sequence `request_number_seq`); requesterId is the owner; totalSatang is calculated by the server; quantity between 1 and 1000 and unitPriceSatang above 0 are CHECK constraints; F-11 clears submittedAt and decidedAt on return |
-| RequestHistory | id, requestId, actorId, action (CREATED, SUBMITTED, APPROVED, REJECTED, CANCELLED, RETURNED), fromStatus (nullable), toStatus, comment (nullable), createdAt | append only; the API has no update or delete for it; F-11 adds the RETURNED transition from SUBMITTED to DRAFT |
+| RequestHistory | id, requestId, actorId, action (CREATED, SUBMITTED, STEP_APPROVED, APPROVED, REJECTED, CANCELLED, RETURNED, REOPENED), fromStatus (nullable), toStatus, comment (nullable), createdAt | append only; the API has no update or delete for it; F-11 adds RETURNED, F-13 adds STEP_APPROVED and Lab 7 adds REOPENED from REJECTED to DRAFT; the migration is additive |
 | Attachment (Sprint 2) | id, requestId, fileName, fileType, sizeBytes, content (bytes), uploadedById, createdAt | F-09; at most 5 per request, 1 to 5,242,880 bytes each (CHECK on sizeBytes); content is never selected by list or detail queries; only the owner of a DRAFT adds or removes |
 | Comment (Sprint 2) | id, requestId, authorId, text, createdAt | F-10; 1 to 1000 characters (CHECK); append only, the API has no update or delete |
 | Notification (Sprint 2) | id, recipientId, requestId, actorId, type (SUBMITTED, APPROVED, REJECTED, RETURNED), createdAt, readAt (nullable) | implemented in F-12; created only by the server in the transaction of a status change; a user reads and marks only their own |
-| ApprovalStep (Sprint 3, planned) | id, requestId, stepNumber, approverId, status, decidedAt, decisionComment, createdAt | ordered and unique per request; distinct active approvers; immutable after submission; only the current approver can decide |
+| ApprovalStep (Sprint 3, F-13) | id, requestId, stepNumber, approverId, status (PLANNED, WAITING, CURRENT, APPROVED, REJECTED), decidedAt, decisionComment, createdAt | ordered and unique per request; distinct active approvers; immutable after submission; only the current approver can decide |
 | Delegation (Sprint 3, planned) | id, delegatorId, delegateId, startDate, endDate, createdAt, cancelledAt (nullable) | F-16; at most 30 days; periods of one delegator do not overlap; cancelled, never deleted. F-16 also adds the nullable ApprovalStep.decidedByDelegateId and RequestHistory.onBehalfOfId |
 
 Money is stored as integer satang (1 baht = 100 satang). The API sends and receives baht as decimal numbers and converts at the boundary.
@@ -62,7 +64,7 @@ Seed accounts (synthetic): `ploy@purchaseflow.test` and `nattapong@purchaseflow.
 | Review queue | `/reviews` | approver |
 | All requests (read only) | `/all-requests` | administrator |
 | Users | `/admin/users` | administrator |
-| Reports (F-17, planned) | `/reports` | requester, approver, administrator |
+| Reports (F-17) | `/reports` | requester, approver, administrator |
 
 Shared behavior:
 
@@ -98,9 +100,10 @@ Endpoint list (details are in the feature contracts):
 | `POST /api/requests/:id/return` | F-11 |
 | `GET /api/notifications`, `POST /api/notifications/:id/read`, `POST /api/notifications/read-all` | F-12 (implemented) |
 | `GET`, `PUT /api/requests/:id/approval-steps` | F-13 |
-| `POST /api/requests/:id/submit` also checks the approval steps the total needs, and `GET /api/requests/:id` of a draft returns `requiredApprovalSteps` | F-14 (planned) |
+| `POST /api/requests/:id/submit` also checks the approval steps the total needs, and `GET /api/requests/:id` of a draft returns `requiredApprovalSteps` | F-14 (implemented) |
 | `GET /api/delegations/candidates`, `GET`, `POST /api/delegations`, `POST /api/delegations/:id/cancel` | F-16 (planned) |
-| `GET /api/reports/summary`, `GET /api/reports/export.csv` | F-17 (planned) |
+| `GET /api/reports/summary`, `GET /api/reports/export.csv` | F-17 (implemented) |
+| `GET /api/departments`, `GET`, `POST`, `PATCH /api/admin/departments`, and `departmentId` on `PATCH /api/admin/users/:id` | F-15 (implemented, pending review) |
 | `GET /api/admin/users`, `PATCH /api/admin/users/:id` | F-05 |
 
 ## 5. Roles and permissions
@@ -120,13 +123,15 @@ Endpoint list (details are in the feature contracts):
 | Configure approval steps (F-13) | 401 | 403 | 403 | any draft; empty or 1–5 valid steps |
 | Decide current approval step (F-13) | 401 | 403 | assigned current step only; others `NOT_CURRENT_APPROVER` | 403 |
 | Delegate approval and manage own delegations (F-16, planned) | 401 | 403 | own delegations; as a delegate, the delegator's current step when BR-44 allows | 403 |
-| Read the report and export it (F-17, planned) | 401 | own requests | own requests, and every request that is not a draft | all, read only |
+| Read the report and export it (F-17) | 401 | own requests | own requests, and every request that is not a draft | all, read only |
 | List and mark notifications (F-12) | 401 | own, for requests they may see (other: 404) | own, for requests they may see (other: 404) | 403 |
 | List and download attachments (F-09) | 401 | own request (other: 404) | requests the approver may read (a draft of another: 404) | all |
 | Add or delete an attachment (F-09) | 401 | own draft only (other: 404, not a draft: 409) | own draft only (other: 404, not a draft: 409) | 404 |
 | Read comments (F-10) | 401 | own request (other: 404) | requests the approver may read | all |
 | Add a comment (F-10) | 401 | own request (other: 404) | requests the approver may read (a draft of another: 404) | 403 |
 | List users, change a user | 401 | 403 | 403 | yes, except one's own account (409) |
+| Read active departments (F-15) | 401 | active names/codes | active names/codes | active names/codes |
+| Manage departments or assign a department (F-15) | 401 | 403 | 403 | yes; own user record remains `SELF_CHANGE` |
 
 Ownership link: `PurchaseRequest.requesterId` is the owner. Owner-only operations treat everyone else as "not found". A hidden button in the UI is not authorization: every protected route checks session, role and ownership on the server.
 
