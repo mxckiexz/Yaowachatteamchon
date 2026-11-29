@@ -1,6 +1,6 @@
 # PurchaseFlow Traceability Matrix
 
-Version 2.27. Requirement, feature or responsibility, sprint, acceptance criteria and test references. Sprint 1 actual results are in `docs/sprints/sprint-1/results.md`; Sprint 2 results are in `docs/sprints/sprint-2/results.md`; Sprint 3 results are in `docs/sprints/sprint-3/results.md`. F-07 server and browser tests are executed at commit `fc0189f`; F-08, F-09, F-10, F-11 and F-12 are implemented and merged into `staging`. F-13 API and browser tests are executed at `c537b70`; remaining red/full-server/migration evidence is tracked there. F-17 and F-14 are implemented and merged into `staging`. F-15 implementation and targeted tests are recorded at commit `10dd36d`; remaining coverage and migration evidence gaps are recorded in Sprint 3 results. Lab 7 baseline revisions are retained. F-16 is a proposed contract; implementation has not started.
+Version 2.28. Requirement, feature or responsibility, sprint, acceptance criteria and test references. Sprint 1 actual results are in `docs/sprints/sprint-1/results.md`; Sprint 2 results are in `docs/sprints/sprint-2/results.md`; Sprint 3 results are in `docs/sprints/sprint-3/results.md`. F-07 server and browser tests are executed at commit `fc0189f`; F-08, F-09, F-10, F-11 and F-12 are implemented and merged into `staging`. F-13 API and browser tests are executed at `c537b70`; remaining red/full-server/migration evidence is tracked there. F-17 and F-14 are implemented and merged into `staging`. F-15 implementation and targeted tests are recorded at commit `10dd36d`; remaining coverage and migration evidence gaps are recorded in Sprint 3 results. Lab 7 baseline revisions are retained; Lab 7 is implemented at commit `5a8969d`, pending pull-request review, with results in `docs/labs/lab-07/results.md`. F-16 is a proposed contract; implementation has not started.
 
 | Requirement | Feature or responsibility | Sprint | AC | Tests / results |
 |---|---|---|---|---|
@@ -32,7 +32,7 @@ Version 2.27. Requirement, feature or responsibility, sprint, acceptance criteri
 | FR-26 | F-16 | 3 | AC-337 to AC-357 | TEST-368 to TEST-388 (planned) |
 | FR-27 | F-17 | 3 | AC-300 to AC-320 | TEST-331 to TEST-351 |
 | FR-28 | F-18 | 3 | planned | planned |
-| FR-29 | Lab 7 maintenance | 7 | L7-01 to L7-11 | L7-TEST-01 to L7-TEST-11 (pre-implementation) |
+| FR-29 | Lab 7 maintenance | 7 | L7-01 to L7-11 | L7-TEST-01 to L7-TEST-11 (executed at `5a8969d`: `server/tests/lab7/reopen.test.ts`, `e2e/requests/reopen.spec.ts`) |
 | BR-01 | F-02 | 1 | AC-14 | TEST-18, 34 |
 | BR-02 | F-02 | 1 | AC-14 | TEST-18, 34 |
 | BR-03 | F-02 | 1 | AC-14 | TEST-19, 34 |

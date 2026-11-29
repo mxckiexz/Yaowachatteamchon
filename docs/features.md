@@ -1,14 +1,14 @@
 # PurchaseFlow Feature Inventory
 
-Version 2.3. Every baseline FR, BR and NFR is covered by a feature (F-xx) or a system responsibility (R-xx). F-15 is implemented and pending pull-request review; its evidence and remaining coverage gaps are recorded in Sprint 3 results.
+Version 2.4. Every baseline FR, BR and NFR is covered by a feature (F-xx) or a system responsibility (R-xx). F-15 is implemented and pending pull-request review; its evidence and remaining coverage gaps are recorded in Sprint 3 results. Version 2.4 records the Lab 7 maintenance change in F-02 and F-03 (implemented, pending pull-request review).
 
 ## 1. Features
 
 | ID | Feature | Description | Requirements | Depends on | Sprint |
 |---|---|---|---|---|---|
 | F-01 | Authentication and session | Seeded accounts log in and out, current user, sessions expire, deactivated users are refused, protected routes reject anonymous callers. | FR-16, BR-13, NFR-01, NFR-03, NFR-13 | R-01 | 1 |
-| F-02 | Create, edit and submit a purchase request | Create a DRAFT with a request number and a server-calculated total, edit it while it is a draft, submit it when the data is complete. | FR-01, FR-02, FR-03, FR-14, BR-01 to BR-06, BR-10, BR-14, BR-15, BR-18, NFR-08 | F-01 | 1 |
-| F-03 | Approve or reject | An approver approves or rejects a SUBMITTED request; a rejection needs a reason; decisions are final, recorded, and never on one's own request. | FR-07, FR-08, FR-09, FR-11, FR-13, BR-07, BR-08, BR-09, BR-11, BR-17, NFR-06 | F-02 | 1 |
+| F-02 | Create, edit and submit a purchase request | Create a DRAFT with a request number and a server-calculated total, edit it while it is a draft, submit it when the data is complete. Lab 7: the owner can reopen a rejected request as a draft. | FR-01, FR-02, FR-03, FR-14, BR-01 to BR-06, BR-10, BR-14, BR-15, BR-18, NFR-08 | F-01 | 1 |
+| F-03 | Approve or reject | An approver approves or rejects a SUBMITTED request; a rejection needs a reason; decisions are final, recorded, and never on one's own request. Lab 7: a recorded rejection stays in the history when the owner reopens the request. | FR-07, FR-08, FR-09, FR-11, FR-13, BR-07, BR-08, BR-09, BR-11, BR-17, NFR-06 | F-02 | 1 |
 | F-04 | Lists, detail and history | My requests, the review queue, request detail with ordered history, visibility rules for each role. | FR-04, FR-06, FR-10, FR-11, FR-12, BR-12, NFR-02, NFR-07 | F-02 | 1 |
 | F-05 | Administrator: user management | List users, activate or deactivate, set the role, read all requests; an administrator cannot change their own account. | FR-15, BR-13, BR-16 | F-01 | 1 |
 | F-06 | Cancel a request | The owner cancels a DRAFT or SUBMITTED request before it is approved; the request and history remain readable after cancellation. | FR-05, BR-21, BR-11, BR-12, BR-17, NFR-01, NFR-02, NFR-06, NFR-07, NFR-10 | F-02, F-03 | 2 |

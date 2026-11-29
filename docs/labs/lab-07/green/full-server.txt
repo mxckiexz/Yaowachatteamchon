@@ -1,0 +1,400 @@
+# commit 5a8969d34dcc8c1ba12802ea108533225de9d90a, 2026-11-30 00:24:30 +0700
+# directory: server   command: npx vitest run --reporter=verbose
+
+ RUN  v2.1.9 /Users/aphisamai/Downloads/buyflow-lab7/server
+
+ ✓ tests/f17/reports.test.ts > F-17 reports and export > TEST-331 / AC-300: a requester sees only their own requests, with exactly the listed fields
+ ✓ tests/f17/reports.test.ts > F-17 reports and export > TEST-332 / AC-301: an approver sees own requests and others' that are not drafts
+ ✓ tests/f17/reports.test.ts > F-17 reports and export > TEST-333 / AC-302: the administrator's summary covers every request
+ ✓ tests/f17/reports.test.ts > F-17 reports and export > TEST-334 / AC-303: all statuses add up exactly, with rejected and cancelled in the total
+ ✓ tests/f17/reports.test.ts > F-17 reports and export > TEST-335 / AC-304: status and category narrow and combine; no category never matches
+ ✓ tests/f17/reports.test.ts > F-17 reports and export > TEST-336 / AC-305: the dates are whole Bangkok days, whatever the server time zone
+ ✓ tests/f17/reports.test.ts > F-17 reports and export > TEST-337 / AC-306: wrong and repeated parameters give 422 on both routes; empty ones are ignored
+ ✓ tests/f17/reports.test.ts > F-17 reports and export > TEST-338 / AC-307: no session gives 401, and extra parameters widen nothing
+ ✓ tests/f17/reports.test.ts > F-17 reports and export > TEST-339 / AC-308: headers, exact file name with the Bangkok date, line ends, order and the same set as the summary 1391ms
+ ✓ tests/f17/reports.test.ts > F-17 reports and export > TEST-340 / AC-309: labels, money, Bangkok times, empty fields and quoting
+ ✓ tests/f17/reports.test.ts > F-17 reports and export > TEST-341 / AC-310: text that a spreadsheet could run gets an apostrophe
+ ✓ tests/f17/reports.test.ts > F-17 reports and export > TEST-342 / AC-311: no free text, attachment data or e-mail address is exported
+ ✓ tests/f17/reports.test.ts > F-17 reports and export > TEST-343 / AC-312: 5,000 rows export, 5,001 are refused, and hidden rows do not count 1164ms
+ ✓ tests/f17/reports.test.ts > F-17 reports and export > TEST-344 / AC-313: reading and exporting change no row
+ ✓ tests/f17/reports.test.ts > F-17 reports and export > TEST-345 / AC-314: a failed read gives the safe 500 and no part of a file
+ ✓ tests/f17/reports.test.ts > F-17 reports and export > TEST-351 / AC-320: the report follows submit, return, approve, reject and cancel
+ ✓ tests/f12/notifications.test.ts > F-12 in-app notifications API > TEST-211 / AC-180: a submit notifies exactly the active approvers
+ ✓ tests/f12/notifications.test.ts > F-12 in-app notifications API > TEST-212 / AC-181: an approver who submits is not notified, the other approvers are
+ ✓ tests/f12/notifications.test.ts > F-12 in-app notifications API > TEST-213 / AC-182: a decision notifies the requester once
+ ✓ tests/f12/notifications.test.ts > F-12 in-app notifications API > TEST-214 / AC-183: a return notifies the requester, and a new submit notifies the approvers again
+ ✓ tests/f12/notifications.test.ts > F-12 in-app notifications API > TEST-215 / AC-184: a refused or invalid change creates no notification
+ ✓ tests/f12/notifications.test.ts > F-12 in-app notifications API > TEST-216 / AC-185: of simultaneous changes only the winner notifies
+stderr | tests/f12/notifications.test.ts > F-12 in-app notifications API > TEST-217 / AC-186: if the notification or the transaction fails, nothing changes
+PrismaClientUnknownRequestError: 
+Invalid `tx.notification.createMany()` invocation in
+/Users/aphisamai/Downloads/buyflow-lab7/server/src/notifications.ts:13:25
+
+  10   select: { id: true },
+  11   orderBy: { id: "asc" },
+  12 });
+→ 13 await tx.notification.createMany(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "forced notification failure", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+    at $n.handleRequestError (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:121:7505)
+    at $n.handleAndLogRequestError (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at Module.notifyApprovers (/Users/aphisamai/Downloads/buyflow-lab7/server/src/notifications.ts:13:3)
+    at /Users/aphisamai/Downloads/buyflow-lab7/server/src/requestRoutes.ts:157:14
+    at Proxy._transactionWithCallback (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at /Users/aphisamai/Downloads/buyflow-lab7/server/src/requestRoutes.ts:133:21 {
+  clientVersion: '5.22.0'
+}
+
+stderr | tests/f12/notifications.test.ts > F-12 in-app notifications API > TEST-217 / AC-186: if the notification or the transaction fails, nothing changes
+PrismaClientUnknownRequestError: 
+Invalid `tx.notification.create()` invocation in
+/Users/aphisamai/Downloads/buyflow-lab7/server/src/notifications.ts:28:25
+
+  25   note: { requestId: number; requesterId: number; actorId: number; type: "APPROVED" | "REJECTED" | "RETURNED" }
+  26 ) {
+  27   const { requestId, requesterId, actorId, type } = note;
+→ 28   await tx.notification.create(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "forced notification failure", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+    at $n.handleRequestError (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:121:7505)
+    at $n.handleAndLogRequestError (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at Module.notifyRequester (/Users/aphisamai/Downloads/buyflow-lab7/server/src/notifications.ts:28:3)
+    at /Users/aphisamai/Downloads/buyflow-lab7/server/src/requestRoutes.ts:249:52
+    at Proxy._transactionWithCallback (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at /Users/aphisamai/Downloads/buyflow-lab7/server/src/requestRoutes.ts:222:21 {
+  clientVersion: '5.22.0'
+}
+
+stderr | tests/f12/notifications.test.ts > F-12 in-app notifications API > TEST-217 / AC-186: if the notification or the transaction fails, nothing changes
+PrismaClientUnknownRequestError: 
+Invalid `tx.notification.create()` invocation in
+/Users/aphisamai/Downloads/buyflow-lab7/server/src/notifications.ts:28:25
+
+  25   note: { requestId: number; requesterId: number; actorId: number; type: "APPROVED" | "REJECTED" | "RETURNED" }
+  26 ) {
+  27   const { requestId, requesterId, actorId, type } = note;
+→ 28   await tx.notification.create(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "forced notification failure", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+    at $n.handleRequestError (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:121:7505)
+    at $n.handleAndLogRequestError (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at Module.notifyRequester (/Users/aphisamai/Downloads/buyflow-lab7/server/src/notifications.ts:28:3)
+    at /Users/aphisamai/Downloads/buyflow-lab7/server/src/requestRoutes.ts:356:9
+    at Proxy._transactionWithCallback (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at /Users/aphisamai/Downloads/buyflow-lab7/server/src/requestRoutes.ts:339:21 {
+  clientVersion: '5.22.0'
+}
+
+ ✓ tests/f12/notifications.test.ts > F-12 in-app notifications API > TEST-217 / AC-186: if the notification or the transaction fails, nothing changes
+ ✓ tests/f12/notifications.test.ts > F-12 in-app notifications API > TEST-218 / AC-187: other actions create no notification
+ ✓ tests/f12/notifications.test.ts > F-12 in-app notifications API > TEST-219 / AC-188: the list holds the caller's 50 newest with exact fields and the full unread count 926ms
+ ✓ tests/f12/notifications.test.ts > F-12 in-app notifications API > TEST-220 / AC-189: visibility follows the request and the role, and rows are never edited
+ ✓ tests/f12/notifications.test.ts > F-12 in-app notifications API > TEST-221 / AC-190: marking sets readAt once and lowers the count
+ ✓ tests/f12/notifications.test.ts > F-12 in-app notifications API > TEST-222 / AC-191: another user's, a hidden, a missing and a non-numeric id give 404
+ ✓ tests/f12/notifications.test.ts > F-12 in-app notifications API > TEST-223 / AC-192: mark all reads every visible one, also beyond 50, and nothing else 925ms
+ ✓ tests/f12/notifications.test.ts > F-12 in-app notifications API > TEST-224 / AC-193: session, role and origin checks, in that order
+ ✓ tests/f12/notifications.test.ts > F-12 in-app notifications API > TEST-225 / AC-194: no route creates or deletes, and body values change nothing
+ ✓ tests/f12/notifications.test.ts > F-12 in-app notifications API > TEST-226 / AC-195: notifications and their read state survive a new session 477ms
+ ✓ tests/f09/attachments.test.ts > F-09 attachments API > TEST-148 / AC-117: the owner uploads a PDF to a draft
+ ✓ tests/f09/attachments.test.ts > F-09 attachments API > TEST-149 / AC-118: PNG, JPEG and upper-case extensions are accepted
+ ✓ tests/f09/attachments.test.ts > F-09 attachments API > TEST-150 / AC-119: other types and mismatched content are refused
+ ✓ tests/f09/attachments.test.ts > F-09 attachments API > TEST-151 / AC-120: the size limit is 5,242,880 bytes
+ ✓ tests/f09/attachments.test.ts > F-09 attachments API > TEST-152 / AC-121: file name rules
+ ✓ tests/f09/attachments.test.ts > F-09 attachments API > TEST-153 / AC-122: only application/octet-stream is accepted
+ ✓ tests/f09/attachments.test.ts > F-09 attachments API > TEST-154 / AC-123: at most 5 files, also with simultaneous uploads
+ ✓ tests/f09/attachments.test.ts > F-09 attachments API > TEST-155 / AC-124: nothing changes on a request that is not a draft 565ms
+ ✓ tests/f09/attachments.test.ts > F-09 attachments API > TEST-156 / AC-125: a change that waits behind a submit is refused
+ ✓ tests/f09/attachments.test.ts > F-09 attachments API > TEST-157 / AC-126: only the owner can add or remove 1420ms
+ ✓ tests/f09/attachments.test.ts > F-09 attachments API > TEST-158 / AC-127: anonymous calls and foreign origins are refused
+ ✓ tests/f09/attachments.test.ts > F-09 attachments API > TEST-159 / AC-128: the list has only the attachment fields, oldest first
+ ✓ tests/f09/attachments.test.ts > F-09 attachments API > TEST-160 / AC-129: reading follows request visibility
+ ✓ tests/f09/attachments.test.ts > F-09 attachments API > TEST-161 / AC-130: a download returns the same bytes with safe headers
+ ✓ tests/f09/attachments.test.ts > F-09 attachments API > TEST-162 / AC-131: an attachment id works only under its own request
+ ✓ tests/f09/attachments.test.ts > F-09 attachments API > TEST-163 / AC-132: the owner deletes a file of a draft
+ ✓ tests/f09/attachments.test.ts > F-09 attachments API > TEST-164 / AC-133: server-owned fields cannot be set and names stay text
+ ✓ tests/f09/attachments.test.ts > F-09 attachments API > TEST-165 / AC-134: files stay through the request lifecycle and a new session 556ms
+ ✓ tests/f09/attachments.test.ts > F-09 attachments API > TEST-166 / AC-135: files change no status or history and do not affect submit
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-01 / L7-01: the owner reopens a rejected request and receives 200 with DRAFT
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-01 / L7-01: an approver reopens their own rejected request
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-02 / L7-02: only the owner may reopen; every refusal changes nothing
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-02 / L7-02: an owner who is now an administrator cannot reopen (BR-18) 482ms
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-03 / L7-03: unknown and hidden requests are 404 and other statuses are 409 NOT_REOPENABLE
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-03 / L7-03: after a reopen an approver loses every view of the request until it is submitted again
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-04 / L7-04: a reopen clears the active decision fields and resets every approval step
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-05 / L7-05: the rejection history stays and exactly one REOPENED row is added, without a notification
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-05 / L7-05: when the history row cannot be written, the whole reopen is rolled back
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-06 / L7-06: the owner edits the reopened draft, changes attachments, submits and gets it approved
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-06 / L7-06: a saved chain starts again at step 1, and a request can be rejected and reopened again
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-07 / L7-07: a new submit checks the required fields again
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-07 / L7-07: a new submit applies the current amount rule (BR-42 boundary)
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-07 / L7-07: a new submit checks the saved approvers again
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-08 / L7-08: two reopens that both passed the first check give one 200 and one 409
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-08 / L7-08: five rounds of simultaneous reopens each make one transition
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-10 / L7-10: dashboard and report counts move to Draft and leave the approver's scope until resubmit
+ ✓ tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-352 / AC-321: the needed number of steps at the four boundaries, in satang
+ ✓ tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-353 / AC-322: up to 10,000.00 an empty chain or a chain of any allowed length is accepted
+ ✓ tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-354 / AC-323: 10,000.01 with fewer than 2 steps is refused with the exact body and nothing changes
+ ✓ tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-355 / AC-324: above 100,000.00, 0 to 2 steps are refused and 3 to 5 accepted
+ ✓ tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-356 / AC-325: an accepted submit behaves as F-13 and only the first approver is told
+ ✓ tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-357 / AC-326: the amount stored at submit counts and a total sent by the client is ignored
+ ✓ tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-358 / AC-327: after a return, a new submit applies the rule to the current amount
+ ✓ tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-359 / AC-328: ownership, status and completeness come first; the amount comes before the approver check
+ ✓ tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-360 / AC-329: a submit that runs with a change never stores too few steps 856ms
+ ✓ tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-360 / AC-329: the check reads the amount and the steps after the request row is locked 1053ms
+ ✓ tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-361 / AC-330: the administrator may save a chain that is shorter than needed
+ ✓ tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-362 / AC-331: requests already submitted keep their route; the rule applies after a return
+ ✓ tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-363 / AC-332: only the detail of a draft has requiredApprovalSteps
+ ✓ tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-367 / AC-336: a refused submit leaves editing, notifications, reports, dashboard and cancel unchanged
+ ✓ tests/f10/comments.test.ts > F-10 comments API > TEST-172 / AC-141: the owner adds a comment and is stored as its author
+ ✓ tests/f10/comments.test.ts > F-10 comments API > TEST-173 / AC-142: an approver comments on another user's submitted request and on their own draft
+ ✓ tests/f10/comments.test.ts > F-10 comments API > TEST-174 / AC-143: comments are accepted in every status
+ ✓ tests/f10/comments.test.ts > F-10 comments API > TEST-175 / AC-144: the text must be 1 to 1000 characters
+ ✓ tests/f10/comments.test.ts > F-10 comments API > TEST-176 / AC-145: only the outer white space is removed
+ ✓ tests/f10/comments.test.ts > F-10 comments API > TEST-177 / AC-146: the administrator cannot comment
+ ✓ tests/f10/comments.test.ts > F-10 comments API > TEST-178 / AC-147: a hidden or missing request answers not found
+ ✓ tests/f10/comments.test.ts > F-10 comments API > TEST-179 / AC-148: no session and a foreign origin are refused
+ ✓ tests/f10/comments.test.ts > F-10 comments API > TEST-180 / AC-149: the list is oldest first with only the comment fields
+ ✓ tests/f10/comments.test.ts > F-10 comments API > TEST-181 / AC-150: each list holds only the comments of its request
+ ✓ tests/f10/comments.test.ts > F-10 comments API > TEST-182 / AC-151: the server sets the author, time, id and request, and text stays text
+ ✓ tests/f10/comments.test.ts > F-10 comments API > TEST-183 / AC-152: there is no route to change or remove a comment
+ ✓ tests/f10/comments.test.ts > F-10 comments API > TEST-184 / AC-153: a comment changes no request field and no history
+ ✓ tests/f10/comments.test.ts > F-10 comments API > TEST-185 / AC-154: comments stay after status changes and a new session 523ms
+ ✓ tests/f13/multi-step-approval.test.ts > F-13 multi-step approval > TEST-232 / AC-201: administrator saves 1 to 5 ordered approvers
+ ✓ tests/f13/multi-step-approval.test.ts > F-13 multi-step approval > TEST-233 / AC-202: only ADMIN configures and visible users can read steps
+ ✓ tests/f13/multi-step-approval.test.ts > F-13 multi-step approval > TEST-234 / AC-203: invalid arrays and ids return 422 without changing data
+ ✓ tests/f13/multi-step-approval.test.ts > F-13 multi-step approval > TEST-235 / AC-204: non-draft is 409 and an empty array clears a draft
+ ✓ tests/f13/multi-step-approval.test.ts > F-13 multi-step approval > TEST-236 / AC-205: submit snapshots steps and rejects an inactive planned approver
+ ✓ tests/f13/multi-step-approval.test.ts > F-13 multi-step approval > TEST-237 / AC-206: intermediate approval keeps SUBMITTED and advances one step
+ ✓ tests/f13/multi-step-approval.test.ts > F-13 multi-step approval > TEST-238 / AC-207: only the current assigned approver may decide
+ ✓ tests/f13/multi-step-approval.test.ts > F-13 multi-step approval > TEST-239 / AC-208: steps exclude requester and are distinct
+ ✓ tests/f13/multi-step-approval.test.ts > F-13 multi-step approval > TEST-240 / AC-209: final approval changes status only after every step
+ ✓ tests/f13/multi-step-approval.test.ts > F-13 multi-step approval > TEST-241 / AC-210: rejection ends the chain and records the reason
+ ✓ tests/f13/multi-step-approval.test.ts > F-13 multi-step approval > TEST-242 / AC-211: return resets steps and resubmit starts step one
+ ✓ tests/f13/multi-step-approval.test.ts > F-13 multi-step approval > TEST-243 / AC-212: cancel does not decide configured steps
+ ✓ tests/f13/multi-step-approval.test.ts > F-13 multi-step approval > TEST-244 / AC-213: each step decision has one matching history row
+ ✓ tests/f13/multi-step-approval.test.ts > F-13 multi-step approval > TEST-245 / AC-214: concurrent decisions have one winner and one history row
+stderr | tests/f13/multi-step-approval.test.ts > F-13 multi-step approval > TEST-246 / AC-215: history failure rolls back the step decision
+PrismaClientUnknownRequestError: 
+Invalid `tx.requestHistory.create()` invocation in
+/Users/aphisamai/Downloads/buyflow-lab7/server/src/requestRoutes.ts:246:33
+
+  243     await notifyApprover(tx, id, next.approverId, locked.requesterId);
+  244   }
+  245 }
+→ 246 await tx.requestHistory.create(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "forced f13 history failure", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+    at $n.handleRequestError (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:121:7505)
+    at $n.handleAndLogRequestError (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at /Users/aphisamai/Downloads/buyflow-lab7/server/src/requestRoutes.ts:246:9
+    at Proxy._transactionWithCallback (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at /Users/aphisamai/Downloads/buyflow-lab7/server/src/requestRoutes.ts:222:21 {
+  clientVersion: '5.22.0'
+}
+
+ ✓ tests/f13/multi-step-approval.test.ts > F-13 multi-step approval > TEST-246 / AC-215: history failure rolls back the step decision
+ ✓ tests/f13/multi-step-approval.test.ts > F-13 multi-step approval > TEST-247 / AC-216: detail includes exact approvalSteps while lists remain summaries
+ ✓ tests/f13/multi-step-approval.test.ts > F-13 multi-step approval > TEST-251 / AC-220: a request without a chain keeps legacy approval behavior
+ ✓ tests/f13/multi-step-approval.test.ts > F-13 multi-step approval > TEST-252 / AC-221: current/waiting approvers are protected only while submitted
+ ✓ tests/f07/search-filter.test.ts > F-07 search and filter > TEST-106 / AC-74: keeps the default mine list 524ms
+ ✓ tests/f07/search-filter.test.ts > F-07 search and filter > TEST-107 / AC-75: filters each valid status 477ms
+ ✓ tests/f07/search-filter.test.ts > F-07 search and filter > TEST-108 / AC-76: filters each valid category 488ms
+ ✓ tests/f07/search-filter.test.ts > F-07 search and filter > TEST-109 / AC-77: searches request number, item name, description and reason 470ms
+ ✓ tests/f07/search-filter.test.ts > F-07 search and filter > TEST-110 / AC-78: combines filters with AND 458ms
+ ✓ tests/f07/search-filter.test.ts > F-07 search and filter > TEST-111 / AC-79: clear-equivalent empty filters return the complete list 457ms
+ ✓ tests/f07/search-filter.test.ts > F-07 search and filter > TEST-112 / AC-80: all roles keep their visibility scope 1810ms
+ ✓ tests/f07/search-filter.test.ts > F-07 search and filter > TEST-114 / AC-82: administrator can filter all requests 1344ms
+ ✓ tests/f07/search-filter.test.ts > F-07 search and filter > TEST-116 / AC-84: anonymous and unauthorized scopes return no data 890ms
+ ✓ tests/f07/search-filter.test.ts > F-07 search and filter > TEST-117 / AC-85: hidden rows never appear in the payload 897ms
+stdout | tests/f07/search-filter.test.ts > F-07 search and filter > TEST-118 / AC-86: measures 20 unfiltered calls over 200 rows
+{"test":"TEST-118","rows":200,"warmup":1,"calls":20,"medianMs":7.196896000000379,"p95Ms":7.82183299999997,"maxMs":8.72675000000163,"durationsMs":[6.573333000000275,6.98358399999961,7.000750000001062,7.016583999999057,7.058209000000716,7.101666999998997,7.133166999999958,7.134124999998676,7.1567919999997684,7.190916999999899,7.202875000000859,7.2306250000001455,7.329791000000114,7.3634579999998095,7.455207999999402,7.4679160000014235,7.531084000000192,7.635958000000755,7.82183299999997,8.72675000000163]}
+
+ ✓ tests/f07/search-filter.test.ts > F-07 search and filter > TEST-118 / AC-86: measures 20 unfiltered calls over 200 rows 627ms
+ ✓ tests/f07/search-filter.test.ts > F-07 search and filter > TEST-124 / AC-92: searches every literal metacharacter 508ms
+ ✓ tests/f07/search-filter.test.ts > F-07 search and filter > TEST-113 / AC-81: review filtering returns other users submitted rows and narrows by text 938ms
+ ✓ tests/f07/search-filter.test.ts > F-07 search and filter > TEST-115 / AC-83: rejects invalid scope, status and category with field errors 451ms
+ ✓ tests/f07/search-filter.test.ts > F-07 search and filter > TEST-125 / AC-93: handles repeated, lower-case and empty parameters 459ms
+ ✓ tests/f07/search-filter.test.ts > F-07 search and filter > TEST-126 / AC-94: accepts 100 characters and rejects 101 452ms
+ ✓ tests/f07/search-filter.test.ts > F-07 search and filter > TEST-127 / AC-95: NULL category and reason are safe to filter 469ms
+ ✓ tests/f07/search-filter.test.ts > F-07 search and filter > TEST-128 / AC-96: review status filtering returns an empty list for APPROVED 445ms
+ ✓ tests/f02/create-edit-submit.test.ts > F-02 create > TEST-16 / AC-13: creates a DRAFT with a request number; the server calculates the total and ignores a client total 501ms
+ ✓ tests/f02/create-edit-submit.test.ts > F-02 create > TEST-18 / AC-14: item name and description rules; nothing is stored on failure 464ms
+ ✓ tests/f02/create-edit-submit.test.ts > F-02 create > TEST-19 / AC-14: quantity boundaries (0, 1001, 1.5, -1 and text fail; 1 and 1000 pass) 469ms
+ ✓ tests/f02/create-edit-submit.test.ts > F-02 create > TEST-20 / AC-14: unit price boundaries (0, -1, 10.505, 1000000.01 fail; 0.01 and 1000000 pass) 471ms
+ ✓ tests/f02/create-edit-submit.test.ts > F-02 create > TEST-21 / AC-14: the category must be one of the list and the reason has a length limit 482ms
+ ✓ tests/f02/create-edit-submit.test.ts > F-02 create > TEST-22 / AC-15: 20 simultaneous creates get 20 different request numbers 488ms
+ ✓ tests/f02/create-edit-submit.test.ts > F-02 create > TEST-31 / AC-22: the administrator cannot create a request 450ms
+ ✓ tests/f02/create-edit-submit.test.ts > F-02 create > TEST-32 / AC-22: an approver can create a request of their own 449ms
+ ✓ tests/f02/create-edit-submit.test.ts > F-02 edit > TEST-23 / AC-16: the owner edits a DRAFT; the total is recalculated and the number stays 463ms
+ ✓ tests/f02/create-edit-submit.test.ts > F-02 edit > TEST-24 / AC-17: only a DRAFT can be edited (SUBMITTED, APPROVED, REJECTED, CANCELLED are refused) 477ms
+ ✓ tests/f02/create-edit-submit.test.ts > F-02 edit > TEST-25 / AC-17: someone who is not the owner (requester, approver, administrator) gets 404 1788ms
+ ✓ tests/f02/create-edit-submit.test.ts > F-02 submit > TEST-26 / AC-18: the owner submits a complete DRAFT 459ms
+ ✓ tests/f02/create-edit-submit.test.ts > F-02 submit > TEST-27 / AC-19: a draft without a reason or a category cannot be submitted (INCOMPLETE) 483ms
+ ✓ tests/f02/create-edit-submit.test.ts > F-02 submit > TEST-28 / AC-20: submitting a request that is not a DRAFT gives 409 and changes nothing 460ms
+ ✓ tests/f02/create-edit-submit.test.ts > F-02 submit > TEST-29 / AC-20: someone who is not the owner gets 404 when submitting 1342ms
+ ✓ tests/f02/create-edit-submit.test.ts > F-02 submit > TEST-30 / AC-21: editing and submitting one user's request leaves another user's request untouched 912ms
+ ✓ tests/f15/departments.test.ts > F-15 departments > TEST-389 / AC-389: every existing user has one active department
+ ✓ tests/f15/departments.test.ts > F-15 departments > TEST-390 / AC-390: creates normalised departments and returns code order
+ ✓ tests/f15/departments.test.ts > F-15 departments > TEST-391 / AC-391: rejects invalid, duplicate and unknown department inputs
+ ✓ tests/f15/departments.test.ts > F-15 departments > TEST-392 / AC-392: rename keeps the department id and membership
+ ✓ tests/f15/departments.test.ts > F-15 departments > TEST-393 / AC-393: used departments cannot deactivate, empty ones can
+ ✓ tests/f15/departments.test.ts > F-15 departments > TEST-394 / AC-394: department responses contain only safe fields 453ms
+ ✓ tests/f15/departments.test.ts > F-15 departments > TEST-395 / AC-395: assignment returns the safe department in login, me and list 904ms
+ ✓ tests/f15/departments.test.ts > F-15 departments > TEST-396 / AC-396: self-change and protected approver checks keep priority 483ms
+ ✓ tests/f15/departments.test.ts > F-15 departments > TEST-397 / AC-397: changing membership does not alter request rows 492ms
+ ✓ tests/f15/departments.test.ts > F-15 departments > TEST-398 / AC-398: concurrent same-code creates yield one success and no inactive assignment
+ ✓ tests/f15/departments.test.ts > F-15 departments > TEST-399 / AC-399: only administrators can access department administration 892ms
+ ✓ tests/f15/departments.test.ts > F-15 departments > TEST-400 / AC-400: validation errors retain the submitted values
+ ✓ tests/f15/departments.test.ts > F-15 departments > TEST-401 / AC-401: user rows expose the assigned department
+ ✓ tests/f15/departments.test.ts > F-15 departments > TEST-402 / AC-402: successful assignment updates the saved row
+ ✓ tests/f15/departments.test.ts > F-15 departments > TEST-403 / AC-403: API remains usable with the department list
+ ✓ tests/f11/return-editing.test.ts > F-11 return for editing > TEST-191 / AC-160 to AC-162: valid return updates status and records history 964ms
+ ✓ tests/f11/return-editing.test.ts > F-11 return for editing > TEST-192 / AC-163: owner edits and resubmits a returned request 931ms
+ ✓ tests/f11/return-editing.test.ts > F-11 return for editing > TEST-193 / AC-164: only another approver may return 1819ms
+ ✓ tests/f11/return-editing.test.ts > F-11 return for editing > TEST-194 / AC-165: draft is hidden and terminal statuses return 409 942ms
+ ✓ tests/f11/return-editing.test.ts > F-11 return for editing > TEST-195 / AC-166 and AC-179: valid boundaries pass and invalid reasons fail 992ms
+ ✓ tests/f11/return-editing.test.ts > F-11 return for editing > TEST-196 / AC-167: hidden, unknown and non-numeric ids return 404 924ms
+ ✓ tests/f11/return-editing.test.ts > F-11 return for editing > TEST-197 / AC-168: origin, session and malformed JSON checks are enforced 464ms
+ ✓ tests/f11/return-editing.test.ts > F-11 return for editing > TEST-198 / AC-169: concurrent returns and cancel have only contract-allowed outcomes 1438ms
+stderr | tests/f11/return-editing.test.ts > F-11 return for editing > TEST-199 / AC-170: history failure rolls back status
+Error: forced history failure
+    at Object.history.create (/Users/aphisamai/Downloads/buyflow-lab7/server/tests/f11/return-editing.test.ts:91:265)
+    at /Users/aphisamai/Downloads/buyflow-lab7/server/src/requestRoutes.ts:353:33
+    at Proxy._transactionWithCallback (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:130:8000)
+
+ ✓ tests/f11/return-editing.test.ts > F-11 return for editing > TEST-199 / AC-170: history failure rolls back status 910ms
+ ✓ tests/f04/lists-detail-history.test.ts > F-04 lists > TEST-51 / AC-33: a user lists only their own requests, newest first 975ms
+ ✓ tests/f04/lists-detail-history.test.ts > F-04 lists > TEST-52 / AC-34: the review queue holds only submitted requests of others, oldest first 1863ms
+ ✓ tests/f04/lists-detail-history.test.ts > F-04 lists > TEST-53 / AC-34: a requester and the administrator get 403 and no data from the review queue 892ms
+ ✓ tests/f04/lists-detail-history.test.ts > F-04 lists > TEST-58 / AC-37: only the administrator can list all requests, and can read any of them 2281ms
+ ✓ tests/f04/lists-detail-history.test.ts > F-04 detail and history > TEST-54 / AC-35: the owner sees every field, the rejection reason and the history in order 940ms
+ ✓ tests/f04/lists-detail-history.test.ts > F-04 detail and history > TEST-55 / AC-35: an approver can open a submitted request but not another user's draft 922ms
+ ✓ tests/f04/lists-detail-history.test.ts > F-04 detail and history > TEST-56 / AC-35: another requester gets 404 and no request data 915ms
+ ✓ tests/f04/lists-detail-history.test.ts > F-04 detail and history > TEST-57 / AC-36: the history endpoint has the same visibility and order as the detail 1380ms
+ ✓ tests/q/security.test.ts > NFR-09 input is data (penetration-style checks, automated) > TEST-80 / AC-45: SQL metacharacters never log anyone in, never cause a 500, and are stored unchanged 4086ms
+ ✓ tests/q/security.test.ts > NFR-09 input is data (penetration-style checks, automated) > TEST-81 / AC-46: fields owned by the server cannot be set by the client 1422ms
+ ✓ tests/q/security.test.ts > NFR-09 input is data (penetration-style checks, automated) > TEST-82 / AC-47: forged session cookies get 401 on protected routes and never a 500
+ ✓ tests/q/security.test.ts > NFR-09 input is data (penetration-style checks, automated) > TEST-83 / AC-48: an oversized body gives 413 and a JSON error without a stack 454ms
+ ✓ tests/q/security.test.ts > NFR-09 input is data (penetration-style checks, automated) > TEST-84 / AC-49: the session cookie is HttpOnly, SameSite=Lax, Path=/ and lasts 8 hours 449ms
+ ✓ tests/q/security.test.ts > NFR-09 input is data (penetration-style checks, automated) > TEST-85 / AC-50: no technology header, and the basic protective headers are sent
+ ✓ tests/q/security.test.ts > AC-51 data side: HTML in text is stored as typed > returns HTML text unchanged from the API (the UI escapes it, see TEST-86) 937ms
+ ✓ tests/f08-dashboard.test.ts > F-08 dashboard > TEST-132 / AC-100: requester receives only own status counts 958ms
+ ✓ tests/f08-dashboard.test.ts > F-08 dashboard > TEST-134 / AC-102: approver gets own counts and review waiting 1381ms
+ ✓ tests/f08-dashboard.test.ts > F-08 dashboard > TEST-135 / AC-103: administrator counts match database groupBy 452ms
+ ✓ tests/f08-dashboard.test.ts > F-08 dashboard > TEST-137 / AC-105: anonymous access returns 401 without data
+ ✓ tests/f08-dashboard.test.ts > F-08 dashboard > TEST-138 / AC-106: response contains counts only for requester 1339ms
+ ✓ tests/f08-dashboard.test.ts > F-08 dashboard > TEST-133 / AC-101: unknown query parameters cannot change scope 453ms
+ ✓ tests/f08-dashboard.test.ts > F-08 dashboard > TEST-136 / AC-104: every status key is present and numeric 446ms
+ ✓ tests/f08-dashboard.test.ts > F-08 dashboard > TEST-146 / AC-115: a new requester starts with five zero counts 1791ms
+ ✓ tests/f08-dashboard.test.ts > F-08 dashboard > TEST-147 / AC-116: status transitions move dashboard counts 972ms
+ ✓ tests/f06/cancel-request.test.ts > F-06 cancel request > TEST-93 / AC-58: the owner cancels a draft 515ms
+ ✓ tests/f06/cancel-request.test.ts > F-06 cancel request > TEST-94 / AC-59: the owner cancels a submitted request 480ms
+ ✓ tests/f06/cancel-request.test.ts > F-06 cancel request > TEST-95 / AC-60, AC-61: cancellation keeps data and appends one history row 468ms
+ ✓ tests/f06/cancel-request.test.ts > F-06 cancel request > TEST-96 / AC-62, AC-63: non-owners receive 404 1997ms
+ ✓ tests/f06/cancel-request.test.ts > F-06 cancel request > TEST-97 / AC-64: terminal requests cannot be cancelled 496ms
+ ✓ tests/f06/cancel-request.test.ts > F-06 cancel request > TEST-98 / AC-65: concurrent cancels produce one transition 480ms
+ ✓ tests/f06/cancel-request.test.ts > F-06 cancel request > TEST-99 / AC-66: a decision racing with cancel produces one transition 932ms
+stderr | tests/f06/cancel-request.test.ts > F-06 cancel request > TEST-100 / AC-67: a history failure rolls back the status update
+Error: forced history failure
+    at Object.failingHistory.create (/Users/aphisamai/Downloads/buyflow-lab7/server/tests/f06/cancel-request.test.ts:102:53)
+    at /Users/aphisamai/Downloads/buyflow-lab7/server/src/requestRoutes.ts:292:33
+    at Proxy._transactionWithCallback (/Users/aphisamai/Downloads/buyflow-lab7/server/node_modules/@prisma/client/runtime/library.js:130:8000)
+
+ ✓ tests/f06/cancel-request.test.ts > F-06 cancel request > TEST-100 / AC-67: a history failure rolls back the status update 463ms
+ ✓ tests/f06/cancel-request.test.ts > F-06 cancel request > TEST-101 / AC-68: nonnumeric id is 404 and anonymous request with the correct origin is 401 453ms
+ ✓ tests/f06/cancel-request.test.ts > F-06 cancel request > TEST-102 / AC-69: a foreign origin is refused 465ms
+ ✓ tests/f06/cancel-request.test.ts > F-06 cancel request > TEST-103 / AC-70: cancellation blocks later actions and leaves the owner-visible request 930ms
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-36 / AC-24: an approver approves a submitted request and one history row is written 981ms
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-37 / AC-25: an approver rejects with a reason; the reason is stored in the request and in the history 930ms
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-38 / AC-25: a rejection needs a reason of at least 5 characters 1008ms
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-39 / AC-26: a requester and the administrator cannot approve or reject 1371ms
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-40 / AC-27: an approver cannot approve or reject their own request 468ms
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-41 / AC-28: any other approver can decide a submitted request (there is no assignment) 916ms
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-42 / AC-29: a decided request cannot be decided again 913ms
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-43 / AC-29: the draft of another user is not found 1369ms
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-44 / AC-29: a CANCELLED request cannot be decided 908ms
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-45 / AC-30: two simultaneous decisions produce exactly one decision 1376ms
+ ✓ tests/f01/auth.test.ts > F-01 authentication > TEST-01 / AC-01: correct credentials return the user and an HttpOnly cookie, no hash 476ms
+ ✓ tests/f01/auth.test.ts > F-01 authentication > TEST-02 / AC-02: a wrong password gives 401 with the standard message 445ms
+ ✓ tests/f01/auth.test.ts > F-01 authentication > TEST-03 / AC-02: an unknown e-mail gives exactly the same response as a wrong password 886ms
+ ✓ tests/f01/auth.test.ts > F-01 authentication > TEST-04 / AC-03: me returns the current user for a valid session 455ms
+ ✓ tests/f01/auth.test.ts > F-01 authentication > TEST-05 / AC-03: me without a session gives 401
+ ✓ tests/f01/auth.test.ts > F-01 authentication > TEST-06 / AC-04: logout destroys the session and is idempotent 455ms
+ ✓ tests/f01/auth.test.ts > F-01 authentication > TEST-07 / AC-05: an expired session gives 401 448ms
+ ✓ tests/f01/auth.test.ts > F-01 authentication > TEST-10 / AC-07: a deactivated user cannot log in 442ms
+ ✓ tests/f01/auth.test.ts > F-01 authentication > TEST-11 / AC-07: the session of a user who is deactivated afterwards stops working at once 455ms
+ ✓ tests/f01/auth.test.ts > F-01 authentication > TEST-13 / AC-09: a state-changing request with a foreign Origin is rejected and the session survives 447ms
+ ✓ tests/f01/auth.test.ts > F-01 authentication > TEST-14 / AC-10: malformed JSON gives 400 and no stack trace
+ ✓ tests/f01/auth.test.ts > F-01 authentication > TEST-15 / AC-11: health is public
+ ✓ tests/f05/admin-users.test.ts > F-05 administrator, user management > TEST-61 / AC-39: the administrator lists users without any password hash 490ms
+ ✓ tests/f05/admin-users.test.ts > F-05 administrator, user management > TEST-62 / AC-39: a requester and an approver get 403 and no data, and cannot change a user 908ms
+ ✓ tests/f05/admin-users.test.ts > F-05 administrator, user management > TEST-63 / AC-40: after the administrator deactivates a user, they cannot log in and their session stops at once 1348ms
+ ✓ tests/f05/admin-users.test.ts > F-05 administrator, user management > TEST-64 / AC-41: the administrator reactivates a user, who can then log in 892ms
+ ✓ tests/f05/admin-users.test.ts > F-05 administrator, user management > TEST-65 / AC-41: the role can be changed to a valid value; invalid values and an empty body give 422 465ms
+ ✓ tests/f05/admin-users.test.ts > F-05 administrator, user management > TEST-66 / AC-42: the administrator cannot change their own account 453ms
+ ✓ tests/f05/admin-users.test.ts > F-05 administrator, user management > TEST-67 / AC-43: an unknown id gives 404 and an invalid body gives 422 450ms
+ ✓ tests/deploy/seedSafety.test.ts > seed does not destroy data on a later run (production rule) > creates the accounts when they are missing 901ms
+ ✓ tests/deploy/seedSafety.test.ts > seed does not destroy data on a later run (production rule) > with overwrite off, a second run keeps a changed role, a deactivation and a changed password 452ms
+ ✓ tests/deploy/seedSafety.test.ts > seed does not destroy data on a later run (production rule) > with overwrite on (local development), a rerun resets role, status and password 885ms
+ ✓ tests/deploy/seedSafety.test.ts > seed does not destroy data on a later run (production rule) > overwrite follows NODE_ENV by default: off in production, on elsewhere
+ ✓ tests/deploy/seedSafety.test.ts > seed does not destroy data on a later run (production rule) > seeds the administrator with its own password and skips the other accounts when there is no demo password 897ms
+ ✓ tests/deploy/seedSafety.test.ts > seed does not destroy data on a later run (production rule) > gives the administrator a different password from the demo accounts when both are set 2213ms
+ ✓ tests/f02/money-validation.unit.test.ts > F-02 money helpers (unit) > TEST-17 / AC-13: the total is the exact product in satang (0.1 baht x 3 = 30 satang)
+ ✓ tests/f02/money-validation.unit.test.ts > F-02 money helpers (unit) > TEST-33 / AC-13, AC-14: bahtToSatang accepts numbers and numeric strings with at most 2 decimals
+ ✓ tests/f02/money-validation.unit.test.ts > F-02 validation (unit) > TEST-34 / AC-14: accepts exactly the valid boundaries and names every invalid field
+ ✓ tests/f02/money-validation.unit.test.ts > F-02 validation (unit) > trims text, treats an empty category as none, and never reads a total sent by the client
+ ✓ tests/deploy/seedPassword.test.ts > seed password guard > allows the local demo password outside production
+ ✓ tests/deploy/seedPassword.test.ts > seed password guard > refuses the published example password in production
+ ✓ tests/deploy/seedPassword.test.ts > seed password guard > refuses a short password in production
+ ✓ tests/deploy/seedPassword.test.ts > seed password guard > accepts a long non-example password in production
+ ✓ tests/deploy/seedPassword.test.ts > seed password guard > never puts the password in the error message
+ ✓ tests/deploy/seedPassword.test.ts > which environment variables hold the seed passwords (managed environment names) > uses SEED_DEFAULT_PASSWORD for every account when it is the only one set
+ ✓ tests/deploy/seedPassword.test.ts > which environment variables hold the seed passwords (managed environment names) > uses DEMO_USER_PASSWORD for the demo accounts and ADMIN_PASSWORD for the administrator
+ ✓ tests/deploy/seedPassword.test.ts > which environment variables hold the seed passwords (managed environment names) > SEED_DEFAULT_PASSWORD wins over DEMO_USER_PASSWORD for the demo accounts
+ ✓ tests/deploy/seedPassword.test.ts > which environment variables hold the seed passwords (managed environment names) > never gives the administrator password to the demo accounts: with only ADMIN_PASSWORD, no demo accounts are seeded
+ ✓ tests/deploy/seedPassword.test.ts > which environment variables hold the seed passwords (managed environment names) > fails with the variable names, and without any value, when no password is set
+stdout | tests/q/performance.test.ts > NFR-12 early smoke checks (this is not a load test) > TEST-89 / AC-54: the list of 200 requests has a median response time under 500 ms
+TEST-89 measured median 7.1 ms, max 17.6 ms over 20 calls, 200 requests
+
+ ✓ tests/q/performance.test.ts > NFR-12 early smoke checks (this is not a load test) > TEST-89 / AC-54: the list of 200 requests has a median response time under 500 ms 775ms
+stdout | tests/q/performance.test.ts > NFR-12 early smoke checks (this is not a load test) > TEST-90 / AC-55: 50 simultaneous list calls and 20 simultaneous creates all succeed and exactly 20 are stored
+TEST-90 70 simultaneous calls finished in 63 ms
+
+ ✓ tests/q/performance.test.ts > NFR-12 early smoke checks (this is not a load test) > TEST-90 / AC-55: 50 simultaneous list calls and 20 simultaneous creates all succeed and exactly 20 are stored 515ms
+ ✓ tests/q/regression.test.ts > Regression: one journey through the features > TEST-91 / AC-56: create, edit, submit, list, queue, approve, detail, second decision refused, outsider refused, administrator reads 1899ms
+ ✓ tests/deploy/staticSite.test.ts > serving the built client from the API container > serves index.html at /
+ ✓ tests/deploy/staticSite.test.ts > serving the built client from the API container > serves a client route (/requests/5) as index.html so a page reload works
+ ✓ tests/deploy/staticSite.test.ts > serving the built client from the API container > serves a built asset, cached for a long time because its name carries a hash
+ ✓ tests/deploy/staticSite.test.ts > serving the built client from the API container > never serves index.html for an unknown /api path: a JSON 404 instead
+ ✓ tests/deploy/staticSite.test.ts > serving the built client from the API container > keeps API routes defined before it working
+ ✓ tests/deploy/staticSite.test.ts > serving the built client from the API container > does not let a path escape the site folder
+ ✓ tests/deploy/staticSite.test.ts > serving the built client from the API container > does not answer POST with the page
+ ✓ tests/deploy/ready.test.ts > deployment readiness route > GET /api/ready proves the database answers and reveals nothing else
+ ✓ tests/deploy/ready.test.ts > deployment readiness route > GET /api/ready needs no login and no origin header
+ ✓ tests/deploy/ready.test.ts > deployment readiness route > GET /api/ready returns 503 and { status: not_ready } when the database query fails, without leaking the error
+ ✓ tests/deploy/ready.test.ts > deployment readiness route > GET /api/ready answers 200 again once the database is back
+ ✓ tests/f01/protected-routes.test.ts > NFR-01 anonymous access > TEST-12 / AC-08: every protected route returns 401 with no data when there is no session
+ ✓ tests/deploy/version.test.ts > GET /api/version shows which commit is running > returns the commit set at deploy time, with no login and no origin header
+ ✓ tests/deploy/version.test.ts > GET /api/version shows which commit is running > returns 'unknown' when no commit was set (local development)
+ ✓ tests/deploy/version.test.ts > GET /api/version shows which commit is running > never echoes a value that is not a commit SHA
+ ✓ tests/f01/password.test.ts > F-01 password handling > TEST-08 / AC-06: hashPassword produces a bcrypt hash (cost >= 10) that verifies only the right password 1322ms
+ ✓ tests/f01/password.test.ts > F-01 password handling > TEST-09 / AC-06: seeded users hold bcrypt hashes, never the plaintext password 473ms
+ ✓ tests/f09/attachment-rules.test.ts > F-09 attachment rules > TEST-152 / AC-121 (unit): the file name header is decoded, trimmed and checked
+ ✓ tests/f09/attachment-rules.test.ts > F-09 attachment rules > TEST-150 / AC-119 (unit): the content must match the extension
+ ✓ tests/f10/comment-rules.test.ts > F-10 comment text rules > TEST-175 / AC-144 (unit): returns the trimmed text, or null when it is not allowed
+ ✓ tests/f03/transitions.test.ts > F-03 status transitions (unit) > TEST-46 / AC-31 revised by F-11 AC-177 and Lab 7 L7-01: five lifecycle transitions are allowed
+
+ Test Files  31 passed (31)
+      Tests  280 passed (280)
+   Start at  00:24:34
+   Duration  184.11s (transform 364ms, setup 0ms, collect 3.28s, tests 175.60s, environment 4ms, prepare 1.21s)
+
+exit code: 0

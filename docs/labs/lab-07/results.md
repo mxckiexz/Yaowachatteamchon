@@ -1,0 +1,130 @@
+# Lab 7 results: reopen rejected requests
+
+Status on 30 November 2026: **implemented on a local branch; not reviewed, not run in CI, not merged and not
+deployed.** The maintained scope is **NOT READY**. Parts C and D of the worksheet are not written here.
+
+Two worksheet conditions are not met:
+
+- No record of instructor or TA approval before implementation was found in the repository. The contract was
+  reviewed and approved by the partner account in Pull Request #91, which is not the same approval.
+- The worksheet due time, 29 November 2026 23:59 Thailand time, had passed before the implementation.
+
+## Versions
+
+| Item | Version | Time (+07:00) |
+|---|---|---|
+| Accepted Sprint 1 baseline, tag `sprint-1-release` | `1fa292ce9169a98f57d6cfbab710b3a8cbbfc282` | see tag |
+| Contract approved in Pull Request #91 (review on `ff4fc67`) and merged | `c5d47be` | 29 November 22:45 and 22:46 |
+| Actual pre-change implementation (`staging`) | `b52bd4eaaecc814de3e2bc0e8de89dd42756a6e9` | 29 November 23:36 |
+| Tests added, red on `b52bd4e` | `2ade7cd` | 30 November 00:13 |
+| TEST-46 revised, red on the unchanged code | `43220e9` | 30 November |
+| Implementation, green | `5a8969d` | 30 November |
+| Accepted `main` release and deployed revision | none yet | |
+
+The deployed application when the work started was `main` `3ddcd75`. It is not the same code as the
+pre-change commit: `staging` has Sprint 2 and Sprint 3 work, and it does not have the Lab 6 UAT fix
+`ce99e7b` that is on `main`. A release of this change must also keep that fix.
+
+## Change
+
+`REJECTED` was final (F-02 AC-17, F-03 AC-29). The owner may now reopen a rejected request as a draft,
+correct it and submit it again. Full rules: `docs/labs/lab-07-maintenance-contract.md`.
+
+| Area | Code changed |
+|---|---|
+| Transition table | `server/src/transitions.ts` |
+| Endpoint, checks, locked transaction | `server/src/requestRoutes.ts` |
+| `REOPENED` history action | `server/prisma/schema.prisma`, migration `20261130100000_add_reopened_history` |
+| Owner action, announcement, focus, history label | `client/src/RequestDetail.tsx`, `client/src/api.ts` |
+
+Visibility, submit validation, approval chain, amount rule, attachments, dashboard and report code were not
+changed. The tests below check how they behave for a reopened request.
+
+## Acceptance criteria
+
+| AC | Test | Result at `5a8969d` |
+|---|---|---|
+| L7-01 | L7-TEST-01 | pass |
+| L7-02 | L7-TEST-02 (includes an owner who became an administrator) | pass |
+| L7-03 | L7-TEST-03 | pass |
+| L7-04 | L7-TEST-04 | pass |
+| L7-05 | L7-TEST-05 (includes rollback when the history row cannot be written) | pass |
+| L7-06 | L7-TEST-06 | pass |
+| L7-07 | L7-TEST-07 (required fields, 10,000.00 / 10,000.01 boundary, inactive saved approver) | pass |
+| L7-08 | L7-TEST-08 (both calls held on the row lock, and five unforced rounds) | pass |
+| L7-09 | L7-TEST-09, three browser tests | pass |
+| L7-10 | L7-TEST-10 and the full regression below | pass |
+| L7-11 | L7-TEST-11 at 375, 768 and 1280 px with axe | pass |
+
+## Red and green
+
+Red output and how it was produced: `red/README.md`. On the unchanged code: 17 of 17 server tests, 4 of 4
+browser tests and the revised TEST-46 failed because the behaviour did not exist.
+
+Green and regression output is in `green/`. Every command output starts with the tested commit, the time and
+the command. Database runs used a new temporary PostgreSQL database, migrated and seeded, on the author's
+computer.
+
+| Run | Command | Result | File |
+|---|---|---|---|
+| Lab 7 and F-03 server | `npx vitest run tests/lab7 tests/f03` | 28 passed, 0 failed | `green/lab7-server.txt` |
+| Lab 7 browser | `npx playwright test e2e/requests/reopen.spec.ts` | 4 passed, 0 failed | `green/lab7-browser.txt` |
+| Full server regression | `npx vitest run` | 280 passed, 0 failed (31 files) | `green/full-server.txt` |
+| Client | `npx vitest run` | 17 passed, 0 failed | `green/full-client.txt` |
+| Full browser regression | `npx playwright test` | 73 passed, 0 failed | `green/full-browser.txt` |
+| Type check and build | server and client | exit code 0 | `green/*-typecheck.txt`, `green/*-build.txt` |
+
+The full suites were chosen because the change touches the request status, history and visibility that the
+Sprint 1 features (F-02, F-03, F-04) and the later features use. CI does not run Playwright, so the browser
+result is a local run only.
+
+One old expected result changed: TEST-46 now lists `REJECTED` to `DRAFT` as an allowed transition (F-03
+contract 2.3). No test was removed or skipped. F-03 contract 2.3 was written after the Pull Request #91
+approval and still needs review.
+
+## The tests detect a missing guard
+
+One guard at a time was removed from a copy of the implementation and the Lab 7 server tests were run
+(`green/mutations.txt`). The file was restored afterwards.
+
+| Removed | Failing tests |
+|---|---|
+| `status: "REJECTED"` condition of the update | 2, both L7-TEST-08 (two 200 responses) |
+| Administrator refusal | 1, L7-TEST-02 |
+| Reset of the approval steps | 3, L7-TEST-04, 06 and 07 |
+
+## Migration on existing data
+
+`green/migration.txt`: the migrations of `b52bd4e` were applied, then synthetic rows were added including a
+rejected request with three history rows and one approval step. After the Lab 7 migration the row counts and
+checksums of eight tables were the same, the only difference was the new `REOPENED` enum value, there was no
+difference between the database and `schema.prisma`, and the old rejected request could be reopened with its
+history in order. The migration only adds an enum value.
+
+## Screenshots
+
+Taken by a temporary browser script at `5a8969d` on a local test database with synthetic accounts.
+
+| ID | Shows | File |
+|---|---|---|
+| L7-S1 | An approver sees the rejected request without a reopen action | `green/screenshots/S1-approver-sees-no-reopen.png` |
+| L7-S2 | The owner sees the rejection and the reopen action | `green/screenshots/S2-owner-rejected.png` |
+| L7-S3 | Reopened draft; the rejection and **Reopened** are in the history | `green/screenshots/S3-owner-reopened-draft.png` |
+| L7-S4 | The reopened draft at 375 px | `green/screenshots/S4-reopened-375px.png` |
+| L7-S5 | The approver cannot see the reopened draft | `green/screenshots/S5-approver-draft-not-found.png` |
+| L7-S6 | The corrected request is submitted again | `green/screenshots/S6-resubmitted.png` |
+
+## Remaining work
+
+| Item | Owner |
+|---|---|
+| Instructor or TA approval, or a written statement that it is missing | team |
+| Push, Pull Request, partner review, CI, merge into `staging` | team |
+| Reviewed release to `main` that keeps the Lab 6 fix, GCP deployment, checks of the changed and preserved behaviour | team |
+| Part C metrics, Part D readiness and retrospective, contributions, AI-use declaration, submission PDF | team |
+| When F-16 is implemented, a reopen must also clear `decidedByDelegateId` (F-16 contract) | whoever implements the second of the two |
+
+## Known limitations
+
+- The reopen action has no confirmation step; the contract does not ask for one.
+- No post-deployment check exists because nothing is deployed.

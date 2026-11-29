@@ -1,0 +1,40 @@
+# commit 5a8969d34dcc8c1ba12802ea108533225de9d90a, 2026-11-30 00:23:43 +0700
+# directory: server   command: npx vitest run tests/lab7 tests/f03 --reporter=verbose
+
+ RUN  v2.1.9 /Users/aphisamai/Downloads/buyflow-lab7/server
+
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-01 / L7-01: the owner reopens a rejected request and receives 200 with DRAFT
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-01 / L7-01: an approver reopens their own rejected request
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-02 / L7-02: only the owner may reopen; every refusal changes nothing
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-02 / L7-02: an owner who is now an administrator cannot reopen (BR-18) 478ms
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-03 / L7-03: unknown and hidden requests are 404 and other statuses are 409 NOT_REOPENABLE
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-03 / L7-03: after a reopen an approver loses every view of the request until it is submitted again
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-04 / L7-04: a reopen clears the active decision fields and resets every approval step
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-05 / L7-05: the rejection history stays and exactly one REOPENED row is added, without a notification
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-05 / L7-05: when the history row cannot be written, the whole reopen is rolled back
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-06 / L7-06: the owner edits the reopened draft, changes attachments, submits and gets it approved
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-06 / L7-06: a saved chain starts again at step 1, and a request can be rejected and reopened again
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-07 / L7-07: a new submit checks the required fields again
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-07 / L7-07: a new submit applies the current amount rule (BR-42 boundary)
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-07 / L7-07: a new submit checks the saved approvers again
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-08 / L7-08: two reopens that both passed the first check give one 200 and one 409
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-08 / L7-08: five rounds of simultaneous reopens each make one transition
+ ✓ tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-10 / L7-10: dashboard and report counts move to Draft and leave the approver's scope until resubmit
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-36 / AC-24: an approver approves a submitted request and one history row is written 973ms
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-37 / AC-25: an approver rejects with a reason; the reason is stored in the request and in the history 917ms
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-38 / AC-25: a rejection needs a reason of at least 5 characters 924ms
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-39 / AC-26: a requester and the administrator cannot approve or reject 1358ms
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-40 / AC-27: an approver cannot approve or reject their own request 467ms
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-41 / AC-28: any other approver can decide a submitted request (there is no assignment) 910ms
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-42 / AC-29: a decided request cannot be decided again 913ms
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-43 / AC-29: the draft of another user is not found 1360ms
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-44 / AC-29: a CANCELLED request cannot be decided 907ms
+ ✓ tests/f03/approve-reject.test.ts > F-03 approve and reject > TEST-45 / AC-30: two simultaneous decisions produce exactly one decision 1368ms
+ ✓ tests/f03/transitions.test.ts > F-03 status transitions (unit) > TEST-46 / AC-31 revised by F-11 AC-177 and Lab 7 L7-01: five lifecycle transitions are allowed
+
+ Test Files  3 passed (3)
+      Tests  28 passed (28)
+   Start at  00:23:48
+   Duration  19.39s (transform 136ms, setup 0ms, collect 440ms, tests 18.41s, environment 0ms, prepare 138ms)
+
+exit code: 0
