@@ -4,7 +4,7 @@
 
 ## What is in this candidate
 
-Sprint 2 (F-06 to F-12), the Sprint 3 features F-13 and F-17, the approved contracts of F-14, and the Lab 6 fixes of DEF-01 to DEF-03. F-14 and F-16 code and later documents are not part of it.
+Sprint 2 (F-06 to F-12), the Sprint 3 features F-13 and F-17, the approved contracts of F-14, and the Lab 6 fixes of DEF-01 to DEF-03. F-14 was added later (see **F-14 added** below). F-16 code is not part of it.
 
 ## Merge
 
@@ -42,3 +42,19 @@ CI does not run Playwright; the browser result is from the local run. A deployme
 ## Known gaps that go into this release
 
 - F-13: the coverage gaps and missing evidence listed in `../sprint-3/results.md`. The upgrade check above is a migration run on existing rows; the F-13 section is left for its author to update.
+
+## F-14 added
+
+29 November 2026. `staging` at `f599e68` (F-14, #86) was merged into this branch as `cd3da13`. One file conflicted, the opening note of `docs/traceability.md`. The code files merged without a conflict. The merge adds no migration, so the upgrade check above covers the same migrations; it was not run again.
+
+Results at commit `cd3da13`, local PostgreSQL, a new database. These replace the counts at `03217db` for this candidate.
+
+| Check | Passed | Failed | Raw output |
+|---|---|---|---|
+| Server tests (with the Lab 6 and TEST-INT-01 to 04 files) | 259 | 0 | `test-output/with-f14/server.txt` |
+| Client tests (with CT-L6 and CT-INT-01) | 20 | 0 | `test-output/with-f14/client.txt` |
+| Browser tests (with TEST-L6-E2E-01 and TEST-364 to 366) | 65 | 0 | `test-output/with-f14/browser.txt` |
+| Type check and build, server and client | passed | | `test-output/with-f14/` |
+| Migrations and seed on an empty database | passed | | `test-output/with-f14/migrate-empty.txt`, `seed.txt` |
+
+CI does not run Playwright. A deployment of this candidate has not happened yet.

@@ -1,0 +1,35 @@
+$ npx prisma migrate deploy   (in server, commit cd3da13b58686d44097825ebe4040e5c7ca60774, 2026-11-29 17:24:27 +0700)
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "pf_rel_f14", schema "public" at "localhost:5432"
+
+7 migrations found in prisma/migrations
+
+Applying migration `20261115073122_init`
+Applying migration `20261115073650_total_bigint`
+Applying migration `20261127112744_add_attachment`
+Applying migration `20261127155142_add_comment`
+Applying migration `20261128100000_add_returned_history`
+Applying migration `20261128103000_add_notification`
+Applying migration `20261128120000_add_approval_steps`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261115073122_init/
+    └─ migration.sql
+  └─ 20261115073650_total_bigint/
+    └─ migration.sql
+  └─ 20261127112744_add_attachment/
+    └─ migration.sql
+  └─ 20261127155142_add_comment/
+    └─ migration.sql
+  └─ 20261128100000_add_returned_history/
+    └─ migration.sql
+  └─ 20261128103000_add_notification/
+    └─ migration.sql
+  └─ 20261128120000_add_approval_steps/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+exit code: 0
