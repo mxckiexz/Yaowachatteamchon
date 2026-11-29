@@ -1,0 +1,20 @@
+
+> purchaseflow-server@1.0.0 test
+> vitest run tests/f15/departments.test.ts
+
+
+ RUN  v2.1.9 C:/Users/Thanwarat/OneDrive/KMUTT/cpe/CPE334/Yaowachatteamchon/server
+
+ ✓ tests/f15/departments.test.ts (15 tests) 5078ms
+   ✓ F-15 departments > TEST-394 / AC-394: department responses contain only safe fields 363ms
+   ✓ F-15 departments > TEST-395 / AC-395: assignment returns the safe department in login, me and list 716ms
+   ✓ F-15 departments > TEST-396 / AC-396: self-change and protected approver checks keep priority 443ms
+   ✓ F-15 departments > TEST-397 / AC-397: changing membership does not alter request rows 482ms
+   ✓ F-15 departments > TEST-398 / AC-398: concurrent same-code creates yield one success and no inactive assignment 548ms
+   ✓ F-15 departments > TEST-399 / AC-399: only administrators can access department administration 688ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  23:07:00
+   Duration  6.28s (transform 300ms, setup 0ms, collect 882ms, tests 5.08s, environment 0ms, prepare 115ms)
+

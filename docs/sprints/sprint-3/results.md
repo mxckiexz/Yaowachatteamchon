@@ -24,6 +24,19 @@ The API tests cover configuration, visibility, validation, submit snapshotting, 
 - Browser F-13 test source: `e2e/requests/multi-step-approval.spec.ts`.
 - Raw Playwright output: `docs/sprints/sprint-3/test-output/browser-f13-playwright.txt` (56 passed). Full-server output, migration evidence and staging red runs remain pending and must be captured before merge.
 
+## F-15 Departments
+
+Implementation commit: `6c902c3`; UI focus fix commit: `ee0a9bc`; test/evidence commit: `10dd36d`.
+
+| Acceptance criteria | Test | Actual result |
+|---|---|---|
+| AC-389 to AC-398 | TEST-389 to TEST-398 | Server targeted suite: 15 tests passed, including assignment, validation, safe responses, locking and race checks. The existing-data migration application is not yet evidenced. |
+| AC-399 to AC-403 | TEST-399 to TEST-403 | Browser targeted suite: 5 passed; admin access, validation, keyboard focus/status, user-row department select, responsive widths and axe checks. |
+
+Raw targeted server output: `test-output/server-f15-vitest.txt`; raw browser output: `test-output/browser-f15-playwright.txt`. Full server output: `test-output/server-f15-full-vitest.txt` (263 passed). Full Playwright output: `test-output/browser-f15-full-playwright.txt` (67 passed, with existing TEST-144 and TEST-249 failures on the reused database). Client output: `test-output/client-f15-full-vitest.txt` (17 passed and build passed). Red server output against `origin/staging` is `tdd/F-15-red-server.txt` (14 failed, 1 unchanged test passed). The browser red attempt is not a valid test run: staging global setup failed before tests because its Prisma client predates the required department relation; no browser result is claimed. Migration evidence is `test-output/migration-f15-existing-data.txt`.
+
+The F-15 tests were written after the implementation, then run as a targeted regression suite. The targeted red server run against staging failed for all feature-specific cases, while the unchanged migration baseline check passed. TEST-398 now has a lock-removal check: with the assignment-side department lock temporarily removed, `tdd/F-15-lock-red.txt` records the expected failure because a user is left in an inactive department. The migration evidence is a snapshot on an already-migrated database (`prisma migrate deploy` reported no pending migrations), so it does not prove applying the F-15 migration; a clean staging-schema migration run remains pending. Remaining coverage gaps are recorded here: TEST-396 needs a WAITING step and a protected change that includes `departmentId`; TEST-397 still lacks notification comparison; TEST-389 needs a real migration; and TEST-399 to TEST-403 need requester access, loading/empty/retry, keyboard edit/cancel/assignment, request-count double-click and Users-page responsive/axe coverage.
+
 ## F-17 Reports and export
 
 Implementation commit: `fde6754`. Contract: `F-17-reports-and-export.md` v1.1. Run date: 29 November 2026, on a local PostgreSQL database.

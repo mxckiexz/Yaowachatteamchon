@@ -1,7 +1,7 @@
 # PurchaseFlow Software Requirements Specification (SRS)
 
 PurchaseFlow: Equipment Purchase Approval System. Theme 5: Workflow and Approval System.
-Document version 3.0. Version 1.0 described an earlier design called BuyFlow; version 2.0 realigned the whole baseline with the team's project proposal, version 2.1 records the approved BR-21 baseline addition for F-06, version 2.2 adds BR-22 and BR-23 for F-09, version 2.3 adds BR-24 and BR-25 for F-10, version 2.4 adds BR-26 for F-11, version 2.5 adds BR-27 and BR-28 for F-12, version 2.6 adds BR-29 for F-13, version 2.7 revises F-13 cross-feature rules, version 2.8 adds BR-40 and BR-41 for F-17, version 2.9 adds BR-42 for F-14, version 2.10 adds BR-45 and BR-46 for F-15, and version 3.0 adds the Lab 7 rejected-to-draft maintenance rule (see the change log).
+Document version 3.1. Version 1.0 described an earlier design called BuyFlow; version 2.0 realigned the whole baseline with the team's project proposal, version 2.1 records the approved BR-21 baseline addition for F-06, version 2.2 adds BR-22 and BR-23 for F-09, version 2.3 adds BR-24 and BR-25 for F-10, version 2.4 adds BR-26 for F-11, version 2.5 adds BR-27 and BR-28 for F-12, version 2.6 adds BR-29 for F-13, version 2.7 revises F-13 cross-feature rules, version 2.8 adds BR-40 and BR-41 for F-17, version 2.9 adds BR-42 for F-14, version 2.10 adds BR-45 and BR-46 for F-15, version 3.0 adds the Lab 7 rejected-to-draft maintenance rule, and version 3.1 records F-15 implementation (see the change log).
 
 ## 1. Stakeholder problem and context
 
@@ -194,3 +194,4 @@ NFR-01 to NFR-08 are those of the proposal, with measurable targets and a verifi
 | 2.9 | 2026-11-29 | Added BR-42, the thresholds of BR-20, for F-14 approval by amount, and limited the empty chain of BR-29 to totals that need no steps. Reason: BR-20 left the thresholds to the Sprint 3 contract. |
 | 2.10 | 2026-11-29 | Added BR-45 and BR-46 for F-15 departments. Reason: FR-25 did not define membership, department lifecycle or the existing-user migration. |
 | 3.0 | 2026-11-29 | Lab 7 maintenance change: FR-29 allows an owner to reopen a REJECTED request as DRAFT, preserve rejection history, reset active decision fields and approval steps, then edit and resubmit it. |
+| 3.1 | 2026-11-29 | Records the implemented F-15 Department entity, department endpoints and required user membership; pull-request evidence and remaining coverage gaps are recorded in Sprint 3 results. |

@@ -1,6 +1,6 @@
 # PurchaseFlow Feature Inventory
 
-Version 2.1. Every baseline FR, BR and NFR is covered by a feature (F-xx) or a system responsibility (R-xx).
+Version 2.2. Every baseline FR, BR and NFR is covered by a feature (F-xx) or a system responsibility (R-xx). F-15 is implemented and pending pull-request review; its evidence and remaining coverage gaps are recorded in Sprint 3 results.
 
 ## 1. Features
 

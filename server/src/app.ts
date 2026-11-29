@@ -76,7 +76,7 @@ app.post("/api/auth/login", async (req, res, next) => {
       return res.status(422).json({ error: "E-mail and password are required.", code: "VALIDATION_ERROR", fields });
     }
 
-    const user = await getPrisma().user.findUnique({ where: { email } });
+    const user = await getPrisma().user.findUnique({ where: { email }, include: { department: true } });
     // One bcrypt comparison in every case (unknown user, inactive user, wrong password).
     const passwordOk = await verifyPassword(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
     if (!user || !user.isActive || !passwordOk) {
@@ -85,7 +85,7 @@ app.post("/api/auth/login", async (req, res, next) => {
 
     const session = await createSession(user.id);
     res.cookie(SESSION_COOKIE_NAME, session.id, { ...SESSION_COOKIE_OPTIONS, expires: session.expiresAt });
-    res.json({ user: { id: user.id, name: user.name, email: user.email, role: user.role } });
+    res.json({ user: { id: user.id, name: user.name, email: user.email, role: user.role, department: { id: user.department.id, code: user.department.code, name: user.department.name } } });
   } catch (error) {
     next(error);
   }
