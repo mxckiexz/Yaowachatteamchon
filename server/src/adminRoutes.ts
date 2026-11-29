@@ -6,7 +6,23 @@ import { getPrisma } from "./prisma.js";
 export const adminRouter = Router();
 
 const ROLES = ["REQUESTER", "APPROVER", "ADMIN"] as const;
-const USER_SELECT = { id: true, name: true, email: true, role: true, isActive: true, createdAt: true };
+const USER_SELECT = { id: true, name: true, email: true, role: true, isActive: true, createdAt: true, department: { select: { id: true, code: true, name: true } } };
+
+const departmentBody = (body: any, partial: boolean) => {
+  const fields: Record<string, string> = {};
+  const data: { code?: string; name?: string; isActive?: boolean } = {};
+  if (!partial || Object.prototype.hasOwnProperty.call(body, "code")) {
+    if (typeof body.code !== "string") fields.code = "Code is required.";
+    else { const code = body.code.trim().toUpperCase(); if (!/^(?=.*[A-Z0-9])[A-Z0-9-]{2,12}$/.test(code)) fields.code = "Code must be 2 to 12 letters, digits or hyphens."; else data.code = code; }
+  }
+  if (!partial || Object.prototype.hasOwnProperty.call(body, "name")) {
+    if (typeof body.name !== "string") fields.name = "Name is required.";
+    else { const name = body.name.trim(); if (!name || name.length > 100 || /[\u0000-\u001f\u007f-\u009f\p{Cf}]/u.test(name)) fields.name = "Name must contain 1 to 100 visible characters."; else data.name = name; }
+  }
+  if (Object.prototype.hasOwnProperty.call(body, "isActive")) { if (typeof body.isActive !== "boolean") fields.isActive = "isActive must be true or false."; else data.isActive = body.isActive; }
+  if (partial && Object.keys(data).length === 0 && Object.keys(fields).length === 0) fields.department = "Send a department field.";
+  return { data, fields };
+};
 
 // F-05: list users (never the password hash). FR-15.
 adminRouter.get(
@@ -30,7 +46,7 @@ adminRouter.patch(
     if (id === null) return res.status(404).json({ error: "User not found.", code: "NOT_FOUND" });
 
     const body = req.body ?? {};
-    const data: { isActive?: boolean; role?: (typeof ROLES)[number] } = {};
+    const data: { isActive?: boolean; role?: (typeof ROLES)[number]; departmentId?: number } = {};
     const fields: Record<string, string> = {};
     if (Object.prototype.hasOwnProperty.call(body, "isActive")) {
       if (typeof body.isActive === "boolean") data.isActive = body.isActive;
@@ -39,6 +55,10 @@ adminRouter.patch(
     if (Object.prototype.hasOwnProperty.call(body, "role")) {
       if ((ROLES as readonly string[]).includes(body.role)) data.role = body.role;
       else fields.role = `Role must be one of ${ROLES.join(", ")}.`;
+    }
+    if (Object.prototype.hasOwnProperty.call(body, "departmentId")) {
+      if (!Number.isInteger(body.departmentId) || body.departmentId <= 0) fields.departmentId = "departmentId must be a positive integer.";
+      else data.departmentId = body.departmentId;
     }
     if (Object.keys(fields).length === 0 && Object.keys(data).length === 0) fields.body = "Send isActive or role.";
     if (Object.keys(fields).length > 0) {
@@ -58,12 +78,55 @@ adminRouter.patch(
         });
         if (inUse) return { kind: "in_use" as const };
       }
+      if (data.departmentId !== undefined) {
+        await tx.$queryRaw`SELECT "id" FROM "Department" WHERE "id" = ${data.departmentId} FOR UPDATE`;
+        const department = await tx.department.findUnique({ where: { id: data.departmentId }, select: { id: true, code: true, name: true, isActive: true } });
+        if (!department || !department.isActive) return { kind: "bad_department" as const };
+      }
       return { kind: "ok" as const, user: await tx.user.update({ where: { id }, data, select: USER_SELECT }) };
     });
     if (result.kind === "not_found") return res.status(404).json({ error: "User not found.", code: "NOT_FOUND" });
     if (result.kind === "self_change") return res.status(409).json({ error: "You cannot change your own account.", code: "SELF_CHANGE" });
     if (result.kind === "in_use") return res.status(409).json({ error: "This approver is assigned to a submitted request.", code: "APPROVER_IN_USE" });
+    if (result.kind === "bad_department") return res.status(422).json({ error: "Please correct the highlighted fields.", code: "VALIDATION_ERROR", fields: { departmentId: "Department is unknown or inactive." } });
     const user = result.user;
     res.json({ user });
   })
 );
+
+adminRouter.get("/departments", requireAuth, asyncHandler(async (_req, res) => {
+  const departments = await getPrisma().department.findMany({ where: { isActive: true }, select: { id: true, code: true, name: true }, orderBy: { code: "asc" } });
+  res.json({ departments });
+}));
+
+adminRouter.get("/admin/departments", requireAuth, requireRole("ADMIN"), asyncHandler(async (_req, res) => {
+  const departments = await getPrisma().department.findMany({ include: { _count: { select: { users: true } } }, orderBy: { code: "asc" } });
+  res.json({ departments: departments.map((d) => ({ id: d.id, code: d.code, name: d.name, isActive: d.isActive, userCount: d._count.users })) });
+}));
+
+adminRouter.post("/admin/departments", requireAuth, requireRole("ADMIN"), asyncHandler(async (req, res) => {
+  const { data, fields } = departmentBody(req.body ?? {}, false);
+  if (Object.keys(fields).length) return res.status(422).json({ error: "Please correct the highlighted fields.", code: "VALIDATION_ERROR", fields });
+  try {
+    const d = await getPrisma().department.create({ data: { code: data.code!, name: data.name!, isActive: true }, include: { _count: { select: { users: true } } } });
+    return res.status(201).json({ department: { id: d.id, code: d.code, name: d.name, isActive: d.isActive, userCount: d._count.users } });
+  } catch (e: any) { if (e?.code === "P2002") return res.status(409).json({ error: "Department code already exists.", code: "DEPARTMENT_CODE_EXISTS" }); throw e; }
+}));
+
+adminRouter.patch("/admin/departments/:id", requireAuth, requireRole("ADMIN"), asyncHandler(async (req, res) => {
+  const id = parseId(req.params.id); if (id === null) return res.status(404).json({ error: "Department not found.", code: "NOT_FOUND" });
+  const { data, fields } = departmentBody(req.body ?? {}, true);
+  if (Object.keys(fields).length) return res.status(422).json({ error: "Please correct the highlighted fields.", code: "VALIDATION_ERROR", fields });
+  const result = await getPrisma().$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "Department" WHERE "id" = ${id} FOR UPDATE`;
+    const existing = await tx.department.findUnique({ where: { id } }); if (!existing) return { kind: "not_found" as const };
+    if (data.code && data.code !== existing.code && await tx.department.findUnique({ where: { code: data.code }, select: { id: true } })) return { kind: "duplicate" as const };
+    if (data.isActive === false && existing.isActive && await tx.user.count({ where: { departmentId: id } })) return { kind: "in_use" as const };
+    const d = await tx.department.update({ where: { id }, data, include: { _count: { select: { users: true } } } });
+    return { kind: "ok" as const, department: { id: d.id, code: d.code, name: d.name, isActive: d.isActive, userCount: d._count.users } };
+  });
+  if (result.kind === "not_found") return res.status(404).json({ error: "Department not found.", code: "NOT_FOUND" });
+  if (result.kind === "duplicate") return res.status(409).json({ error: "Department code already exists.", code: "DEPARTMENT_CODE_EXISTS" });
+  if (result.kind === "in_use") return res.status(409).json({ error: "Department has assigned users.", code: "DEPARTMENT_IN_USE" });
+  res.json({ department: result.department });
+}));

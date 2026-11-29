@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import AdminUsers from "./AdminUsers";
+import Departments from "./Departments";
 import { AuthProvider, useAuth } from "./AuthContext";
 import Layout, { RequireRole } from "./Layout";
 import Login from "./Login";
@@ -52,6 +53,7 @@ export default function App() {
             }
           />
           <Route path="/admin/users" element={<RequireRole roles={["ADMIN"]}><AdminUsers /></RequireRole>} />
+          <Route path="/admin/departments" element={<RequireRole roles={["ADMIN"]}><Departments /></RequireRole>} />
         </Route>
         <Route path="*" element={<Fallback />} />
       </Routes>

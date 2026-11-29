@@ -4,6 +4,7 @@ export interface User {
   name: string;
   email: string;
   role: Role;
+  department: { id: number; code: string; name: string };
 }
 
 export class ApiError extends Error {
@@ -117,6 +118,7 @@ export interface AdminUser {
   role: Role;
   isActive: boolean;
   createdAt: string;
+  department: { id: number; code: string; name: string };
 }
 
 export type Scope = "mine" | "review" | "all";
@@ -145,8 +147,13 @@ export const cancelRequest = (id: number) =>
 export const returnRequest = (id: number, reason: string) =>
   api<{ request: RequestDetail }>(`/requests/${id}/return`, { method: "POST", body: { reason } });
 export const listUsers = () => api<{ users: AdminUser[] }>("/admin/users");
-export const updateUser = (id: number, patch: { isActive?: boolean; role?: Role }) =>
+export const updateUser = (id: number, patch: { isActive?: boolean; role?: Role; departmentId?: number }) =>
   api<{ user: AdminUser }>(`/admin/users/${id}`, { method: "PATCH", body: patch });
+export interface Department { id: number; code: string; name: string; isActive: boolean; userCount?: number }
+export const listActiveDepartments = () => api<{ departments: Department[] }>("/departments");
+export const listAdminDepartments = () => api<{ departments: Department[] }>("/admin/departments");
+export const createDepartment = (body: { code: string; name: string }) => api<{ department: Department }>("/admin/departments", { method: "POST", body });
+export const updateDepartment = (id: number, body: Partial<Pick<Department, "code" | "name" | "isActive">>) => api<{ department: Department }>(`/admin/departments/${id}`, { method: "PATCH", body });
 
 // F-09: the file goes as the raw body and its name in a header, so the name is not part of a URL.
 export interface Attachment {

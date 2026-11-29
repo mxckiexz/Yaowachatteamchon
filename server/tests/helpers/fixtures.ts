@@ -23,6 +23,7 @@ export async function createUser(
       passwordHash,
       role: overrides.role ?? "REQUESTER",
       isActive: overrides.isActive ?? true,
+      department: { connectOrCreate: { where: { code: "GENERAL" }, create: { code: "GENERAL", name: "General", isActive: true } } },
     },
   });
 }

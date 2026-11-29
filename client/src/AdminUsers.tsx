@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ApiError, listUsers, updateUser, type AdminUser, type Role } from "./api";
+import { ApiError, listActiveDepartments, listUsers, updateUser, type AdminUser, type Role, type Department } from "./api";
 import { useAuth } from "./AuthContext";
 import { formatDateTime } from "./format";
 
@@ -10,6 +10,7 @@ export default function AdminUsers() {
   const [users, setUsers] = useState<AdminUser[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [departments, setDepartments] = useState<Department[]>([]);
 
   function load() {
     setError(null);
@@ -18,8 +19,9 @@ export default function AdminUsers() {
       .catch((e) => setError(e instanceof Error ? e.message : "Could not load users."));
   }
   useEffect(load, []);
+  useEffect(() => { listActiveDepartments().then((r) => setDepartments(r.departments)).catch(() => undefined); }, []);
 
-  async function change(target: AdminUser, patch: { isActive?: boolean; role?: Role }) {
+  async function change(target: AdminUser, patch: { isActive?: boolean; role?: Role; departmentId?: number }) {
     setMessage(null);
     try {
       const result = await updateUser(target.id, patch);
@@ -39,7 +41,7 @@ export default function AdminUsers() {
       {users && (
         <div className="table-responsive">
           <table className="table align-middle">
-            <thead><tr><th>Name</th><th>E-mail</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Name</th><th>E-mail</th><th>Role</th><th>Department</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
             <tbody>
               {users.map((u) => {
                 const own = u.id === me?.id;
@@ -54,9 +56,13 @@ export default function AdminUsers() {
                         </select>
                       )}
                     </td>
+                    <td>{u.department.name}</td>
                     <td data-testid={`status-${u.id}`}>{u.isActive ? "Active" : "Inactive"}</td>
                     <td>{formatDateTime(u.createdAt)}</td>
                     <td>
+                      <select className="form-select form-select-sm mb-2" aria-label={`Department of ${u.name}`} value={u.department.id} disabled={own} onChange={(e) => void change(u, { departmentId: Number(e.target.value) })}>
+                        {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                      </select>
                       {own ? (
                         <span className="text-muted">Your own account cannot be changed</span>
                       ) : (
