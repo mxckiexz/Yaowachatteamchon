@@ -1,6 +1,6 @@
 # Feature contract F-03: Approve or reject a request
 
-Contract version 2.1. Written before implementation.
+Contract version 2.2. Written before implementation.
 
 Linked requirements: FR-07, FR-08, FR-09, FR-11, FR-13. Rules: BR-07, BR-08, BR-09, BR-11, BR-17. NFR-06. Depends on: F-02.
 
@@ -9,10 +9,11 @@ Linked requirements: FR-07, FR-08, FR-09, FR-11, FR-13. Rules: BR-07, BR-08, BR-
 |---|---|---|
 | 2.0 | Before implementation | Initial approve/reject contract. |
 | 2.1 | 28 November 2026 | F-13 revision: AC-28/TEST-41 legacy any-approver behavior applies only when no approval chain is configured. |
+| 2.2 | 29 November 2026 | Lab 7 revision: rejection remains recorded in history but the owner may reopen the request to DRAFT and resubmit it; the rejection decision itself remains final. |
 
 ## 1. Feature design
 
-Behavior: an approver approves or rejects a SUBMITTED request. A rejection needs a reason. The decision is final and recorded in the request and in the history.
+Behavior: an approver approves or rejects a SUBMITTED request. A rejection needs a reason. The rejection decision is recorded in the request and history; Lab 7 additionally permits the owner to reopen the rejected request as a new DRAFT while preserving that history.
 
 Workflow:
 1. The approver opens a submitted request from the Review queue.
@@ -28,7 +29,7 @@ Status transition table:
 | SUBMITTED | APPROVED | yes |
 | SUBMITTED | REJECTED | yes |
 | DRAFT or SUBMITTED | CANCELLED | no (Sprint 2) |
-| any other pair, including APPROVED, REJECTED and CANCELLED to anything | | no |
+| any other pair, including APPROVED and CANCELLED to anything (REJECTED to DRAFT is defined by Lab 7) | | no |
 
 Errors:
 
@@ -66,7 +67,7 @@ Updates `PurchaseRequest.status`, `decidedAt`, `rejectionReason`; inserts one `R
 | AC-26 | A requester and the administrator calling approve or reject get 403; the request does not change. |
 | AC-27 | An approver cannot approve or reject their own request: 403 `SELF_APPROVAL`; the request does not change. |
 | AC-28 | For a request with no configured approval chain, another approver who is not the requester can decide a SUBMITTED request (there is no assignment). F-13 revises this for configured requests: only the current assigned approver can decide. |
-| AC-29 | A decided request cannot be decided again (409). A draft of another user is not found (404). A CANCELLED request cannot be decided (409). Nothing changes. |
+| AC-29 | A decided request cannot be decided again (409); reopening a REJECTED request is the separate owner-only Lab 7 action. A draft of another user is not found (404). A CANCELLED request cannot be decided (409). Nothing changes. |
 | AC-30 | Two simultaneous decisions on one SUBMITTED request: exactly one succeeds (200) and the other gets 409; the request has one decision and one decision history row. |
 | AC-31 | The transition rule allows only DRAFT to SUBMITTED, SUBMITTED to APPROVED and SUBMITTED to REJECTED. |
 | AC-32 | In the browser: the approver approves one request and rejects another with a reason; the buttons disappear after the decision; the requester sees the outcome and the reason; a requester has no decision buttons and the API refuses the call. |

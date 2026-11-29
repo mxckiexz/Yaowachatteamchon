@@ -1,8 +1,15 @@
 # Feature contract F-04: Lists, detail and history
 
-Contract version 2.0. Written before implementation.
+Contract version 2.1. Written before implementation.
 
 Linked requirements: FR-04, FR-06, FR-10, FR-11, FR-12. Rules: BR-12. NFR-02, NFR-07. Depends on: F-02 (and F-03 for decision history).
+
+## Change log
+
+| Version | Date | Change |
+|---|---|---|
+| 2.0 | Before implementation | Initial lists, detail and history contract. |
+| 2.1 | 29 November 2026 | Lab 7 revision: after an owner reopens a rejected request, approvers receive 404 for the draft, detail and history until it is resubmitted; the appended REOPENED history remains visible to permitted users. |
 
 ## 1. Feature design
 
@@ -12,7 +19,7 @@ Rules:
 - `scope=mine` (default): requests whose requester is the caller, newest first.
 - `scope=review`: requests with status SUBMITTED whose requester is not the caller, oldest submission first. Role APPROVER only (403 otherwise).
 - `scope=all`: every request, newest first. Role ADMIN only (403 otherwise).
-- Detail and history: the owner; every approver for a request that is not a draft; the administrator for all. Anyone else gets 404 with no private data.
+- Detail and history: the owner; every approver for a request that is not a draft; the administrator for all. After Lab 7 reopens a rejected request, approvers receive 404 until resubmission. Anyone else gets 404 with no private data.
 - History is ordered by time ascending, then id. Each entry has actor name, action, from and to status, comment and time.
 
 Permissions: see the System SDS section 5. Dependencies: F-01, F-02.
