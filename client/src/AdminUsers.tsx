@@ -56,11 +56,11 @@ export default function AdminUsers() {
                         </select>
                       )}
                     </td>
-                    <td>{u.department.name}</td>
+                    <td>{u.department?.name ?? "—"}</td>
                     <td data-testid={`status-${u.id}`}>{u.isActive ? "Active" : "Inactive"}</td>
                     <td>{formatDateTime(u.createdAt)}</td>
                     <td>
-                      <select className="form-select form-select-sm mb-2" aria-label={`Department of ${u.name}`} value={u.department.id} disabled={own} onChange={(e) => void change(u, { departmentId: Number(e.target.value) })}>
+                      <select className="form-select form-select-sm mb-2" aria-label={`Department of ${u.name}`} value={u.department?.id ?? ""} disabled={own || departments.length === 0} onChange={(e) => void change(u, { departmentId: Number(e.target.value) })}>
                         {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                       </select>
                       {own ? (

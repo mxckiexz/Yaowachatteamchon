@@ -45,7 +45,7 @@ export async function seedDemoData(
     { code: "PROC", name: "Procurement" },
     { code: "IT", name: "Information Technology" },
   ]) {
-    const row = await prisma.department.upsert({ where: { code: d.code }, update: { name: d.name, isActive: true }, create: d, select: { id: true } });
+    const row = await prisma.department.upsert({ where: { code: d.code }, update: overwrite ? { name: d.name, isActive: true } : {}, create: { ...d, isActive: true }, select: { id: true } });
     departments.set(d.code, row);
   }
   const hashes = new Map<string, string>();

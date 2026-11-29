@@ -117,14 +117,15 @@ adminRouter.patch("/admin/departments/:id", requireAuth, requireRole("ADMIN"), a
   const id = parseId(req.params.id); if (id === null) return res.status(404).json({ error: "Department not found.", code: "NOT_FOUND" });
   const { data, fields } = departmentBody(req.body ?? {}, true);
   if (Object.keys(fields).length) return res.status(422).json({ error: "Please correct the highlighted fields.", code: "VALIDATION_ERROR", fields });
-  const result = await getPrisma().$transaction(async (tx) => {
+  let result;
+  try { result = await getPrisma().$transaction(async (tx) => {
     await tx.$queryRaw`SELECT "id" FROM "Department" WHERE "id" = ${id} FOR UPDATE`;
     const existing = await tx.department.findUnique({ where: { id } }); if (!existing) return { kind: "not_found" as const };
     if (data.code && data.code !== existing.code && await tx.department.findUnique({ where: { code: data.code }, select: { id: true } })) return { kind: "duplicate" as const };
     if (data.isActive === false && existing.isActive && await tx.user.count({ where: { departmentId: id } })) return { kind: "in_use" as const };
     const d = await tx.department.update({ where: { id }, data, include: { _count: { select: { users: true } } } });
     return { kind: "ok" as const, department: { id: d.id, code: d.code, name: d.name, isActive: d.isActive, userCount: d._count.users } };
-  });
+  }); } catch (e: any) { if (e?.code === "P2002") return res.status(409).json({ error: "Department code already exists.", code: "DEPARTMENT_CODE_EXISTS" }); throw e; }
   if (result.kind === "not_found") return res.status(404).json({ error: "Department not found.", code: "NOT_FOUND" });
   if (result.kind === "duplicate") return res.status(409).json({ error: "Department code already exists.", code: "DEPARTMENT_CODE_EXISTS" });
   if (result.kind === "in_use") return res.status(409).json({ error: "Department has assigned users.", code: "DEPARTMENT_IN_USE" });

@@ -4,7 +4,7 @@ export interface User {
   name: string;
   email: string;
   role: Role;
-  department: { id: number; code: string; name: string };
+  department?: { id: number; code: string; name: string };
 }
 
 export class ApiError extends Error {
@@ -118,7 +118,7 @@ export interface AdminUser {
   role: Role;
   isActive: boolean;
   createdAt: string;
-  department: { id: number; code: string; name: string };
+  department?: { id: number; code: string; name: string };
 }
 
 export type Scope = "mine" | "review" | "all";
