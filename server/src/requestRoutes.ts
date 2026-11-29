@@ -258,6 +258,7 @@ requestRouter.post(
   asyncHandler(async (req: AuthedRequest, res) => {
     const id = parseId(req.params.id);
     if (id === null) return res.status(404).json(notFound);
+    if (isReadOnly(req)) return res.status(404).json(notFound);
     const prisma = getPrisma();
     const userId = req.user!.id;
     const existing = await prisma.purchaseRequest.findFirst({ where: { id, requesterId: userId } });
@@ -315,8 +316,8 @@ requestRouter.post(
       return res.status(403).json({ error: "You are not the current approver.", code: "NOT_CURRENT_APPROVER" });
     }
     const raw = req.body?.reason;
-    const reason = typeof raw === "string" ? raw.trim() : "";
-    if (typeof raw !== "string" || reason.length < MIN_REASON_LENGTH || reason.length > MAX_TEXT_LENGTH || reason.includes("\u0000")) {
+    const reason = typeof raw === "string" ? cleanText(raw) : "";
+    if (typeof raw !== "string" || visibleLength(reason) < MIN_REASON_LENGTH || reason.length > MAX_TEXT_LENGTH || reason.includes("\u0000")) {
       return res.status(422).json({
         error: "A return reason is required (5 to 500 characters).",
         code: "VALIDATION_ERROR",

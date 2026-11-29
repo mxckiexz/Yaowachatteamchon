@@ -51,7 +51,7 @@ export default function RequestDetail() {
   const isOwner = request.requester.id === user.id;
   // DEF-03 (UAT #69): the administrator only reads requests, even a draft they created before a promotion.
   const canEdit = isOwner && request.status === "DRAFT" && user.role !== "ADMIN";
-  const canCancel = isOwner && (request.status === "DRAFT" || request.status === "SUBMITTED");
+  const canCancel = isOwner && (request.status === "DRAFT" || request.status === "SUBMITTED") && user.role !== "ADMIN";
   const currentStep = request.approvalSteps?.find((step) => step.status === "CURRENT");
   const hasApprovalChain = (request.approvalSteps?.length ?? 0) > 0;
   const isCurrentApprover = !hasApprovalChain || currentStep?.approver.id === user.id;

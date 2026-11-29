@@ -49,6 +49,8 @@ const readableRequest = asyncHandler(async (req: AuthedRequest, res, next) => {
 
 // For a change, the request must belong to the caller. Everyone else gets "not found", as when editing a draft.
 const ownedRequest = asyncHandler(async (req: AuthedRequest, res, next) => {
+  // DEF-03: the administrator is read only (BR-12), also for a draft created before a promotion.
+  if (req.user!.role === "ADMIN") return res.status(404).json(notFound);
   const id = parseId(req.params.id);
   const found = id === null ? null : await getPrisma().purchaseRequest.findFirst({ where: { id, requesterId: req.user!.id }, select: { id: true, status: true } });
   if (!found) return res.status(404).json(notFound);

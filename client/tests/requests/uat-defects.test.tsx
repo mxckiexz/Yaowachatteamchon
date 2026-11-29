@@ -53,4 +53,14 @@ describe("Lab 6 UAT defects (component)", () => {
     // jsdom has no layout, so the real width is checked by e2e/quality/long-item-name.spec.ts; here the class that allows breaking is checked.
     expect(heading).toHaveClass("text-break");
   });
+
+  it("CT-INT-01 / DEF-03 (#69): an administrator who owns a draft is not offered Cancel", async () => {
+    mockApi((url) => {
+      if (url.endsWith("/auth/me")) return { status: 200, body: { user: ADMIN } };
+      if (url.endsWith("/requests/8")) return { status: 200, body: { request: draft() } };
+    });
+    renderAt("/requests/8");
+    expect(await screen.findByTestId("total")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cancel request" })).not.toBeInTheDocument();
+  });
 });
