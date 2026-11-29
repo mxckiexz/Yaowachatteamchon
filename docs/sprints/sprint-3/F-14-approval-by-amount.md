@@ -1,6 +1,6 @@
 # Feature contract F-14: Approval by amount
 
-Contract version 1.0, 29 November 2026. Contract only, for review before implementation. Implements FR-24 and decides the thresholds of BR-20.
+Contract version 1.1, 29 November 2026. Contract only, for review before implementation. Implements FR-24 and decides the thresholds of BR-20.
 
 Linked requirements: FR-24, BR-05, BR-12, BR-17, BR-20, BR-29, BR-42, NFR-01, NFR-02, NFR-04, NFR-05, NFR-06, NFR-07 and NFR-10. Depends on F-02 (submit and the request total) and F-13 (approval steps), and uses F-04 (visibility), F-06 (cancel), F-11 (return and resubmit), F-12 (notifications) and F-17 (reports, only in the checks of AC-332 and AC-336). The implementations of F-13 and F-17 must be in `staging` before F-14 is implemented. If F-13 changes how steps are stored, checked at submit or limited in number, or if a later feature (F-15 departments, F-16 delegation) changes who approves, this contract must be revised.
 
@@ -9,6 +9,7 @@ Linked requirements: FR-24, BR-05, BR-12, BR-17, BR-20, BR-29, BR-42, NFR-01, NF
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 29 November 2026 | Initial F-14 contract proposed for review. Revises F-02 AC-18 and F-13 BR-29 for larger amounts. |
+| 1.1 | 29 November 2026 | Review change: stated the test setup, so that the tests that need up to five approvers do not depend on the two demo approvers. No rule, API, UI or acceptance criterion changed. |
 
 ## 1. Feature design
 
@@ -115,12 +116,19 @@ The demo data has two approver accounts. A request above 100,000.00 baht needs t
 
 ## 6. Software test specification
 
+**Test setup.** The API tests do not depend on the two demo approvers.
+
+- Before the tests run, they create their own requesters and as many active approver accounts as they need. TEST-353 and TEST-355 need five different approvers who are not the requester.
+- After the tests, also when one fails, the accounts they created are removed together with their requests, approval steps, history and notifications.
+- A test does not change the role or the active state of a demo account. A test that deactivates an approver (TEST-359) uses one of its own accounts and makes it active again before the next test. If a test ever has to use an account that existed before it, it records the role and the active state first and restores both afterwards, also when it fails.
+- The browser tests TEST-364 to TEST-366 use the demo accounts, with totals that need no step or 2 steps. The 3-step rule is covered by the API tests.
+
 | Test | AC | Level | Precondition and input | Expected result |
 |---|---|---|---|---|
 | TEST-352 | AC-321 | Unit | The four boundary totals, and totals made of several units, for example 3 × 3,333.34 = 10,000.02 | 0, 2, 2, 3; compared in satang |
-| TEST-353 | AC-322 | API integration | Totals up to 10,000.00 with an empty chain and with chains of 1 and 5 | Accepted; empty chain: any other approver can decide; with a chain: F-13 |
+| TEST-353 | AC-322 | API integration | Five temporary approvers (test setup above). Totals up to 10,000.00 with an empty chain and with chains of 1 and 5 | Accepted; empty chain: any other approver can decide; with a chain: F-13 |
 | TEST-354 | AC-323 | API integration | A total of 10,000.01 with 0 and with 1 saved step | 422 with the exact body; status, `submittedAt`, history, steps and notification rows unchanged |
-| TEST-355 | AC-324 | API integration | A total of 100,000.01 with 0 to 5 saved steps of different approvers | 0 to 2 refused with `requiredSteps` 3; 3 to 5 accepted |
+| TEST-355 | AC-324 | API integration | Five temporary approvers (test setup above). A total of 100,000.01 with 0 to 5 saved steps of different approvers | 0 to 2 refused with `requiredSteps` 3; 3 to 5 accepted |
 | TEST-356 | AC-325 | API integration | A total that needs 2, with 2 saved steps | First step current, second waiting; one `SUBMITTED` notification, for the first approver |
 | TEST-357 | AC-326 | API/security integration | Save a chain, then raise or lower the amount by editing the draft; send a `total` field in the edit and in the submit | The stored amount decides; the sent total is ignored |
 | TEST-358 | AC-327 | API integration | Submit, return, raise the amount, submit | Refused until the chain is long enough |
