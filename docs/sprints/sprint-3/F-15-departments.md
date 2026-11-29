@@ -1,6 +1,6 @@
 # Feature contract F-15: Departments
 
-Contract version 1.0, 29 November 2026. Contract only, for review before implementation. Implements FR-25.
+Contract version 1.1, 29 November 2026. Contract only, for review before implementation. Implements FR-25.
 
 Linked requirements: FR-25, BR-12, BR-13, BR-16, BR-45, BR-46, NFR-01, NFR-02, NFR-04, NFR-05, NFR-07, NFR-09 and NFR-10. Depends on F-01 (session), F-05 (user administration) and F-04 (request visibility). F-17 reports and F-13/F-16 approval chains are deliberately unchanged. If a later feature filters requests or chooses approvers by department, this contract must be revised.
 
@@ -9,6 +9,7 @@ Linked requirements: FR-25, BR-12, BR-13, BR-16, BR-45, BR-46, NFR-01, NFR-02, N
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 29 November 2026 | Initial F-15 contract proposed for review. Defines department administration and one department for every user. |
+| 1.1 | 29 November 2026 | Clarifies assignment locking, validation, inline user-row controls, fixture upsert behavior and safe department data. |
 
 ## 1. Feature design
 
@@ -40,7 +41,7 @@ The navigation shows **Departments** only to administrators and links to `/admin
 ### User administration page
 
 - The administrator's user table shows a **Department** column.
-- Its edit form has a labelled **Department** select containing active departments only. A successful user update reloads the row and shows the department name.
+- Each user row has a labelled **Department** select containing active departments only. A successful user update reloads that row and shows the department name; there is no separate user editor form.
 - A department cannot be cleared from a user. The administrator's own existing **self-change** protection still applies.
 
 All controls work with keyboard alone. At 375, 768 and 1280 px there is no horizontal page scrolling; a wide table may scroll inside its own container. Axe-core must report no serious or critical violation on the navigation, form and list.
@@ -61,7 +62,7 @@ All routes need a valid session. State-changing routes use the existing origin c
 
 ### Validation and error rules
 
-For create and department update, `code` and `name` must be strings. Code is trimmed, upper-cased and must match `^[A-Z0-9-]{2,12}$`; name is trimmed and must be 1 to 100 visible characters and must not include U+0000. Invalid fields give 422 `VALIDATION_ERROR` with the relevant `fields.code` or `fields.name` and no change.
+For create and department update, `code` and `name` must be strings. Code is trimmed, upper-cased and must match `^(?=.*[A-Z0-9])[A-Z0-9-]{2,12}$`, so it contains at least one letter or digit and cannot consist only of hyphens. Name is trimmed, must be 1 to 100 characters after removing surrounding whitespace, must contain at least one non-whitespace, non-zero-width character, and must not contain U+0000, C0/C1 control characters or Unicode format characters (`Cf`). Invalid fields give 422 `VALIDATION_ERROR` with the relevant `fields.code` or `fields.name` and no change.
 
 For a department update, missing fields are unchanged. An empty body is 422 with `fields.department`. An unknown numeric id is 404 `NOT_FOUND`; non-numeric ids are 404 as in existing routes. A duplicate code gives 409 `DEPARTMENT_CODE_EXISTS` and no change. If `isActive` is supplied, it must be a boolean; otherwise the response is 422 `VALIDATION_ERROR` with `fields.isActive` and no change. For both create and update, origin, session and ADMIN checks come first; body type/format validation is next. For update, the transaction then locks and finds the department (404), checks a duplicate requested code (`DEPARTMENT_CODE_EXISTS`, 409), then refuses a requested `isActive: false` when users remain (`DEPARTMENT_IN_USE`, 409), before writing the row. Thus invalid fields always win over either 409; when a valid request both duplicates a code and deactivates an in-use department, duplicate-code 409 wins.
 
@@ -81,14 +82,14 @@ For `departmentId` in the existing user update:
 | 10 | `departmentId` is unknown or inactive | 422 `VALIDATION_ERROR` with `fields.departmentId` |
 | 11 | Valid active department | user record changes atomically with any other accepted F-05 fields |
 
-An inactive department with assigned users cannot be deactivated: 409 `DEPARTMENT_IN_USE`, with no change. An inactive department is not returned by the ordinary `GET /api/departments` route and cannot be selected for a user. Administrators may still read it through the admin list. A department-only user update never evaluates or returns `APPROVER_IN_USE`; that existing refusal applies only when the accepted request deactivates the user or changes their role.
+An active department with assigned users cannot be deactivated: 409 `DEPARTMENT_IN_USE`, with no change. An inactive department is not returned by the ordinary `GET /api/departments` route and cannot be selected for a user. Administrators may still read it through the admin list. A department-only user update never evaluates or returns `APPROVER_IN_USE`; that existing refusal applies only when the accepted request deactivates the user or changes their role. When a user update assigns `departmentId`, the transaction locks that same department row (`FOR UPDATE` or `FOR SHARE`) before checking that it is active and writing the user. The department update uses the same lock, so assignment and deactivation cannot commit an inactive assignment.
 
 ## 4. Data and migration
 
 - Add `Department(id, code, name, isActive, createdAt, updatedAt)`, with a unique case-insensitive code, and `User.departmentId` as a required foreign key to `Department`.
 - The migration is additive for existing business data. It creates one active `GENERAL` department and assigns every existing user to it before making `departmentId` required. It neither changes nor creates requests, steps, histories, comments, attachments or notifications.
 - Department deletion is not exposed by the application. The foreign key restricts deletion.
-- Seed data creates active `GENERAL`, `PROC` and `IT` departments and assigns every seed user to one. The seed remains idempotent. The test helper `createUser` accepts an optional `departmentId`; when omitted it looks up the active `GENERAL` department and assigns it, so earlier test fixtures continue to create valid users.
+- Seed data creates active `GENERAL`, `PROC` and `IT` departments and assigns every seed user to one. The seed remains idempotent. The test helper `createUser` accepts an optional `departmentId`; when omitted for a new user it looks up the active `GENERAL` department and assigns it. An upsert for an existing user preserves that user's current department, so repeated fixture setup cannot move an intentionally assigned user back to `GENERAL`.
 
 The migration must be exercised against a database that already has users, requests, approval steps and notifications. The verification records row counts/checksums for every existing table before and after.
 
@@ -108,7 +109,7 @@ The migration must be exercised against a database that already has users, reque
 | AC-398 | Department routes and user assignment are race-safe: two creates with the same code store one row; assignment and deactivation cannot leave a user assigned to an inactive department. |
 | AC-399 | The administrator sees the Departments link, page, create and edit controls; other roles are redirected and see no link. |
 | AC-400 | The page shows loading, empty, load-error/Retry, field-error and action-error states; typed values remain after error and duplicate action is prevented while busy. |
-| AC-401 | The administration page shows a labelled department select, displays the saved department, and excludes inactive departments. |
+| AC-401 | Each user row on the administration page shows a labelled department select, displays the saved department, and excludes inactive departments. |
 | AC-402 | Department create, edit, cancel and user assignment work with keyboard only; focus and the stated success announcements are correct. |
 | AC-403 | At 375, 768 and 1280 px, departments and user assignment have no horizontal page scroll and axe-core finds no serious or critical violation. |
 
@@ -122,13 +123,13 @@ The migration must be exercised against a database that already has users, reque
 | TEST-392 | AC-392 | API integration | Assign a user, rename and recode their department | Same id and membership; new code/name returned |
 | TEST-393 | AC-393 | API integration | Inactivate a used department, move its user, then inactivate; try assigning it | 409 then 200; inactive excluded/rejected |
 | TEST-394 | AC-394 | API/security integration | Anonymous, requester, approver and administrator calls; inspect bodies | 401/403/200 and only safe keys |
-| TEST-395 | AC-395 | API integration | Valid assignment, invalid/unknown/inactive ids, combined F-05 body | Exact safe department object; 422 with no partial update |
+| TEST-395 | AC-395 | API integration | Valid assignment, invalid/unknown/inactive ids, combined F-05 body; inspect login, me and the user list | Exact safe department object in all three responses; 422 with no partial update |
 | TEST-396 | AC-396 | API integration | ADMIN changes own department; change a protected current/waiting approver plus a department | `SELF_CHANGE`/`APPROVER_IN_USE` before unknown/inactive department validation; basic `departmentId` type validation follows the order table |
 | TEST-397 | AC-397 | API integration | Snapshot request/list/detail/history/notification/dashboard/report before and after department/user changes | All feature responses and rows unchanged except safe user department data |
 | TEST-398 | AC-398 | API integration | Many concurrent same-code creates; assignment versus inactivation at 0–40 ms delays | One code row; no user belongs to inactive department; no 500 |
 | TEST-399 | AC-399 | Browser end to end | All three roles navigate/open `/admin/departments` | Administrator only, other outcomes as stated |
 | TEST-400 | AC-400 | Browser end to end | Delay/fail list and mutation routes; invalid and duplicate form; double click | Every state, retained values and disabled action as stated |
-| TEST-401 | AC-401 | Browser end to end | Assign active department, inactivate another, reopen user editor | Label/value correct; inactive unavailable |
+| TEST-401 | AC-401 | Browser end to end | Assign an active department from the inline user-row select, inactivate another, reopen the user list | Label/value correct; inactive department unavailable |
 | TEST-402 | AC-402 | Browser accessibility | Keyboard create/edit/cancel/assign | Focus and single status announcement as stated |
 | TEST-403 | AC-403 | Browser responsive and accessibility | 375, 768, 1280 px with tables/forms/errors; axe | No page overflow or serious/critical violation |
 
