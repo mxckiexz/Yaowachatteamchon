@@ -20,7 +20,7 @@ Because server tests changed after the first red run, both red runs were repeate
 
 ## F-15 Departments
 
-The server tests `server/tests/f15/departments.test.ts` and browser tests `e2e/requests/departments.spec.ts` were written from the approved contract before implementation. The targeted green runs passed 15 server tests and 5 browser tests. The red server run was made after implementation by checking out `origin/staging` for `server/src`; 14 feature tests failed and the unchanged migration baseline check passed. The browser red output was made against the staging source and is stored in `tdd/F-15-red-browser.txt`.
+The server tests `server/tests/f15/departments.test.ts` and browser tests `e2e/requests/departments.spec.ts` were written after the implementation commit, as a targeted regression suite from the approved contract. The targeted green runs passed 15 server tests and 5 browser tests. The red server run was made after implementation by checking out `origin/staging` for `server/src`; 14 feature tests failed and the unchanged migration baseline check passed. The browser red attempt was made with the staging source, but global setup failed before any test ran because the staging Prisma client predates the required department relation; it is retained as an invalid setup log, not evidence of browser test failures. A valid browser red run is not claimed.
 
 Unchanged terminal output is stored in `test-output/server-f15-vitest.txt`, `test-output/browser-f15-playwright.txt`, `test-output/server-f15-full-vitest.txt`, `test-output/client-f15-full-vitest.txt` and `test-output/browser-f15-full-playwright.txt`. The migration check is stored in `test-output/migration-f15-existing-data.txt`.
 

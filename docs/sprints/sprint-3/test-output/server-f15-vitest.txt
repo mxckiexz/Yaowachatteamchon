@@ -5,13 +5,16 @@
 
  RUN  v2.1.9 C:/Users/Thanwarat/OneDrive/KMUTT/cpe/CPE334/Yaowachatteamchon/server
 
- ✓ tests/f15/departments.test.ts (15 tests) 3829ms
-   ✓ F-15 departments > TEST-394 / AC-394: department responses contain only safe fields 367ms
-   ✓ F-15 departments > TEST-395 / AC-395: assignment returns the safe department in login, me and list 766ms
+ ✓ tests/f15/departments.test.ts (15 tests) 5014ms
+   ✓ F-15 departments > TEST-394 / AC-394: department responses contain only safe fields 362ms
+   ✓ F-15 departments > TEST-395 / AC-395: assignment returns the safe department in login, me and list 709ms
+   ✓ F-15 departments > TEST-396 / AC-396: self-change and protected approver checks keep priority 494ms
+   ✓ F-15 departments > TEST-397 / AC-397: changing membership does not alter request rows 472ms
+   ✓ F-15 departments > TEST-398 / AC-398: concurrent same-code creates yield one success and no inactive assignment 526ms
    ✓ F-15 departments > TEST-399 / AC-399: only administrators can access department administration 670ms
 
  Test Files  1 passed (1)
       Tests  15 passed (15)
-   Start at  22:12:55
-   Duration  4.99s (transform 243ms, setup 0ms, collect 696ms, tests 3.83s, environment 0ms, prepare 169ms)
+   Start at  22:54:34
+   Duration  5.98s (transform 240ms, setup 0ms, collect 680ms, tests 5.01s, environment 0ms, prepare 102ms)
 

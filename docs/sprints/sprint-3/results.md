@@ -26,16 +26,16 @@ The API tests cover configuration, visibility, validation, submit snapshotting, 
 
 ## F-15 Departments
 
-Implementation commit: `6c902c3`; UI focus fix commit: `ee0a9bc`; test/evidence commit: pending.
+Implementation commit: `6c902c3`; UI focus fix commit: `ee0a9bc`; test/evidence commit: `4ad2a1c` (tests strengthened after review; current test edits are uncommitted).
 
 | Acceptance criteria | Test | Actual result |
 |---|---|---|
 | AC-389 to AC-398 | TEST-389 to TEST-398 | Server targeted suite: 15 tests passed, including migration assignment, validation, safe responses, locking and race checks. |
 | AC-399 to AC-403 | TEST-399 to TEST-403 | Browser targeted suite: 5 passed; admin access, validation, keyboard focus/status, user-row department select, responsive widths and axe checks. |
 
-Raw targeted server output: `test-output/server-f15-vitest.txt`; raw browser output: `test-output/browser-f15-playwright.txt`. Full server output: `test-output/server-f15-full-vitest.txt` (263 passed). Full Playwright output: `test-output/browser-f15-full-playwright.txt` (67 passed, with existing TEST-144 and TEST-249 failures on the reused database). Client output: `test-output/client-f15-full-vitest.txt` (17 passed and build passed). Red outputs against `origin/staging` are `tdd/F-15-red-server.txt` (14 failed, 1 unchanged test passed) and `tdd/F-15-red-browser.txt`. Migration evidence is `test-output/migration-f15-existing-data.txt`.
+Raw targeted server output: `test-output/server-f15-vitest.txt`; raw browser output: `test-output/browser-f15-playwright.txt`. Full server output: `test-output/server-f15-full-vitest.txt` (263 passed). Full Playwright output: `test-output/browser-f15-full-playwright.txt` (67 passed, with existing TEST-144 and TEST-249 failures on the reused database). Client output: `test-output/client-f15-full-vitest.txt` (17 passed and build passed). Red server output against `origin/staging` is `tdd/F-15-red-server.txt` (14 failed, 1 unchanged test passed). The browser red attempt is not a valid test run: staging global setup failed before tests because its Prisma client predates the required department relation; no browser result is claimed. Migration evidence is `test-output/migration-f15-existing-data.txt`.
 
-The F-15 tests were written before implementation. The targeted red run against staging failed for all feature-specific cases, while the unchanged migration baseline check passed. The migration evidence records matching before/after row counts and MD5 checksums for the existing tables; `prisma migrate deploy` reported no pending migrations.
+The F-15 tests were written after the implementation, then run as a targeted regression suite. The targeted red server run against staging failed for all feature-specific cases, while the unchanged migration baseline check passed. The migration evidence is a snapshot on an already-migrated database (`prisma migrate deploy` reported no pending migrations), so it does not prove applying the F-15 migration; a clean staging-schema migration run remains pending. Remaining coverage gaps are recorded here: TEST-398 still needs a lock-removal assignment/deactivation failure, TEST-396 needs current and waiting submitted steps, TEST-397 needs all dependent views, TEST-389 needs a real migration, TEST-394 needs anonymous access, and TEST-399 to TEST-403 need requester access, loading/empty/retry, keyboard edit/cancel/assignment, request-count double-click and Users-page responsive/axe coverage.
 
 ## F-17 Reports and export
 

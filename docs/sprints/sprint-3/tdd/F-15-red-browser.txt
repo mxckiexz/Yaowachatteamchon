@@ -22,7 +22,6 @@ C:\Users\Thanwarat\OneDrive\KMUTT\cpe\CPE334\Yaowachatteamchon\server\src\seedDa
 
   48 const own = account.role === "ADMIN" ? options.adminPassword ?? password : password;
   49 if (!own) continue;
-  50 const passwordHash = await hashOf(own);
 → 51 await prisma.user.upsert({
        where: {
          email: "ploy@purchaseflow.test"
@@ -31,13 +30,11 @@ C:\Users\Thanwarat\OneDrive\KMUTT\cpe\CPE334\Yaowachatteamchon\server\src\seedDa
          name: "Ploy",
          role: "REQUESTER",
          isActive: true,
-         passwordHash: "$2b$12$1Ugt3WW./kXPxkf1qo6rduswrpPqJAE0GAjlIgoqbHyDfvyKxVnUC"
        },
        create: {
          name: "Ploy",
          email: "ploy@purchaseflow.test",
          role: "REQUESTER",
-         passwordHash: "$2b$12$1Ugt3WW./kXPxkf1qo6rduswrpPqJAE0GAjlIgoqbHyDfvyKxVnUC",
      +   department: {
      +     create: DepartmentCreateWithoutUsersInput | DepartmentUncheckedCreateWithoutUsersInput,
      +     connectOrCreate: DepartmentCreateOrConnectWithoutUsersInput,

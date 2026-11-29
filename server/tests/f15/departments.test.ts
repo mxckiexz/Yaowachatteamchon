@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { app } from "../../src/app.js";
 import { getPrisma } from "../../src/prisma.js";
 import { cleanupUsers, createUser, loginAgent, ORIGIN } from "../helpers/fixtures.js";
+import { createSubmitted } from "../helpers/requests.js";
 
 const emails = ["f15-admin@test.local", "f15-requester@test.local", "f15-approver@test.local"];
 let admin: any;
@@ -77,6 +78,7 @@ describe("F-15 departments", () => {
   });
 
   it("TEST-394 / AC-394: department responses contain only safe fields", async () => {
+    expect((await request(app).get("/api/admin/departments")).status).toBe(401);
     const agent = await loginAgent(emails[1]);
     expect((await agent.get("/api/departments")).status).toBe(200);
     expect((await adminDepartments()).status).toBe(200);
@@ -97,19 +99,49 @@ describe("F-15 departments", () => {
   it("TEST-396 / AC-396: self-change and protected approver checks keep priority", async () => {
     expect((await updateUser((await admin.get("/api/auth/me")).body.user.id, { departmentId: 999999 })).body.code).toBe("SELF_CHANGE");
     expect((await updateUser(approverId, { departmentId: 999999 })).status).toBe(422);
+    const owner = await loginAgent(emails[1]);
+    const submitted = await createSubmitted(owner, { itemName: `F15-protected-${Date.now()}` });
+    await getPrisma().approvalStep.create({ data: { requestId: submitted.id, stepNumber: 1, approverId, status: "CURRENT" } });
+    const blocked = await updateUser(approverId, { isActive: false });
+    expect(blocked.status).toBe(409);
+    expect(blocked.body.code).toBe("APPROVER_IN_USE");
   });
 
   it("TEST-397 / AC-397: changing membership does not alter request rows", async () => {
-    const before = await getPrisma().purchaseRequest.count();
+    const owner = await loginAgent(emails[1]);
+    const submitted = await createSubmitted(owner, { itemName: `F15-${Date.now()}` });
+    const snapshot = {
+      detail: (await owner.get(`/api/requests/${submitted.id}`)).body,
+      history: (await owner.get(`/api/requests/${submitted.id}/history`)).body,
+      dashboard: (await owner.get("/api/dashboard")).body,
+      reports: (await owner.get("/api/reports/summary")).body,
+    };
+    const beforeCount = await getPrisma().purchaseRequest.count();
     const d = (await createDepartment({ code: code("G"), name: "No request effect" })).body.department;
     await updateUser(requesterId, { departmentId: d.id });
-    expect(await getPrisma().purchaseRequest.count()).toBe(before);
+    expect(await getPrisma().purchaseRequest.count()).toBe(beforeCount);
+    expect((await owner.get(`/api/requests/${submitted.id}`)).body).toEqual(snapshot.detail);
+    expect((await owner.get(`/api/requests/${submitted.id}/history`)).body).toEqual(snapshot.history);
+    expect((await owner.get("/api/dashboard")).body).toEqual(snapshot.dashboard);
+    expect((await owner.get("/api/reports/summary")).body).toEqual(snapshot.reports);
   });
 
   it("TEST-398 / AC-398: concurrent same-code creates yield one success and no inactive assignment", async () => {
     const [a, b] = await Promise.all([createDepartment({ code: code("H"), name: "H" }), createDepartment({ code: code("h"), name: "H2" })]);
     expect([a.status, b.status].sort()).toEqual([201, 409]);
     const rows = await getPrisma().department.findMany({ where: { code: code("H") } }); expect(rows).toHaveLength(1);
+    for (let i = 0; i < 10; i += 1) {
+      const d = (await createDepartment({ code: code(`R${i}`), name: `Race ${i}` })).body.department;
+      const general = await getPrisma().department.findUniqueOrThrow({ where: { code: "GENERAL" } });
+      const [assign, deactivate] = await Promise.all([
+        updateUser(requesterId, { departmentId: d.id }),
+        updateDepartment(d.id, { isActive: false }),
+      ]);
+      expect([assign.status, deactivate.status].every((s) => [200, 409, 422].includes(s))).toBe(true);
+      const current = await getPrisma().user.findUniqueOrThrow({ where: { id: requesterId }, include: { department: true } });
+      expect(current.department.isActive).toBe(true);
+      await updateUser(requesterId, { departmentId: general.id });
+    }
   });
 
   it("TEST-399 / AC-399: only administrators can access department administration", async () => {
