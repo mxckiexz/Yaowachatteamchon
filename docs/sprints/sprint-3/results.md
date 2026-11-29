@@ -26,7 +26,7 @@ The API tests cover configuration, visibility, validation, submit snapshotting, 
 
 ## F-15 Departments
 
-Implementation commit: `6c902c3`; UI focus fix commit: `ee0a9bc`; test/evidence commit: `4ad2a1c` (tests strengthened after review; current test edits are uncommitted).
+Implementation commit: `6c902c3`; UI focus fix commit: `ee0a9bc`; test/evidence commit: `10dd36d`.
 
 | Acceptance criteria | Test | Actual result |
 |---|---|---|
