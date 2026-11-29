@@ -1,6 +1,6 @@
 # Feature contract F-03: Approve or reject a request
 
-Contract version 2.2. Written before implementation.
+Contract version 2.3. Written before implementation.
 
 Linked requirements: FR-07, FR-08, FR-09, FR-11, FR-13. Rules: BR-07, BR-08, BR-09, BR-11, BR-17. NFR-06. Depends on: F-02.
 
@@ -10,6 +10,7 @@ Linked requirements: FR-07, FR-08, FR-09, FR-11, FR-13. Rules: BR-07, BR-08, BR-
 | 2.0 | Before implementation | Initial approve/reject contract. |
 | 2.1 | 28 November 2026 | F-13 revision: AC-28/TEST-41 legacy any-approver behavior applies only when no approval chain is configured. |
 | 2.2 | 29 November 2026 | Lab 7 revision: rejection remains recorded in history but the owner may reopen the request to DRAFT and resubmit it; the rejection decision itself remains final. |
+| 2.3 | 30 November 2026 | Lab 7 test revision: TEST-46 now expects REJECTED to DRAFT as an allowed pair (SUBMITTED to DRAFT came from F-11 AC-177). No other pair changes. For review together with the Lab 7 implementation. |
 
 ## 1. Feature design
 
@@ -86,6 +87,6 @@ Updates `PurchaseRequest.status`, `decidedAt`, `rejectionReason`; inserts one `R
 | TEST-43 | AC-29 | API integration | A DRAFT of a requester | An approver approves it | 404; still DRAFT |
 | TEST-44 | AC-29 | API integration | A CANCELLED request (made in the database) | An approver approves it | 409; still CANCELLED |
 | TEST-45 | AC-30 | API integration | SUBMITTED request | Approve and reject sent at the same time | One 200 and one 409; one decision history row; final status matches the 200 response |
-| TEST-46 | AC-31 | Unit | All pairs of statuses | canTransition(from, to) | Only DRAFT>SUBMITTED, SUBMITTED>APPROVED, SUBMITTED>REJECTED are true |
+| TEST-46 | AC-31, AC-177, L7-01 | Unit | All pairs of statuses | canTransition(from, to) | Only DRAFT>SUBMITTED, SUBMITTED>APPROVED, SUBMITTED>REJECTED, SUBMITTED>DRAFT (F-11) and REJECTED>DRAFT (Lab 7) are true |
 | TEST-72 | AC-32 | UI end to end | Two submitted requests | Approver approves one and rejects another (first without a reason); the requester opens both | Buttons gone after the decision; message for the missing reason; requester sees status, reason and history |
 | TEST-73 | AC-26, AC-32 | UI end to end plus API | Logged in as a requester | Open a submitted request; call approve through the API | No decision buttons; 403 |

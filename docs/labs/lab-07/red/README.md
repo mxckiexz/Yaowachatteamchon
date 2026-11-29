@@ -13,3 +13,7 @@ temporary PostgreSQL database that was migrated and seeded. The output files are
 The failures come from the missing behaviour: `POST /api/requests/:id/reopen` does not exist (the API answers
 404), and the request page has no "Reopen request" section. The browser setup steps (create, submit and
 reject) passed. There is no compile error and no broken fixture.
+
+`transitions-test46.txt`: TEST-46 revised for the changed requirement, run on the same unchanged code
+(`cd server && npx vitest run tests/f03/transitions.test.ts --reporter=verbose`): 1 failed, because
+REJECTED to DRAFT is not an allowed transition yet.
