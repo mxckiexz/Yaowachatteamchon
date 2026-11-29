@@ -22,7 +22,7 @@ Because server tests changed after the first red run, both red runs were repeate
 
 The server tests `server/tests/f15/departments.test.ts` and browser tests `e2e/requests/departments.spec.ts` were written after the implementation commit, as a targeted regression suite from the approved contract. The targeted green runs passed 15 server tests and 5 browser tests. The red server run was made after implementation by checking out `origin/staging` for `server/src`; 14 feature tests failed and the unchanged migration baseline check passed. The browser red attempt was made with the staging source, but global setup failed before any test ran because the staging Prisma client predates the required department relation; it is retained as an invalid setup log, not evidence of browser test failures. A valid browser red run is not claimed.
 
-Unchanged terminal output is stored in `test-output/server-f15-vitest.txt`, `test-output/browser-f15-playwright.txt`, `test-output/server-f15-full-vitest.txt`, `test-output/client-f15-full-vitest.txt` and `test-output/browser-f15-full-playwright.txt`. The migration check is stored in `test-output/migration-f15-existing-data.txt`.
+Unchanged terminal output is stored in `test-output/server-f15-vitest.txt`, `test-output/browser-f15-playwright.txt`, `test-output/server-f15-full-vitest.txt`, `test-output/client-f15-full-vitest.txt` and `test-output/browser-f15-full-playwright.txt`. `tdd/F-15-lock-red.txt` is the temporary lock-removal run: TEST-398 failed because it observed an inactive assigned department. The migration snapshot is stored in `test-output/migration-f15-existing-data.txt`; it is not a valid migration-application check.
 
 ## F-14 Approval by amount
 

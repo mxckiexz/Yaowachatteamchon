@@ -1,0 +1,42 @@
+
+> purchaseflow-server@1.0.0 test
+> vitest run tests/f15/departments.test.ts
+
+
+ RUN  v2.1.9 C:/Users/Thanwarat/OneDrive/KMUTT/cpe/CPE334/Yaowachatteamchon/server
+
+ ❯ tests/f15/departments.test.ts (15 tests | 1 failed) 4623ms
+   ✓ F-15 departments > TEST-394 / AC-394: department responses contain only safe fields 363ms
+   ✓ F-15 departments > TEST-395 / AC-395: assignment returns the safe department in login, me and list 707ms
+   ✓ F-15 departments > TEST-396 / AC-396: self-change and protected approver checks keep priority 436ms
+   ✓ F-15 departments > TEST-397 / AC-397: changing membership does not alter request rows 487ms
+   × F-15 departments > TEST-398 / AC-398: concurrent same-code creates yield one success and no inactive assignment 77ms
+     → expected false to be true // Object.is equality
+   ✓ F-15 departments > TEST-399 / AC-399: only administrators can access department administration 675ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/f15/departments.test.ts > F-15 departments > TEST-398 / AC-398: concurrent same-code creates yield one success and no inactive assignment
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/f15/departments.test.ts:142:43
+    140|       expect([assign.status, deactivate.status].every((s) => [200, 409…
+    141|       const current = await getPrisma().user.findUniqueOrThrow({ where…
+    142|       expect(current.department.isActive).toBe(true);
+       |                                           ^
+    143|       await updateUser(requesterId, { departmentId: general.id });
+    144|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  23:06:20
+   Duration  5.63s (transform 255ms, setup 0ms, collect 721ms, tests 4.62s, environment 0ms, prepare 105ms)
+
