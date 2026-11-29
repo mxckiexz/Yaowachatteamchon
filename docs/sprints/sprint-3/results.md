@@ -56,7 +56,13 @@ Full local suites at commit `fde6754`: server 216 passed, client 17 passed, full
 
 Checks of the tests: the code was broken on purpose 26 times, one rule at a time, and each break made at least one F-17 test fail. Server (18): no BR-12 rule, UTC days, the end day left out, repeated parameters accepted, any year, `from` after `to` accepted, no formula protection, LF not protected, requester name not protected, no quoting, no byte order mark, money without two decimals, file name with the UTC date, rows cut at 5,000 without an error, no `Cache-Control`, oldest first, a download header set before reading, and no row for requests without a category. User interface (8): export of the unapplied form, no focus back on the export button, no export announcement, the form not following the address, export enabled with no result, an earlier result kept after a filter error, no field message, and no link for the administrator. The source was restored after each run.
 
-**Not done yet:** the manual check of the Definition of Done, opening an exported file with Thai text and a formula-like item name in a spreadsheet program. Its result, program and version will be recorded here.
+**Manual spreadsheet check (Definition of Done): passed.** Checked by Aphisaimai on 29 November 2026 in Microsoft Excel 16.112.1 for Mac, on a sample file made by `GET /api/reports/export.csv` with sample data. The export code has not changed since `fde6754`. Screenshot: `test-output/F-17-spreadsheet-check.png`.
+
+- Thai text is readable in item names and requester names.
+- The item names that begin with `=`, `+`, `-` and `@` are shown as text with the added apostrophe; none was calculated.
+- In the row whose item name has a comma and a double quote, the later columns are not shifted.
+- Unit prices and totals are read as numbers. Excel leaves out trailing zeros in its own display.
+- Limits of this check: the columns are narrow in the screenshot, so long item names and request numbers are cut off, including the end of the name with the comma, and the date columns show `#`. How Excel shows the dates was not checked. Tab, CR and LF names were not in this sample; TEST-341 covers them.
 
 Known limitations:
 
