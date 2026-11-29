@@ -1,6 +1,6 @@
 # Feature contract F-16: Delegation
 
-Contract version 1.1, 29 November 2026. Contract only, for review before implementation. Implements FR-26.
+Contract version 1.2, 29 November 2026. Contract only, for review before implementation. Implements FR-26.
 
 Linked requirements: FR-26, BR-07, BR-12, BR-17, BR-19, BR-26, BR-27, BR-29, BR-43, BR-44, NFR-01, NFR-02, NFR-04, NFR-05, NFR-06, NFR-07, NFR-09 and NFR-10. Depends on F-13 (approval steps), and uses F-03 (decisions), F-04 (visibility and history), F-05 (accounts), F-11 (return), F-12 (notifications) and F-17 (reports, only in the checks of AC-350). The implementations of F-13 and F-17 must be in `staging` before F-16 is implemented. The Lab 7 maintenance contract (reopen a rejected request) resets the steps of a request; the rule of this contract for `decidedByDelegate` applies to that reset too, in whichever of F-16 and Lab 7 is implemented second. If F-13 changes how a step is assigned or decided, or if F-15 (departments) limits who may approve, this contract must be revised.
 
@@ -10,6 +10,7 @@ Linked requirements: FR-26, BR-07, BR-12, BR-17, BR-19, BR-26, BR-27, BR-29, BR-
 |---|---|---|
 | 1.0 | 29 November 2026 | Initial F-16 contract proposed for review. Revises F-11 BR-26, F-12 BR-27 and F-13 BR-29 for delegates. |
 | 1.1 | 29 November 2026 | After the merge of the Lab 7 contract: a reopen of a rejected request also clears `decidedByDelegate` (section 3, AC-345, AC-346, TEST-377). The revisions of F-11 and F-13 are renumbered to 1.4. |
+| 1.2 | 29 November 2026 | Review of Pull Request 84: AC-343 and TEST-374 say which decisions one delegate may make; the results that equal those of the assigned approver are named; the locks of create, cancel and decision are stated (TEST-370, TEST-379); the answer for a bad delegation id on the cancel route is stated (AC-341, TEST-372). |
 
 ## 1. Feature design
 
@@ -83,7 +84,7 @@ Order of checks for **create**:
 
 The caller is always the delegator; a `delegatorId` sent by the client is ignored. Two creations of the same delegator that run at the same time cannot both store overlapping periods. Two approvers who delegate to each other at the same time both succeed.
 
-**Cancel** checks origin, session and role as above, then answers 404 `NOT_FOUND` when the delegation does not exist or the caller is not its delegator, and 409 `DELEGATION_NOT_ACTIVE` when it is already cancelled or has ended.
+**Cancel** checks origin, session and role as above, then answers 404 `NOT_FOUND` when the id is not a number, the delegation does not exist or the caller is not its delegator, and 409 `DELEGATION_NOT_ACTIVE` when it is already cancelled or has ended.
 
 **Approve, reject and return** keep their routes, bodies and order of checks (F-13 and F-11). Only the check of the current step changes. When the current step is assigned to someone else:
 
@@ -109,6 +110,13 @@ All other response fields, and the list, review queue, dashboard and report resp
 
 **Notifications (BR-27).** When a step of a configured chain becomes current, at submit or after an approval, the assigned approver is notified as before. If that approver has an effective delegation at that moment to a delegate whom BR-44 allows for this request, the delegate gets the same notification. The actor is the requester, as in F-13. The requester is notified as before, with the delegate as actor when the delegate decided. Creating or cancelling a delegation creates no notification.
 
+**Transactions and locks.** All at the default isolation level (READ COMMITTED).
+
+- **Create** runs in one transaction. It first locks the delegator's `User` row with `FOR NO KEY UPDATE`, then reads the delegator's delegations that are not cancelled, checks the overlap and inserts. Two creations of one delegator therefore run one after the other, and the second one sees the first row. `FOR UPDATE` must not be used here: the insert checks the foreign key to the delegate's row, which takes a key-share lock, so two approvers who delegate to each other at the same time could deadlock. `FOR NO KEY UPDATE` allows that lock.
+- **Cancel** is one conditional update of the delegation row: it sets `cancelledAt` only when the row belongs to the caller, `cancelledAt` is null and the end day is not before today. When no row changes, the route answers 404 or 409 as above.
+- **Approve, reject and return** by a delegate keep the request row lock of F-13 (`FOR UPDATE`). After it, the transaction locks the delegation row it relies on with `FOR SHARE` and both `User` rows with `FOR SHARE`, then checks again that the delegation is effective and that BR-44 allows the caller. The step is changed by a conditional update on the id of the step that was current at the first check, with status `CURRENT`; when no row changes, the whole call changes nothing. A cancel needs the delegation row, so it waits for a decision that holds it, and a decision that locks the row after a cancel sees `cancelledAt`.
+- The order is always the request row, then the delegation row, then the `User` rows. Create and cancel lock no request row.
+
 ## 4. Data and migration
 
 - New table `Delegation(id, delegatorId, delegateId, startDate, endDate, createdAt, cancelledAt)`. `startDate` and `endDate` are dates without a time. Both users are foreign keys with restricted delete, and the two are different users.
@@ -128,9 +136,9 @@ The migration only adds. It has no backfill: existing steps and history entries 
 | AC-338 | Each invalid delegate or date gives 422 with the stated field and nothing is stored. A period of 30 days is accepted and 31 days is refused. |
 | AC-339 | An overlapping period gives 409. A period that starts the day after another ends, and a period that overlaps only a cancelled one, are accepted. Simultaneous creations of one delegator never store an overlap, and two approvers delegating to each other at the same time both succeed. |
 | AC-340 | Without a session the routes give 401, requesters and administrators get 403, and a foreign origin is refused. A user sees only the delegations they gave or received. Only the delegator can cancel; anyone else, also the delegate, gets 404. No response has an email address. |
-| AC-341 | A scheduled or active delegation can be cancelled and is kept; cancelling a cancelled or ended one gives 409. |
+| AC-341 | A scheduled or active delegation can be cancelled and is kept; cancelling a cancelled or ended one gives 409; a non-numeric or unknown id gives 404. |
 | AC-342 | A delegation is effective from 00:00 of its start day to 23:59:59 of its end day in Thailand, whatever the time zone of the server. |
-| AC-343 | An effective delegate can approve an intermediate and a final step, reject and return the delegator's current step, with the same results as the assigned approver, and the delegator can still do the same. |
+| AC-343 | When BR-44 allows, an effective delegate can approve the delegator's current step, whether it is an intermediate or the final step of its chain, and can reject or return it. One delegate never decides two steps of the same request since its last submit, so the two cases are shown on different requests. The request status, the step statuses and which step becomes current are the same as when the assigned approver acts. The delegator can still do the same. |
 | AC-344 | There is no right before the start, after the end or after a cancel, when either account is inactive or no longer an approver, on a step of another approver, or through a second delegation: 403 `NOT_CURRENT_APPROVER`, nothing changes. |
 | AC-345 | A delegate who is assigned to any step of the chain, or has already decided a step since the last submit, gets 403 `DELEGATE_NOT_ALLOWED`; the requester cannot act as a delegate. No request ever has two steps decided by the same person. After a return, or a Lab 7 reopen, and a new submit the rule is applied again from the start. |
 | AC-346 | A delegate's decision or return stores the delegate as actor with the delegator, the response fields appear only then, the assigned approver of the step is unchanged, and a return or a Lab 7 reopen clears the step field and keeps the history. |
@@ -154,16 +162,16 @@ The migration only adds. It has no backfill: existing steps and history entries 
 |---|---|---|---|---|
 | TEST-368 | AC-337 | API integration | Create delegations starting today and later, with a `delegatorId` of another user in the body | 201 with exact fields; `ACTIVE` and `SCHEDULED`; the caller is the delegator |
 | TEST-369 | AC-338 | API integration | Self, requester, administrator, inactive and unknown delegate; missing, badly formed and impossible dates; start yesterday; end before start; 30 and 31 days | 422 with the stated field, no row; 30 days accepted |
-| TEST-370 | AC-339 | API integration | Overlapping, touching and adjacent periods; overlap with a cancelled one; many rounds of two simultaneous creations, and of two approvers delegating to each other | 409 or 201 as stated; never two overlapping rows; no server error |
+| TEST-370 | AC-339 | API integration | Overlapping, touching and adjacent periods; overlap with a cancelled one; many rounds of two simultaneous creations, and of two approvers delegating to each other | 409 or 201 as stated; never two overlapping rows; no server error and no deadlock. The test must fail when the lock of the delegator row is removed |
 | TEST-371 | AC-340 | API/security integration | Anonymous, requester, administrator, foreign origin; lists of three approvers; cancel by the delegate and by a third approver | 401, 403, 403; own rows only; 404; no email address in any response |
-| TEST-372 | AC-341 | API integration | Cancel scheduled and active ones, then again; cancel an ended one | 200 with the row kept; 409 |
+| TEST-372 | AC-341 | API integration | Cancel scheduled and active ones, then again; cancel an ended one; cancel a non-numeric and an unknown id | 200 with the row kept; 409; 404 `NOT_FOUND` |
 | TEST-373 | AC-342 | Unit and API integration | Times just before and after the first and last moment in Thailand, with the server zone set to UTC and to other zones | Effective exactly within the days |
-| TEST-374 | AC-343 | API integration | A two-step chain; the delegate approves each kind of step, rejects and returns; the delegator also acts | Same status, step, history and notification results as the assigned approver |
+| TEST-374 | AC-343 | API integration | Separate two-step requests: on one the delegate approves the intermediate step, on another the final step; on further requests the delegate rejects and returns; the delegator also acts | Same request status, step statuses and next current step as when the assigned approver acts. History and notifications have the same actions, types and recipients, except for what this contract states for a delegate: the actor, `onBehalfOf`, `decidedByDelegate` and the extra notification to an allowed delegate |
 | TEST-375 | AC-344 | API/security integration | Scheduled, ended, cancelled, inactive and role-changed accounts, another approver's step, and A to B to C | 403 `NOT_CURRENT_APPROVER`; nothing changes |
 | TEST-376 | AC-345 | API/security integration | Delegate assigned to a later and to an earlier step; delegate of two approvers who decided step 1; requester as delegate; return and submit again | `DELEGATE_NOT_ALLOWED` or the requester answer; one person never decides two steps; allowed again after the new submit |
 | TEST-377 | AC-346 | API integration | Approve, reject and return by a delegate and by the assigned approver; read detail and history before and after a return, and, when Lab 7 is implemented, before and after a reopen of a request that a delegate rejected | Extra fields only for the delegate's actions, with exact keys |
 | TEST-378 | AC-347 | API integration | Submit and intermediate approval with effective, scheduled and disallowed delegates; a refused action; an unconfigured request | Exactly the stated notification rows and actors |
-| TEST-379 | AC-348 | API integration | Over many rounds, start two actions 0 to 40 ms apart: assigned approver and delegate; decision and cancel; the assigned approver of step 1 and a delegate of the approvers of steps 1 and 2 | The stated outcomes in every round. The test must fail when the checks inside the transaction or the step condition are removed |
+| TEST-379 | AC-348 | API integration | Over many rounds, start two actions 0 to 40 ms apart: assigned approver and delegate; decision and cancel; the assigned approver of step 1 and a delegate of the approvers of steps 1 and 2 | The stated outcomes in every round. The test must fail when the checks inside the transaction, the lock of the delegation row or the step condition are removed |
 | TEST-380 | AC-349 | API integration | Force the history and then the notification insert to fail during a delegate's decision | 500 and full rollback |
 | TEST-381 | AC-350 | API/security integration | Compare lists, queue, dashboard, report and detail with and without a delegation, for each role | Identical, except `actingFor` where stated |
 | TEST-382 | AC-351 | API integration | Unconfigured requests with delegations present | F-03, F-11 and F-12 behaviour |
