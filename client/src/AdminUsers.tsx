@@ -55,7 +55,7 @@ export default function AdminUsers() {
                     <td>{u.email}</td>
                     <td>
                       {own ? ROLE_LABEL[u.role] : (
-                        <select disabled={busyId !== null} className="form-select form-select-sm" aria-label={`Role of ${u.name}`} value={u.role} onChange={(e) => void change(u, { role: e.target.value as Role })}>
+                        <select className="form-select form-select-sm" aria-label={`Role of ${u.name}`} value={u.role} onChange={(e) => void change(u, { role: e.target.value as Role })}>
                           {(Object.keys(ROLE_LABEL) as Role[]).map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
                         </select>
                       )}
@@ -64,13 +64,13 @@ export default function AdminUsers() {
                     <td data-testid={`status-${u.id}`}>{u.isActive ? "Active" : "Inactive"}</td>
                     <td>{formatDateTime(u.createdAt)}</td>
                     <td>
-                      <select className="form-select form-select-sm mb-2" aria-label={`Department of ${u.name}`} value={u.department?.id ?? ""} disabled={own || departments.length === 0 || busyId !== null} onChange={(e) => void change(u, { departmentId: Number(e.target.value) })}>
+                      <select className="form-select form-select-sm mb-2" aria-label={`Department of ${u.name}`} value={u.department?.id ?? ""} disabled={own || departments.length === 0} onChange={(e) => void change(u, { departmentId: Number(e.target.value) })}>
                         {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                       </select>
                       {own ? (
                         <span className="text-muted">Your own account cannot be changed</span>
                       ) : (
-                        <button disabled={busyId !== null} className={`btn btn-sm ${u.isActive ? "btn-outline-danger" : "btn-outline-success"}`} aria-label={`${u.isActive ? "Deactivate" : "Activate"} ${u.name}`} onClick={() => void change(u, { isActive: !u.isActive })}>
+                        <button className={`btn btn-sm ${u.isActive ? "btn-outline-danger" : "btn-outline-success"}`} aria-label={`${u.isActive ? "Deactivate" : "Activate"} ${u.name}`} onClick={() => void change(u, { isActive: !u.isActive })}>
                           {u.isActive ? "Deactivate" : "Activate"}
                         </button>
                       )}
