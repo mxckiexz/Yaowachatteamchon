@@ -57,6 +57,15 @@ export default function RequestDetail() {
   const isCurrentApprover = !hasApprovalChain || currentStep?.approver.id === user.id;
   const canDecide = user.role === "APPROVER" && request.status === "SUBMITTED" && !isOwner && isCurrentApprover;
   const canReturn = user.role === "APPROVER" && request.status === "SUBMITTED" && !isOwner && isCurrentApprover;
+  // F-14: counts the saved steps, not changes in the editor that are not saved.
+  const neededSteps = request.status === "DRAFT" ? request.requiredApprovalSteps ?? 0 : 0;
+  const savedSteps = request.approvalSteps?.length ?? 0;
+  const amountNotice = neededSteps > 0 && (isOwner || user.role === "ADMIN") && (
+    <p data-testid="amount-notice">
+      This amount needs at least {neededSteps} approval steps. Saved steps: {savedSteps}.
+      {isOwner && savedSteps < neededSteps && " Ask the administrator to set them before you submit."}
+    </p>
+  );
   // After a change the server's version, with its history, is loaded again.
   const reload = () => getRequest(request.id).then((r) => setRequest(r.request));
 
@@ -109,6 +118,7 @@ export default function RequestDetail() {
           />
         </section>
       )}
+      {canEdit && amountNotice}
       {canEdit && <SubmitPanel request={request} onDone={reload} />}
       {canCancel && <CancelPanel request={request} onDone={reload} />}
       {canDecide && <DecisionPanel request={request} onDone={reload} />}
@@ -118,6 +128,7 @@ export default function RequestDetail() {
         <section className="border rounded p-3 mb-3" aria-label="Configure approval steps">
           <h2 className="h6">Approval chain</h2>
           <p className="text-muted">Choose the approvers in order. The chain can contain up to five approvers.</p>
+          {user.role === "ADMIN" && amountNotice}
           {selectedApproverIds.map((approverId, index) => (
             <div className="d-flex align-items-end gap-2 mb-2" key={index}>
               <div className="flex-grow-1">

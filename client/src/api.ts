@@ -80,6 +80,7 @@ export interface RequestDetail {
   decidedAt: string | null;
   history?: HistoryEntry[];
   approvalSteps?: ApprovalStep[];
+  requiredApprovalSteps?: number; // F-14: sent only with the detail of a draft
 }
 export interface ApprovalStep {
   id: number;

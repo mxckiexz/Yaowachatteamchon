@@ -1,0 +1,128 @@
+
+> purchaseflow-server@1.0.0 prisma:seed
+> tsx --env-file-if-exists=.env prisma/seed.ts
+
+Seeded demo accounts.
+
+Running 3 tests using 1 worker
+
+  ✘  1 [chromium] › e2e/requests/approval-by-amount.spec.ts:54:5 › TEST-364 / AC-333: the notice shows the numbers and follows a saved edit and a saved chain (6.9s)
+  ✘  2 [chromium] › e2e/requests/approval-by-amount.spec.ts:92:5 › TEST-365 / AC-334: a refused submit is an alert that keeps the draft; with enough steps the owner can submit (6.3s)
+  ✘  3 [chromium] › e2e/requests/approval-by-amount.spec.ts:115:5 › TEST-366 / AC-335: keyboard only, not by colour only, three widths and no serious axe finding (6.7s)
+
+
+  1) [chromium] › e2e/requests/approval-by-amount.spec.ts:54:5 › TEST-364 / AC-333: the notice shows the numbers and follows a saved edit and a saved chain 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByTestId('amount-notice')
+    Expected pattern: /This amount needs at least 2 approval steps\. Saved steps: 0\. Ask the administrator to set them before you submit./
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByTestId('amount-notice') with timeout 5000ms
+      - waiting for getByTestId('amount-notice')
+
+
+      64 |   await expect(amountNotice(page)).toHaveCount(0); // not saved yet
+      65 |   await page.getByRole("button", { name: "Save changes" }).click();
+    > 66 |   await expect(amountNotice(page)).toHaveText(new RegExp(`${notice(0).source} ${ASK}`));
+         |                                    ^
+      67 |   await expect(submitButton(page)).toBeEnabled();
+      68 |   expect(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed)).toBe(true);
+      69 |
+        at /Users/aphisamai/Downloads/buyflow-f10/e2e/requests/approval-by-amount.spec.ts:66:36
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-approval-by-amoun-afcfa-aved-edit-and-a-saved-chain-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/requests-approval-by-amoun-afcfa-aved-edit-and-a-saved-chain-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/requests-approval-by-amoun-afcfa-aved-edit-and-a-saved-chain-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/requests-approval-by-amoun-afcfa-aved-edit-and-a-saved-chain-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e/requests/approval-by-amount.spec.ts:92:5 › TEST-365 / AC-334: a refused submit is an alert that keeps the draft; with enough steps the owner can submit 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('region', { name: 'Submit for approval' }).getByRole('alert')
+    Expected: "This amount needs at least 2 approval steps. Ask the administrator to set them."
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('region', { name: 'Submit for approval' }).getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Submit for approval' }).getByRole('alert')
+
+
+       97 |
+       98 |   await submitButton(page).click();
+    >  99 |   await expect(refusalAlert(page)).toHaveText(REFUSAL);
+          |                                    ^
+      100 |   await expect(page.getByTestId("status-badge")).toHaveText("Draft");
+      101 |   await expect(page.getByLabel("Description")).toHaveValue("Typed but not saved yet");
+      102 |   await expect(page.getByLabel("Unit price (THB)")).toHaveValue(NEEDS_TWO.unitPrice);
+        at /Users/aphisamai/Downloads/buyflow-f10/e2e/requests/approval-by-amount.spec.ts:99:36
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-approval-by-amoun-45038--steps-the-owner-can-submit-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/requests-approval-by-amoun-45038--steps-the-owner-can-submit-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/requests-approval-by-amoun-45038--steps-the-owner-can-submit-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/requests-approval-by-amoun-45038--steps-the-owner-can-submit-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium] › e2e/requests/approval-by-amount.spec.ts:115:5 › TEST-366 / AC-335: keyboard only, not by colour only, three widths and no serious axe finding 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('amount-notice')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('amount-notice') with timeout 5000ms
+      - waiting for getByTestId('amount-notice')
+
+
+      122 |   const id = await createDraftViaUi(page, uniqueName("F14 keyboard"), NEEDS_TWO);
+      123 |   expect(id).not.toBe(small);
+    > 124 |   await expect(amountNotice(page)).toBeVisible();
+          |                                    ^
+      125 |   // The meaning is in the text, and the notice adds no live region.
+      126 |   await expect(amountNotice(page)).toHaveText(new RegExp(`${notice(0).source} ${ASK}`));
+      127 |   expect(await liveRegions()).toBe(without);
+        at /Users/aphisamai/Downloads/buyflow-f10/e2e/requests/approval-by-amount.spec.ts:124:36
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-approval-by-amoun-02476--and-no-serious-axe-finding-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/requests-approval-by-amoun-02476--and-no-serious-axe-finding-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/requests-approval-by-amoun-02476--and-no-serious-axe-finding-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/requests-approval-by-amoun-02476--and-no-serious-axe-finding-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [chromium] › e2e/requests/approval-by-amount.spec.ts:54:5 › TEST-364 / AC-333: the notice shows the numbers and follows a saved edit and a saved chain 
+    [chromium] › e2e/requests/approval-by-amount.spec.ts:92:5 › TEST-365 / AC-334: a refused submit is an alert that keeps the draft; with enough steps the owner can submit 
+    [chromium] › e2e/requests/approval-by-amount.spec.ts:115:5 › TEST-366 / AC-335: keyboard only, not by colour only, three widths and no serious axe finding 

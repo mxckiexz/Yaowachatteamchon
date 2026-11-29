@@ -10,6 +10,7 @@ import { canTransition } from "./transitions.js";
 import { cleanText, validateRequestInput, visibleLength } from "./validation.js";
 import { visibilityWhere } from "./visibility.js";
 import { activateApprovalSteps } from "./approvalStepRoutes.js";
+import { requiredApprovalSteps } from "./approvalRules.js";
 
 export const requestRouter = Router();
 const REQUEST_WITH_STEPS = { ...REQUEST_INCLUDE, ...APPROVAL_STEPS_INCLUDE };
@@ -135,10 +136,19 @@ requestRouter.post(
       return res.status(422).json({ error: "The request is incomplete.", code: "INCOMPLETE", fields: missing });
     }
 
+    let tooFewSteps: { required: number; configured: number } | null = null;
     const changed = await prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "PurchaseRequest" WHERE "id" = ${id} FOR UPDATE`;
-      const locked = await tx.purchaseRequest.findUnique({ where: { id, requesterId: userId }, select: { status: true } });
+      const locked = await tx.purchaseRequest.findUnique({ where: { id, requesterId: userId }, select: { status: true, totalSatang: true } });
       if (!locked || locked.status !== "DRAFT") return 0;
+      // F-14, BR-42: read after the row lock, so a change of the amount or of the chain is either seen here
+      // or waits for this transaction and then finds a request that is no longer a draft.
+      const required = requiredApprovalSteps(locked.totalSatang);
+      const configured = await tx.approvalStep.count({ where: { requestId: id } });
+      if (configured < required) {
+        tooFewSteps = { required, configured };
+        return 0;
+      }
       const chain = await activateApprovalSteps(tx, id);
       if (!chain.valid) return -1;
       const result = await tx.purchaseRequest.updateMany({
@@ -155,6 +165,15 @@ requestRouter.post(
       }
       return result.count;
     });
+    if (tooFewSteps) {
+      const { required, configured } = tooFewSteps as { required: number; configured: number };
+      return res.status(422).json({
+        error: `This amount needs at least ${required} approval steps. Ask the administrator to set them.`,
+        code: "APPROVAL_STEPS_REQUIRED",
+        requiredSteps: required,
+        configuredSteps: configured,
+      });
+    }
     if (changed === -1) return res.status(409).json({ error: "An approval step is no longer an active approver.", code: "APPROVER_IN_USE" });
     if (changed !== 1) return res.status(409).json({ error: "Only a draft can be submitted.", code: "ILLEGAL_TRANSITION" });
 
@@ -458,7 +477,9 @@ requestRouter.get(
       include: { ...REQUEST_WITH_STEPS, ...HISTORY_INCLUDE },
     });
     if (!row) return res.status(404).json(notFound);
-    res.json({ request: serializeRequest(row) });
+    // F-14: only the detail of a draft says how many approval steps its amount needs.
+    const needed = row.status === "DRAFT" ? { requiredApprovalSteps: requiredApprovalSteps(row.totalSatang) } : {};
+    res.json({ request: { ...serializeRequest(row), ...needed } });
   })
 );
 
