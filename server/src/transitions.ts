@@ -3,7 +3,9 @@ const ALLOWED: Record<string, string[]> = {
   DRAFT: ["SUBMITTED"],
   SUBMITTED: ["APPROVED", "REJECTED", "DRAFT"],
   APPROVED: [],
-  REJECTED: [],
+  // Lab 7: the owner may reopen a rejected request. The route checks that the status is REJECTED itself,
+  // because SUBMITTED may also go to DRAFT (F-11).
+  REJECTED: ["DRAFT"],
   CANCELLED: [],
 };
 
