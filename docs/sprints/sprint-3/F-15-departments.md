@@ -21,7 +21,7 @@ Departments organise users; they do **not** change request ownership, BR-12 visi
 - An administrator may rename a department or change its code while it is in use; user membership is kept by the immutable department id.
 - An active department may have no users. Its code stays reserved even if it is inactive.
 - Changing a user's department changes no request, approval step, history, notification or session. It takes effect for later reads of that user.
-- F-05 role and activation rules, especially `SELF_CHANGE` and `APPROVER_IN_USE`, remain in force. The department validation happens only after those existing checks that can refuse the user update.
+- F-05 role and activation rules, especially `SELF_CHANGE` and `APPROVER_IN_USE`, remain in force. The check for an unknown or inactive department happens only after those existing checks that can refuse the user update; basic `departmentId` validation occurs earlier as shown in the order table.
 
 Out of scope: user self-service department changes, deleting a department, department-specific visibility, department budgets, copying a department into a request, filtering reports by department, and using a department to select approvers or delegates.
 
@@ -63,7 +63,7 @@ All routes need a valid session. State-changing routes use the existing origin c
 
 For create and department update, `code` and `name` must be strings. Code is trimmed, upper-cased and must match `^[A-Z0-9-]{2,12}$`; name is trimmed and must be 1 to 100 visible characters and must not include U+0000. Invalid fields give 422 `VALIDATION_ERROR` with the relevant `fields.code` or `fields.name` and no change.
 
-For a department update, missing fields are unchanged. An empty body is 422 with `fields.department`. An unknown numeric id is 404 `NOT_FOUND`; non-numeric ids are 404 as in existing routes. A duplicate code gives 409 `DEPARTMENT_CODE_EXISTS` and no change. For both create and update, origin, session and ADMIN checks come first; body type/format validation is next. For update, the transaction then locks and finds the department (404), checks a duplicate requested code (`DEPARTMENT_CODE_EXISTS`, 409), then refuses a requested `isActive: false` when users remain (`DEPARTMENT_IN_USE`, 409), before writing the row. Thus invalid fields always win over either 409; when a valid request both duplicates a code and deactivates an in-use department, duplicate-code 409 wins.
+For a department update, missing fields are unchanged. An empty body is 422 with `fields.department`. An unknown numeric id is 404 `NOT_FOUND`; non-numeric ids are 404 as in existing routes. A duplicate code gives 409 `DEPARTMENT_CODE_EXISTS` and no change. If `isActive` is supplied, it must be a boolean; otherwise the response is 422 `VALIDATION_ERROR` with `fields.isActive` and no change. For both create and update, origin, session and ADMIN checks come first; body type/format validation is next. For update, the transaction then locks and finds the department (404), checks a duplicate requested code (`DEPARTMENT_CODE_EXISTS`, 409), then refuses a requested `isActive: false` when users remain (`DEPARTMENT_IN_USE`, 409), before writing the row. Thus invalid fields always win over either 409; when a valid request both duplicates a code and deactivates an in-use department, duplicate-code 409 wins.
 
 For `departmentId` in the existing user update:
 
@@ -123,7 +123,7 @@ The migration must be exercised against a database that already has users, reque
 | TEST-393 | AC-393 | API integration | Inactivate a used department, move its user, then inactivate; try assigning it | 409 then 200; inactive excluded/rejected |
 | TEST-394 | AC-394 | API/security integration | Anonymous, requester, approver and administrator calls; inspect bodies | 401/403/200 and only safe keys |
 | TEST-395 | AC-395 | API integration | Valid assignment, invalid/unknown/inactive ids, combined F-05 body | Exact safe department object; 422 with no partial update |
-| TEST-396 | AC-396 | API integration | ADMIN changes own department; change a protected current/waiting approver plus a department | `SELF_CHANGE`/`APPROVER_IN_USE` before department validation |
+| TEST-396 | AC-396 | API integration | ADMIN changes own department; change a protected current/waiting approver plus a department | `SELF_CHANGE`/`APPROVER_IN_USE` before unknown/inactive department validation; basic `departmentId` type validation follows the order table |
 | TEST-397 | AC-397 | API integration | Snapshot request/list/detail/history/notification/dashboard/report before and after department/user changes | All feature responses and rows unchanged except safe user department data |
 | TEST-398 | AC-398 | API integration | Many concurrent same-code creates; assignment versus inactivation at 0–40 ms delays | One code row; no user belongs to inactive department; no 500 |
 | TEST-399 | AC-399 | Browser end to end | All three roles navigate/open `/admin/departments` | Administrator only, other outcomes as stated |

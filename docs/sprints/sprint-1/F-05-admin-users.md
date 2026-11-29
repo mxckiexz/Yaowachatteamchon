@@ -43,7 +43,7 @@ Errors:
 
 ## 4. Data
 
-Updates `User.isActive` and `User.role`. No schema change. Deactivation needs no session deletion because every protected route checks `isActive`.
+Updates `User.isActive`, `User.role` and, under F-15, `User.departmentId`; the F-15 migration adds the required department relationship. Deactivation needs no session deletion because every protected route checks `isActive`.
 
 ## 5. Acceptance criteria
 
