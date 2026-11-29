@@ -57,13 +57,13 @@ All routes need a valid session. State-changing routes use the existing origin c
 | `PATCH /api/admin/departments/:id` | ADMIN | `{ "code"?: "PROC", "name"?: "Procurement", "isActive"?: true }` | 200 `{ "department": ... }` |
 | `PATCH /api/admin/users/:id` | ADMIN | existing F-05 body plus optional `departmentId` | 200 existing safe user body, now with `department: { id, code, name }` |
 
-`GET /api/auth/me` returns the same safe `department: { id, code, name }` object. The existing user list also returns this object. Only these user-facing endpoints gain it; request, history, approval-step, notification, dashboard and report responses do not.
+`POST /api/auth/login` and `GET /api/auth/me` both return the same safe `department: { id, code, name }` object inside `user`. The existing administrator user list and its successful `PATCH` response also return this object. Only these user-facing endpoints gain it; request, history, approval-step, notification, dashboard and report responses do not.
 
 ### Validation and error rules
 
 For create and department update, `code` and `name` must be strings. Code is trimmed, upper-cased and must match `^[A-Z0-9-]{2,12}$`; name is trimmed and must be 1 to 100 visible characters and must not include U+0000. Invalid fields give 422 `VALIDATION_ERROR` with the relevant `fields.code` or `fields.name` and no change.
 
-For a department update, missing fields are unchanged. An empty body is 422 with `fields.department`. An unknown numeric id is 404 `NOT_FOUND`; non-numeric ids are 404 as in existing routes. A duplicate code gives 409 `DEPARTMENT_CODE_EXISTS` and no change.
+For a department update, missing fields are unchanged. An empty body is 422 with `fields.department`. An unknown numeric id is 404 `NOT_FOUND`; non-numeric ids are 404 as in existing routes. A duplicate code gives 409 `DEPARTMENT_CODE_EXISTS` and no change. For both create and update, origin, session and ADMIN checks come first; body type/format validation is next. For update, the transaction then locks and finds the department (404), checks a duplicate requested code (`DEPARTMENT_CODE_EXISTS`, 409), then refuses a requested `isActive: false` when users remain (`DEPARTMENT_IN_USE`, 409), before writing the row. Thus invalid fields always win over either 409; when a valid request both duplicates a code and deactivates an in-use department, duplicate-code 409 wins.
 
 For `departmentId` in the existing user update:
 
@@ -72,21 +72,23 @@ For `departmentId` in the existing user update:
 | 1 | Foreign origin | 403 (existing) |
 | 2 | No valid session | 401 (existing) |
 | 3 | Caller is not ADMIN | 403 (existing) |
-| 4 | Unknown/non-numeric target user | 404 (existing) |
-| 5 | Caller is target | 409 `SELF_CHANGE` (existing) |
-| 6 | Existing F-05 role/active-state protections | existing response, including `APPROVER_IN_USE` |
-| 7 | `departmentId` is absent | existing F-05 behaviour, with no department change |
-| 8 | `departmentId` is non-integer, unknown or inactive | 422 `VALIDATION_ERROR` with `fields.departmentId` |
-| 9 | Valid active department | user record changes atomically with any other accepted F-05 fields |
+| 4 | Id is non-numeric | 404 `NOT_FOUND` (existing) |
+| 5 | `role`/`isActive`, if supplied, has an invalid value; no recognised update field was supplied; or supplied `departmentId` is not a positive integer | 422 `VALIDATION_ERROR` (existing field messages, or `fields.departmentId`) |
+| 6 | Unknown target user | 404 `NOT_FOUND` (existing) |
+| 7 | Caller is target | 409 `SELF_CHANGE` (existing) |
+| 8 | Existing F-05 role/active-state protections | existing response, including `APPROVER_IN_USE` |
+| 9 | `departmentId` is absent | existing F-05 behaviour, with no department change |
+| 10 | `departmentId` is unknown or inactive | 422 `VALIDATION_ERROR` with `fields.departmentId` |
+| 11 | Valid active department | user record changes atomically with any other accepted F-05 fields |
 
-An inactive department with assigned users cannot be deactivated: 409 `DEPARTMENT_IN_USE`, with no change. An inactive department is not returned by the ordinary `GET /api/departments` route and cannot be selected for a user. Administrators may still read it through the admin list.
+An inactive department with assigned users cannot be deactivated: 409 `DEPARTMENT_IN_USE`, with no change. An inactive department is not returned by the ordinary `GET /api/departments` route and cannot be selected for a user. Administrators may still read it through the admin list. A department-only user update never evaluates or returns `APPROVER_IN_USE`; that existing refusal applies only when the accepted request deactivates the user or changes their role.
 
 ## 4. Data and migration
 
 - Add `Department(id, code, name, isActive, createdAt, updatedAt)`, with a unique case-insensitive code, and `User.departmentId` as a required foreign key to `Department`.
 - The migration is additive for existing business data. It creates one active `GENERAL` department and assigns every existing user to it before making `departmentId` required. It neither changes nor creates requests, steps, histories, comments, attachments or notifications.
 - Department deletion is not exposed by the application. The foreign key restricts deletion.
-- Seed data creates active `GENERAL`, `PROC` and `IT` departments and assigns every seed user to one. The seed remains idempotent.
+- Seed data creates active `GENERAL`, `PROC` and `IT` departments and assigns every seed user to one. The seed remains idempotent. The test helper `createUser` accepts an optional `departmentId`; when omitted it looks up the active `GENERAL` department and assigns it, so earlier test fixtures continue to create valid users.
 
 The migration must be exercised against a database that already has users, requests, approval steps and notifications. The verification records row counts/checksums for every existing table before and after.
 

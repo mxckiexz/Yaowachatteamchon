@@ -1,8 +1,15 @@
 # Feature contract F-01: Authentication and session (with R-01 and R-02)
 
-Contract version 2.0. Written before implementation.
+Contract version 2.1. Written before implementation.
 
 Linked requirements: FR-16, BR-13 (login side), NFR-01, NFR-03, NFR-04, NFR-11, NFR-13. Depends on: R-01 (database, seed, configuration).
+
+## Change log
+
+| Version | Date | Change |
+|---|---|---|
+| 2.0 | Before implementation | Initial authentication contract. |
+| 2.1 | 29 November 2026 | F-15 revision: successful login and `me` responses add the safe current `department` object. |
 
 ## 1. Feature design
 
@@ -36,9 +43,9 @@ Screen `/login`: fields E-mail and Password, a Log in button, an error message a
 
 | Method and path | Request | Success | Errors |
 |---|---|---|---|
-| `POST /api/auth/login` | `{ email, password }` | 200 `{ user: { id, name, email, role } }` and `Set-Cookie: purchaseflow_session=...; HttpOnly; SameSite=Lax; Path=/` | 401, 403, 422 |
+| `POST /api/auth/login` | `{ email, password }` | 200 `{ user: { id, name, email, role, department: { id, code, name } } }` and `Set-Cookie: purchaseflow_session=...; HttpOnly; SameSite=Lax; Path=/` | 401, 403, 422 |
 | `POST /api/auth/logout` | none | 204, cookie cleared | 403 |
-| `GET /api/auth/me` | none | 200 `{ user: { id, name, email, role } }` | 401 |
+| `GET /api/auth/me` | none | 200 `{ user: { id, name, email, role, department: { id, code, name } } }` | 401 |
 | `GET /api/health` | none | 200 `{ status: "ok" }` | none |
 
 The response never contains `passwordHash`.
@@ -51,9 +58,9 @@ The response never contains `passwordHash`.
 
 | AC | Observable outcome |
 |---|---|
-| AC-01 | Login with correct credentials returns 200 and the user (id, name, email, role), sets an HttpOnly session cookie, and the body has no password hash. |
+| AC-01 | Login with correct credentials returns 200 and the user (id, name, email, role and safe department), sets an HttpOnly session cookie, and the body has no password hash. |
 | AC-02 | Login with a wrong password, and login with an unknown e-mail, both return 401 with the same message. |
-| AC-03 | `GET /api/auth/me` with a valid session returns the current user; without a session it returns 401. |
+| AC-03 | `GET /api/auth/me` with a valid session returns the current user and safe department; without a session it returns 401. |
 | AC-04 | After logout the old cookie gives 401 on `me`. Logging out twice does not fail. |
 | AC-05 | A session past its expiry time gives 401. |
 | AC-06 | Passwords are stored as bcrypt hashes with cost 10 or higher; the stored value differs from the plaintext; verification accepts the right password and rejects a wrong one. |

@@ -126,7 +126,7 @@ Endpoint list (details are in the feature contracts):
 | Read comments (F-10) | 401 | own request (other: 404) | requests the approver may read | all |
 | Add a comment (F-10) | 401 | own request (other: 404) | requests the approver may read (a draft of another: 404) | 403 |
 | List users, change a user | 401 | 403 | 403 | yes, except one's own account (409) |
-| Read active departments (F-15) | 401 | active names/codes | active names/codes | active names/codes |
+| Read active departments (F-15, planned) | 401 | active names/codes | active names/codes | active names/codes |
 | Manage departments or assign a department (F-15, planned) | 401 | 403 | 403 | yes; own user record remains `SELF_CHANGE` |
 
 Ownership link: `PurchaseRequest.requesterId` is the owner. Owner-only operations treat everyone else as "not found". A hidden button in the UI is not authorization: every protected route checks session, role and ownership on the server.
