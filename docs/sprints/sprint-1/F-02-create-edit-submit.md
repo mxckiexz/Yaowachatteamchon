@@ -1,6 +1,6 @@
 # Feature contract F-02: Create, edit and submit a purchase request
 
-Contract version 2.1. Written before implementation.
+Contract version 2.2. Written before implementation.
 
 ## Change log
 
@@ -8,6 +8,7 @@ Contract version 2.1. Written before implementation.
 |---|---|---|
 | 2.0 | Before implementation | Initial create, edit and submit contract. |
 | 2.1 | 29 November 2026 | F-14 revision of AC-18: a complete draft can be submitted only when its approval chain also meets BR-42 (specified and tested by F-14, TEST-354 and TEST-355). |
+| 2.2 | 29 November 2026 | Lab 7 revision: the owner may reopen a REJECTED request as DRAFT, preserve rejection history, edit it and resubmit it (L7-01 to L7-07). |
 
 Linked requirements: FR-01, FR-02, FR-03, FR-14. Rules: BR-01 to BR-06, BR-10, BR-14, BR-15, BR-18. NFR-08. Depends on: F-01.
 
@@ -74,7 +75,7 @@ Response 201: `{ "request": { "id": 12, "requestNumber": "PR-2026-0007", "itemNa
 | AC-14 | Invalid input returns 422 with a message for each invalid field and stores nothing. Boundaries: item name empty fails, 100 characters pass, 101 fail; description empty fails; quantity 0, 1001 and 1.5 fail, 1 and 1000 pass; price 0, 1,000,000.01 and 10.505 fail, 0.01 and 1,000,000 pass; a category outside the list fails; a reason of 501 characters fails. |
 | AC-15 | Request numbers are unique: 20 simultaneous creates give 20 different numbers, all of the right form. |
 | AC-16 | The owner edits a DRAFT: the fields change, the total is recalculated, the request number and the status stay. The same validation applies. |
-| AC-17 | Editing a request that is SUBMITTED, APPROVED, REJECTED or CANCELLED returns 409 `NOT_EDITABLE` and changes nothing. Anyone who is not the owner (another requester, an approver, the administrator) gets 404 and changes nothing. |
+| AC-17 | Editing a request that is SUBMITTED, APPROVED or CANCELLED returns 409 `NOT_EDITABLE` and changes nothing. A rejected request must first be reopened by its owner under Lab 7, after which it is a DRAFT and may be edited. Anyone who is not the owner (another requester, an approver, the administrator) gets 404 and changes nothing. |
 | AC-18 | The owner submits a complete DRAFT: 200, status SUBMITTED, `submittedAt` set, a SUBMITTED history entry exists. For a total that needs approval steps (BR-42, F-14), the chain must also be long enough. |
 | AC-19 | Submitting a draft without a reason or without a category returns 422 `INCOMPLETE` naming the missing fields, and the request stays a DRAFT. |
 | AC-20 | Submitting a request that is not a DRAFT returns 409 `ILLEGAL_TRANSITION`. Someone who is not the owner gets 404. Nothing changes. |
