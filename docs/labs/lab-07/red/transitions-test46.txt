@@ -1,0 +1,37 @@
+
+ RUN  v2.1.9 /Users/aphisamai/Downloads/buyflow-lab7/server
+
+ × tests/f03/transitions.test.ts > F-03 status transitions (unit) > TEST-46 / AC-31 revised by F-11 AC-177 and Lab 7 L7-01: five lifecycle transitions are allowed
+   → expected [ 'DRAFT>SUBMITTED', …(3) ] to deeply equal [ 'DRAFT>SUBMITTED', …(4) ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/f03/transitions.test.ts > F-03 status transitions (unit) > TEST-46 / AC-31 revised by F-11 AC-177 and Lab 7 L7-01: five lifecycle transitions are allowed
+AssertionError: expected [ 'DRAFT>SUBMITTED', …(3) ] to deeply equal [ 'DRAFT>SUBMITTED', …(4) ]
+
+- Expected
++ Received
+
+  Array [
+    "DRAFT>SUBMITTED",
+-   "REJECTED>DRAFT",
+    "SUBMITTED>APPROVED",
+    "SUBMITTED>DRAFT",
+    "SUBMITTED>REJECTED",
+  ]
+
+ ❯ tests/f03/transitions.test.ts:11:28
+      9|     for (const from of STATUSES) for (const to of STATUSES) if (canTra…
+     10|     // Lab 7 changes the requirement that REJECTED is final: its only …
+     11|     expect(allowed.sort()).toEqual(["DRAFT>SUBMITTED", "REJECTED>DRAFT…
+       |                            ^
+     12|   });
+     13| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  00:13:59
+   Duration  266ms (transform 35ms, setup 0ms, collect 23ms, tests 7ms, environment 0ms, prepare 71ms)
+

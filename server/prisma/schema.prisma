@@ -29,6 +29,7 @@ enum HistoryAction {
   REJECTED
   CANCELLED
   STEP_APPROVED
+  REOPENED
 }
 
 enum ApprovalStepStatus {

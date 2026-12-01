@@ -1,0 +1,21 @@
+===== mutation: conditional
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-08 / L7-08: two reopens that both passed the first check give one 200 and one 409
+   → expected [ 200, 200 ] to deeply equal [ 200, 409 ]
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-08 / L7-08: five rounds of simultaneous reopens each make one transition
+   → expected [ 200, 200 ] to deeply equal [ 200, 409 ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 15 passed (17)
+===== mutation: admin
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-02 / L7-02: an owner who is now an administrator cannot reopen (BR-18) 477ms
+   → expected 200 to be 404 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 16 passed (17)
+===== mutation: steps
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-04 / L7-04: a reopen clears the active decision fields and resets every approval step
+   → expected [ Array(2) ] to deeply equal [ Array(2) ]
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-06 / L7-06: a saved chain starts again at step 1, and a request can be rejected and reopened again
+   → expected [ 'APPROVED', 'REJECTED' ] to deeply equal [ 'CURRENT', 'WAITING' ]
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-07 / L7-07: a new submit checks the saved approvers again
+   → expected 200 to be 409 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  3 failed | 14 passed (17)

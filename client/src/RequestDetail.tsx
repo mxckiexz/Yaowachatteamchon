@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ApiError, approveRequest, cancelRequest, getRequest, listUsers, rejectRequest, returnRequest, setApprovalSteps, submitRequest, updateRequest, type AdminUser, type RequestDetail as Detail } from "./api";
+import { ApiError, approveRequest, cancelRequest, getRequest, listUsers, rejectRequest, reopenRequest, returnRequest, setApprovalSteps, submitRequest, updateRequest, type AdminUser, type RequestDetail as Detail } from "./api";
 import Attachments from "./Attachments";
 import { useAuth } from "./AuthContext";
 import Comments from "./Comments";
 import { CATEGORY_LABEL, formatBaht, formatDateTime, StatusBadge } from "./format";
 import RequestForm from "./RequestForm";
 
-const ACTION_TEXT: Record<string, string> = { CREATED: "Created", SUBMITTED: "Submitted", RETURNED: "Returned for editing", APPROVED: "Approved", REJECTED: "Rejected", CANCELLED: "Cancelled", STEP_APPROVED: "Approval step approved" };
+const ACTION_TEXT: Record<string, string> = { CREATED: "Created", SUBMITTED: "Submitted", RETURNED: "Returned for editing", APPROVED: "Approved", REJECTED: "Rejected", CANCELLED: "Cancelled", STEP_APPROVED: "Approval step approved", REOPENED: "Reopened" };
 const STEP_STATUS: Record<string, string> = { PLANNED: "Planned", WAITING: "Waiting", CURRENT: "Current", APPROVED: "Approved", REJECTED: "Rejected" };
 
 export default function RequestDetail() {
@@ -25,6 +25,8 @@ export default function RequestDetail() {
   const stepSelectRefs = useRef<Record<number, HTMLSelectElement | null>>({});
   const addApproverButton = useRef<HTMLButtonElement>(null);
   const saveStepsButton = useRef<HTMLButtonElement>(null);
+  const [reopened, setReopened] = useState(false);
+  const draftHeading = useRef<HTMLHeadingElement>(null);
 
   function load() {
     setError(null);
@@ -36,6 +38,11 @@ export default function RequestDetail() {
       });
   }
   useEffect(load, [id]);
+  useEffect(() => setReopened(false), [id]);
+  // Lab 7: the reopen button disappears with the rejected status, so focus moves to the draft that replaces it.
+  useEffect(() => {
+    if (reopened && request?.status === "DRAFT") draftHeading.current?.focus();
+  }, [reopened, request?.status]);
   useEffect(() => {
     if (user?.role !== "ADMIN" || request?.status !== "DRAFT") return;
     listUsers().then((result) => setAdminUsers(result.users.filter((u) => u.isActive && u.role === "APPROVER" && u.id !== request.requester.id))).catch(() => setAdminUsers([]));
@@ -51,6 +58,7 @@ export default function RequestDetail() {
   const isOwner = request.requester.id === user.id;
   const canEdit = isOwner && request.status === "DRAFT";
   const canCancel = isOwner && (request.status === "DRAFT" || request.status === "SUBMITTED");
+  const canReopen = isOwner && user.role !== "ADMIN" && request.status === "REJECTED";
   const currentStep = request.approvalSteps?.find((step) => step.status === "CURRENT");
   const hasApprovalChain = (request.approvalSteps?.length ?? 0) > 0;
   const isCurrentApprover = !hasApprovalChain || currentStep?.approver.id === user.id;
@@ -76,6 +84,9 @@ export default function RequestDetail() {
       </div>
       <p className="text-muted mb-1">Requested by {request.requester.name} on {formatDateTime(request.createdAt)}</p>
 
+      {/* The live region exists before the reopen, so the message is announced. */}
+      {(canReopen || reopened) && <p className="visually-hidden" role="status" aria-live="polite">{reopened ? "The request was reopened as a draft." : ""}</p>}
+
       {!canEdit && (
         <>
           <div className="table-responsive">
@@ -96,7 +107,7 @@ export default function RequestDetail() {
 
       {canEdit && (
         <section className="border rounded p-3 mb-3" aria-label="Edit draft">
-          <h2 className="h6">Edit draft</h2>
+          <h2 ref={draftHeading} tabIndex={-1} className="h6">Edit draft</h2>
           <RequestForm
             key={request.updatedAt}
             initial={{
@@ -116,6 +127,7 @@ export default function RequestDetail() {
           />
         </section>
       )}
+      {canReopen && <ReopenPanel request={request} onDone={async () => { await reload(); setReopened(true); }} />}
       {canEdit && amountNotice}
       {canEdit && <SubmitPanel request={request} onDone={reload} />}
       {canCancel && <CancelPanel request={request} onDone={reload} />}
@@ -221,6 +233,39 @@ function ReturnPanel({ request, onReturned }: { request: Detail; onReturned: () 
     </>}
     {error && <div role="alert" className="alert alert-danger mt-2 mb-0">{error}</div>}
   </section>;
+}
+
+// Lab 7: only the owner of a rejected request gets this panel. The server checks the same rules again.
+function ReopenPanel({ request, onDone }: { request: Detail; onDone: () => Promise<void> }) {
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+
+  // A disabled button loses the focus; give it back when the call failed.
+  useEffect(() => {
+    if (!busy && error) button.current?.focus();
+  }, [busy, error]);
+
+  async function reopen() {
+    setBusy(true);
+    setError(null);
+    try {
+      await reopenRequest(request.id);
+      await onDone();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not reopen the request.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="border rounded p-3 mb-3" aria-label="Reopen request">
+      <h2 className="h6">Reopen request</h2>
+      <p className="mb-2">Reopen this request as a draft to correct it and submit it again. The rejection stays in the history. Approvers cannot see the draft until you submit it.</p>
+      <button ref={button} className="btn btn-primary" disabled={busy} onClick={reopen}>{busy ? "Reopening..." : "Reopen request"}</button>
+      {error && <div role="alert" className="alert alert-danger mt-2 mb-0">{error}</div>}
+    </section>
+  );
 }
 
 function CancelPanel({ request, onDone }: { request: Detail; onDone: () => Promise<void> }) {
