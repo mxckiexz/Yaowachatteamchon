@@ -371,6 +371,44 @@ requestRouter.post(
   }),
 );
 
+const notReopenable = { error: "Only a rejected request can be reopened.", code: "NOT_REOPENABLE" };
+
+// Lab 7: the owner reopens a REJECTED request as a DRAFT, to correct it and submit it again. The rejection stays
+// in the history. No notification is created. Check order: origin, session (401), owner (404), status (409),
+// then a locked transaction with a conditional update. An administrator only reads (BR-18).
+requestRouter.post(
+  "/requests/:id/reopen",
+  requireAuth,
+  asyncHandler(async (req: AuthedRequest, res) => {
+    const id = parseId(req.params.id);
+    if (id === null || req.user!.role === "ADMIN") return res.status(404).json(notFound);
+    const prisma = getPrisma();
+    const userId = req.user!.id;
+    const existing = await prisma.purchaseRequest.findFirst({ where: { id, requesterId: userId }, select: { status: true } });
+    if (!existing) return res.status(404).json(notFound);
+    if (existing.status !== "REJECTED") return res.status(409).json(notReopenable);
+
+    const changed = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "PurchaseRequest" WHERE "id" = ${id} FOR UPDATE`;
+      const result = await tx.purchaseRequest.updateMany({
+        where: { id, requesterId: userId, status: "REJECTED" },
+        data: { status: "DRAFT", rejectionReason: null, submittedAt: null, decidedAt: null },
+      });
+      if (result.count === 1) {
+        await tx.approvalStep.updateMany({ where: { requestId: id }, data: { status: "PLANNED", decidedAt: null, decisionComment: null } });
+        await tx.requestHistory.create({
+          data: { requestId: id, actorId: userId, action: "REOPENED", fromStatus: "REJECTED", toStatus: "DRAFT" },
+        });
+      }
+      return result.count;
+    });
+    if (changed !== 1) return res.status(409).json(notReopenable);
+
+    const full = await prisma.purchaseRequest.findUniqueOrThrow({ where: { id }, include: { ...REQUEST_WITH_STEPS, ...HISTORY_INCLUDE } });
+    res.json({ request: serializeRequest(full) });
+  })
+);
+
 // F-04: lists. scope=mine (default), scope=review (approvers: submitted requests of others), scope=all (administrator).
 requestRouter.get(
   "/requests",

@@ -18,6 +18,12 @@ Breaking the code on purpose then showed that TEST-337 did not notice when the r
 
 Because server tests changed after the first red run, both red runs were repeated with the final test files in a separate worktree of `staging` (`ab1efd8`) with only those two files added: `tdd/F-17-red-server.txt` (16 of 16 failed) and `tdd/F-17-red-browser.txt` (5 of 5 failed). These files replace the earlier red output. F-17 has no migration, so the red run used the same local database.
 
+## F-15 Departments
+
+The server tests `server/tests/f15/departments.test.ts` and browser tests `e2e/requests/departments.spec.ts` were written after the implementation commit, as a targeted regression suite from the approved contract. The targeted green runs passed 15 server tests and 5 browser tests. The red server run was made after implementation by checking out `origin/staging` for `server/src`; 14 feature tests failed and the unchanged migration baseline check passed. The browser red attempt was made with the staging source, but global setup failed before any test ran because the staging Prisma client predates the required department relation; it is retained as an invalid setup log, not evidence of browser test failures. A valid browser red run is not claimed.
+
+Unchanged terminal output is stored in `test-output/server-f15-vitest.txt`, `test-output/browser-f15-playwright.txt`, `test-output/server-f15-full-vitest.txt`, `test-output/client-f15-full-vitest.txt` and `test-output/browser-f15-full-playwright.txt`. `tdd/F-15-lock-red.txt` is the temporary lock-removal run: TEST-398 failed because it observed an inactive assigned department. The migration snapshot is stored in `test-output/migration-f15-existing-data.txt`; it is not a valid migration-application check.
+
 ## F-14 Approval by amount
 
 TEST-352 to TEST-367 were written from the contract before the feature code and run against the code without it (the files of `staging` after #80, run on `ac2cbb1`). Server: 11 of 14 test cases failed (`tdd/F-14-red-server.txt`). TEST-353, TEST-356 and TEST-361 passed already, because they check behaviour that must not change. Browser: 3 of 3 failed (`tdd/F-14-red-browser.txt`). TEST-360 has two cases: timed rounds, as in the contract, and a case that holds the row lock while it changes the amount or the chain. Then the feature was written; all 14 server cases and the 3 browser cases passed in their first run, and the test files did not change after the red run. Green output of the whole suites is in `test-output/`.

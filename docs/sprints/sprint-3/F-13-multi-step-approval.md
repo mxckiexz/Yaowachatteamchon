@@ -1,6 +1,6 @@
 # Feature contract F-13: Multi-step approval
 
-Contract version 1.2, 29 November 2026. Contract only; implementation follows review of this contract. Tracks Issue #74 and FR-23.
+Contract version 1.4, 29 November 2026. Contract only; implementation follows review of this contract. Tracks Issue #74 and FR-23.
 
 Linked requirements: FR-23, BR-12, BR-17, BR-19, BR-29, NFR-01, NFR-02, NFR-04, NFR-05, NFR-07, NFR-09 and NFR-10. Depends on F-03, F-04, F-06, F-11 and F-12. F-14 may select the chain by amount, and F-16 may provide delegation, but both must preserve these step, actor and history rules.
 
@@ -10,11 +10,13 @@ Linked requirements: FR-23, BR-12, BR-17, BR-19, BR-29, NFR-01, NFR-02, NFR-04, 
 | 1.0 | 28 November 2026 | Initial contract proposed. |
 | 1.1 | 28 November 2026 | Made administration the sole configurator; defined empty/legacy chains, step storage and reset, current-approver permissions, notifications, history, API checks, and cross-feature rules. |
 | 1.2 | 29 November 2026 | F-14 revision of BR-29: an empty chain uses the F-03 behaviour only when BR-42 needs no steps for the total. Legacy behaviour (AC-220) is otherwise unchanged. |
+| 1.3 | 29 November 2026 | Lab 7 revision: reopening a rejected request resets configured steps and their decision fields to PLANNED; resubmission snapshots and activates the chain again. |
+| 1.4 | 29 November 2026 | F-16 revision of BR-29, AC-207, AC-217 and the step response: an allowed delegate of the current step approver may also approve, reject or return (BR-43, BR-44), and a step decided by a delegate has the extra field `decidedByDelegate`. |
 
 ## 1. Feature design
 Only an administrator configures an ordered approval chain while a request is `DRAFT`. An empty chain means the legacy F-03 path: any eligible approver may decide a submitted request. A non-empty chain is snapshotted at submit and advances one current step at a time.
 
-**BR-29:** A configured chain has 1–5 distinct active approvers, none the requester. Steps are ordered and fixed after submission; only the current step's approver may approve, reject or return. Rejection ends the chain. Return resets the saved chain to planned steps and resubmission starts step 1. F-05 refuses (`409 APPROVER_IN_USE`) to deactivate or change the role of an approver who has a `CURRENT` or `WAITING` step of a `SUBMITTED` request. For a total that needs approval steps, BR-42 (F-14) sets the shortest chain that can be submitted, and an empty chain is then not allowed.
+**BR-29:** A configured chain has 1–5 distinct active approvers, none the requester. Steps are ordered and fixed after submission; only the current step's approver may approve, reject or return. Rejection ends the current chain. Lab 7 reopening resets the saved chain to planned steps and clears decision fields; resubmission starts step 1 again. F-05 refuses (`409 APPROVER_IN_USE`) to deactivate or change the role of an approver who has a `CURRENT` or `WAITING` step of a `SUBMITTED` request. For a total that needs approval steps, BR-42 (F-14) sets the shortest chain that can be submitted, and an empty chain is then not allowed. A delegate of the current step approver may act for them when BR-43 and BR-44 (F-16) allow.
 
 F-03 AC-28/TEST-41 is revised: the unrestricted “any other approver” rule applies only when no chain is configured; a configured request requires its current assigned approver. F-11 BR-26/AC-164 is likewise revised for configured requests: only the current assigned approver may return. Competing approve/reject/return/cancel operations follow existing conditional-update rules: one transition may win; a later hidden request can be `404`, a terminal request `409`, and return followed by cancel may legitimately produce two ordered history rows ending in `CANCELLED`.
 
@@ -34,7 +36,7 @@ The page keeps one mounted polite `role="status"` region. All controls have visi
 
 `GET` checks session (401), visibility under BR-12 (404 when hidden), and then returns the steps for every request status. It is available to the requester, an approver who may see the request, and the administrator; it does not require ADMIN or DRAFT.
 
-Each step response is exactly `{ id, stepNumber, approver: { id, name }, status, decidedAt, decisionComment }`; no email or hidden user data is returned.
+Each step response is exactly `{ id, stepNumber, approver: { id, name }, status, decidedAt, decisionComment }`; no email or hidden user data is returned. F-16 adds `decidedByDelegate: { id, name }` only to a step that a delegate decided.
 
 ### Decide a step
 Existing origin/session/role checks run first, then request visibility (404), self-approval (403 `SELF_APPROVAL`), current-step assignment (403 `NOT_CURRENT_APPROVER` only while `SUBMITTED`), body validation (422), and state validation (409). The return route keeps F-11's owner-scoped 404 for the caller's own/hidden request, then checks `SUBMITTED`, then current-step assignment. A decision succeeds only when one transaction locks or conditionally updates the request while it is still `SUBMITTED` and the step while it is still `CURRENT`; the loser receives `403 NOT_CURRENT_APPROVER` or `409`, and changes nothing. Intermediate approval keeps request status `SUBMITTED`, marks the step `APPROVED`, opens the next step, and writes `STEP_APPROVED` history with `SUBMITTED` → `SUBMITTED`; final approval writes ordinary `APPROVED` history and changes status. Reject writes `REJECTED` history and ends the chain.
@@ -55,7 +57,7 @@ The migration is additive, has no backfill, and must be tested with existing dat
 | AC-204 | Configuration of non-draft is `409`; `[]` clears a draft chain. |
 | AC-205 | Submit revalidates every planned approver; invalid current data gives `409 APPROVER_IN_USE` with no change. Otherwise it snapshots steps; step 1 is `CURRENT`, rest `WAITING`; later edits cannot change them. |
 | AC-206 | Intermediate approval keeps `SUBMITTED` and advances exactly one step. |
-| AC-207 | Only current assigned approver can approve, reject or return; another approver gets `403 NOT_CURRENT_APPROVER`. |
+| AC-207 | Only current assigned approver can approve, reject or return; another approver gets `403 NOT_CURRENT_APPROVER`. An allowed delegate of the current approver may act too (F-16). |
 | AC-208 | Steps are distinct and exclude requester. |
 | AC-209 | Final approval changes status only after every step is approved. |
 | AC-210 | Rejection records reason, marks current step rejected and ends chain. |
@@ -65,7 +67,7 @@ The migration is additive, has no backfill, and must be tested with existing dat
 | AC-214 | Concurrent decisions produce one step transition; allowed return/cancel race outcomes are recorded. |
 | AC-215 | Status, step, history and notification writes are atomic on insert failure. |
 | AC-216 | The detail response includes `approvalSteps` with step number, assigned approver, status, decidedAt and decisionComment, without hidden user data. List, review queue and dashboard responses are unchanged and preserve existing visibility/count rules. |
-| AC-217 | UI labels progress and shows controls only to current approver. |
+| AC-217 | UI labels progress and shows controls only to current approver. An allowed delegate sees them too (F-16). |
 | AC-218 | Keyboard focus, labels and mounted status announcements work. |
 | AC-219 | No horizontal page scroll at 375/768/1280 and no serious/critical axe violation. |
 | AC-220 | Legacy F-03, F-06, F-11 and F-12 behavior remains unchanged when no chain is configured. |

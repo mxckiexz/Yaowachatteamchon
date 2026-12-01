@@ -1,6 +1,6 @@
 # Feature contract F-11: Return for editing
 
-Contract version 1.3, 28 November 2026. Contract only; implementation follows after review. Tracks Issue #64 and implements FR-21.
+Contract version 1.5, 1 December 2026. Contract only; implementation follows after review. Tracks Issue #64 and implements FR-21.
 
 Linked requirements: FR-21, BR-11, BR-12, BR-17, BR-21, BR-26, NFR-01, NFR-02, NFR-04, NFR-05, NFR-06, NFR-07, NFR-09 and NFR-10. Depends on F-02 (owner edit and resubmit), F-03 (approver decision permissions), F-04 (visibility/history), F-06 (cancelled requests cannot be returned), and F-09 (owner can change attachments on a returned draft). F-13 revises BR-26/AC-164 for configured requests: only the current assigned approver may return; unconfigured requests retain the existing any-approver rule.
 
@@ -11,7 +11,9 @@ Linked requirements: FR-21, BR-11, BR-12, BR-17, BR-21, BR-26, NFR-01, NFR-02, N
 | 1.0 | 28 November 2026 | Initial F-11 contract proposed for review. |
 | 1.1 | 28 November 2026 | Clarified visibility after return, race outcomes, baseline links, UI accessibility and cross-feature behavior after review. |
 | 1.2 | 28 November 2026 | F-13 revision: configured requests may be returned only by the current assigned approver. |
-| 1.3 | 29 November 2026 | Release integration (INT-02): the return reason needs five visible characters; invisible format characters are removed at both ends, as in DEF-02. Tested by TEST-INT-04. |
+| 1.3 | 29 November 2026 | Lab 7 keeps return behavior distinct from reopening: a rejected request is reopened by its owner, and approver visibility follows BR-12 while it is a draft. |
+| 1.4 | 29 November 2026 | F-16 revision of BR-26 and AC-164: on a configured request, an allowed delegate of the current assigned approver may also return it (BR-43, BR-44). |
+| 1.5 | 1 December 2026 | Release integration (INT-02): the return reason needs five visible characters; invisible format characters are removed at both ends, as in DEF-02. Tested by TEST-INT-04. This entry was numbered 1.3 (29 November 2026) on the release branch before `staging` was merged into it. |
 
 ## 1. Feature design
 
@@ -19,7 +21,7 @@ An approver can return another user's submitted request to the requester for cor
 
 New business rule:
 
-- **BR-26:** For an unconfigured request, only an approver who is not the requester may return a `SUBMITTED` request; for a configured request, only its current assigned approver may return it. The return reason is required, trimmed, and 5 to 500 characters. A returned request has one `RETURNED` history entry and no decision timestamp.
+- **BR-26:** For an unconfigured request, only an approver who is not the requester may return a `SUBMITTED` request; for a configured request, only its current assigned approver may return it. The return reason is required, trimmed, and 5 to 500 characters. A returned request has one `RETURNED` history entry and no decision timestamp. On a configured request, a delegate of that approver may also return it when BR-43 and BR-44 (F-16) allow.
 
 The administrator cannot return a request. A requester cannot return any request, including their own. `APPROVED`, `REJECTED`, `CANCELLED` and `DRAFT` requests cannot be returned.
 
@@ -67,7 +69,7 @@ The `RequestStatus` enum already contains `DRAFT` and `SUBMITTED`. `HistoryActio
 | AC-161 | The returned response contains the updated request and no client-supplied status or history fields are trusted. |
 | AC-162 | A `RETURNED` history row stores the approver, `SUBMITTED` to `DRAFT`, reason and timestamp. |
 | AC-163 | The owner can edit and resubmit a returned request. |
-| AC-164 | Only an approver may return; an unconfigured request accepts any non-owner approver, while a configured request accepts only its current assigned approver. An approver cannot return their own request. |
+| AC-164 | Only an approver may return; an unconfigured request accepts any non-owner approver, while a configured request accepts only its current assigned approver. An approver cannot return their own request. An allowed delegate of the current assigned approver may return too (F-16). |
 | AC-165 | A visible APPROVED, REJECTED or CANCELLED request cannot be returned and produces 409; a DRAFT is hidden from the approver and produces 404. |
 | AC-166 | Missing, blank, short and overlong reasons produce 422 with `fields.reason`; valid boundary lengths are accepted. |
 | AC-167 | Hidden, missing and non-numeric request ids return 404 without request data. |
