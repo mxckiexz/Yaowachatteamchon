@@ -2,6 +2,9 @@
 
 ## Retrospective
 
+**These three answers are Aphisaimai's accepted wording only.** An AI assistant proposed the wording and
+Aphisaimai accepted it. Thanwarat's acceptance is not recorded.
+
 **What helped?** The partner review of the contract before any code found points that had to change, for example that approvers lose sight of a request after a reopen and that a migration was needed. Making the tests fail first showed that the old code did not have the behaviour.
 
 **What hurt?** The work piled up and went past the due time, and `staging` did not have the fixes that were on `main`, so the code had to be merged and checked again for the release.
