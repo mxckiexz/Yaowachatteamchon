@@ -58,3 +58,59 @@ Results at commit `cd3da13`, local PostgreSQL, a new database. These replace the
 | Migrations and seed on an empty database | passed | | `test-output/with-f14/migrate-empty.txt`, `seed.txt` |
 
 CI does not run Playwright. A deployment of this candidate has not happened yet.
+
+## F-15, Lab 7 and the F-16 contract added
+
+1 December 2026. `staging` at `8efe1e0` was merged into this branch as `67fdfca`. This adds F-15 (departments, #92), the Lab 7 change (reopen a rejected request, #93) and the F-16 contract. **F-16 code is not part of this candidate.** Pull Request #85 was closed without a merge, so this candidate needs a new Pull Request into `main`.
+
+Three files conflicted:
+
+| File | Resolution |
+|---|---|
+| `client/src/RequestDetail.tsx` | Kept the DEF-03 rule that the administrator only reads, and added the Lab 7 reopen action |
+| `docs/sprints/sprint-2/F-11-return-editing.md` | Both sides had an entry 1.3. The Lab 7 entry stays 1.3, the F-16 entry stays 1.4, and the INT-02 release entry is now 1.5 |
+| `docs/traceability.md` | The `staging` rows, with the TEST-INT references added again |
+
+### Results at commit `67fdfca`
+
+Local PostgreSQL, a new database for each database run. No test was skipped. These replace the counts at `cd3da13`.
+
+| Check | Passed | Failed | Raw output |
+|---|---|---|---|
+| Server tests | 291 | 0 | `test-output/with-lab7/server.txt` |
+| Client tests | 20 | 0 | `test-output/with-lab7/client.txt` |
+| Browser tests | 74 | 0 | `test-output/with-lab7/browser.txt` |
+| Type check and build, server and client | passed | | `test-output/with-lab7/` |
+
+CI does not run Playwright.
+
+### Upgrade of the production data model
+
+`test-output/with-lab7/production-upgrade-check.txt`. The deployed code (`main` `3ddcd75`) made a database and created users, sessions, four requests in four states and their history through its API, with one account deactivated. Then the seven new migrations ran, followed by the production seed twice with other passwords.
+
+- The old columns of `User`, `Session`, `PurchaseRequest` and `RequestHistory` were unchanged. Existing passwords still worked and the deactivated account stayed deactivated.
+- No difference between the migrated database and `schema.prisma`.
+- The migration puts **every existing user, also the approvers and the administrator, in the GENERAL department**. The seed creates PROC and IT and does not move existing users.
+- With the release code, the old requests opened, an old draft could be submitted, an old submitted request approved, and a request rejected before the upgrade reopened, resubmitted and approved.
+- The deployed code still worked on the new schema, which covers the time between the migration job and the service update.
+
+### Rollback warning
+
+A rollback runs the old image without undoing migrations. In the simulation, after the new code had written a `REOPENED` history row, the old code answered **500 for the detail and the history of that request**. Its list and requests without new history values still worked. The old code also does not know the history values `RETURNED` and `STEP_APPROVED`; those two were not run in the simulation. After users have used the new actions, fix forward instead of rolling back. A rollback is safe for all requests only while no new history value has been written.
+
+### Known gaps that go into this release
+
+- F-13: the gaps listed in `../sprint-3/results.md` and above.
+- F-15: Pull Request #92 was merged into `staging` without an approval. `../sprint-3/results.md` records that a valid browser red run and a migration run from the earlier `staging` schema are not available, and lists coverage gaps. The upgrade check above covers the path from `main`, which is the path of production; it does not close those gaps.
+- Lab 7: no record of instructor or TA approval before implementation (`../../labs/lab-07/results.md`).
+- No user acceptance test of Sprint 2 or Sprint 3 yet.
+
+### Checks after the deployment
+
+1. `/api/version` returns the merge commit on `main`; `/api/health` and `/api/ready` answer 200.
+2. An existing account logs in and an existing request opens with its history.
+3. Lab 7: for a synthetic request, reject, reopen, edit, resubmit and approve; the approver cannot open it while it is a draft.
+4. Preserved Sprint 1 paths: another requester cannot open the request; the administrator cannot edit it.
+5. Record the Cloud Run revision, the workflow run and the results.
+
+A deployment of this candidate has not happened yet.

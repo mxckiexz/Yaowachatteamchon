@@ -1,0 +1,7 @@
+# commit 67fdfcaa8e8ee75c41dee1672e590a63fcbc67be, 2026-12-01 12:26:13 +0700
+# directory: server   command: npm run build
+
+> purchaseflow-server@1.0.0 build
+> tsc -p tsconfig.build.json
+
+exit code: 0

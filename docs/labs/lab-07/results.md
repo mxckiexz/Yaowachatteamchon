@@ -1,8 +1,9 @@
 # Lab 7 results: reopen rejected requests
 
-Status on 1 December 2026: **implemented in Pull Request #93; reviewed once with changes requested and no
-blocking code finding; not approved, not merged and not deployed.** CI (`test-and-docker`) passed on the reviewed
-commit `97c15fd`; it does not run Playwright. The maintained scope is **NOT READY**. Parts C and D of the worksheet are not written here.
+Status on 1 December 2026: **approved by `Thanwarat1303` and merged into `staging` through Pull Request #93
+(merge commit `8efe1e0`, 12:19 +07:00); part of release candidate `67fdfca`; not on `main` and not deployed.** CI
+(`test-and-docker`) passed on `d06f0fa` before the merge; it does not run Playwright. The maintained scope is **NOT
+READY**. Parts C and D of the worksheet are not written here.
 
 Two worksheet conditions are not met:
 
@@ -81,8 +82,7 @@ result is a local run only.
 
 One old expected result changed: TEST-46 now lists `REJECTED` to `DRAFT` as an allowed transition (F-03
 contract 2.3). No test was removed or skipped. F-03 contract 2.3 was written after the Pull Request #91
-approval. The review of Pull Request #93 asks for it to be reviewed explicitly; an approval that names it is not
-recorded yet.
+approval. It was approved by name in the review of Pull Request #93 on 1 December 2026.
 
 ## The tests detect a missing guard
 
@@ -121,13 +121,17 @@ Taken by a temporary browser script at `5a8969d` on a local test database with s
 Pull Request #93, review by `Thanwarat1303` on 30 November 2026 at 11:27 (+07:00), on commit `97c15fd`. Result:
 **changes requested**. The reviewer found the implementation consistent with the contract and had no blocking
 code finding, and asked for four points to be recorded before the merge or the closing of Issue #89. A reply was
-posted in the Pull Request on 30 November at 17:27.
+posted in the Pull Request on 30 November at 17:27. On 1 December at 12:18 the reviewer **approved** commit
+`d06f0fa`, naming F-03 contract 2.3 with the TEST-46 transitions `REJECTED` to `DRAFT` (Lab 7) and `SUBMITTED` to
+`DRAFT` (F-11), and merged the Pull Request at 12:19. The approval keeps these release conditions: keep the Lab 6
+fix `ce99e7b`; add the delegate reset and its test if F-16 is merged later; keep the missing instructor or TA
+approval documented; do not close Issue #89 or claim completion before the deployment and Parts C and D.
 
 | Point of the review | State on 1 December 2026 |
 |---|---|
 | 1. No instructor or TA approval before implementation was found. The partner review of Pull Request #91 is not that approval. | Recorded. No such approval has been found. |
-| 2. F-03 contract 2.3 was revised after Pull Request #91 and must be reviewed explicitly and recorded. | **Open.** The behaviour `REJECTED` to `DRAFT` is in F-03 2.2, which was merged with Pull Request #91. Version 2.3 changes the expected result of TEST-46: it now lists `REJECTED` to `DRAFT` and `SUBMITTED` to `DRAFT` (F-11). An approval that names version 2.3 has been asked for. |
-| 3. `staging` does not have the Lab 6 fix `ce99e7b`; the release branch must keep that fix from `main`. | Recorded. To be checked on the release branch before it is merged into `main`. |
+| 2. F-03 contract 2.3 was revised after Pull Request #91 and must be reviewed explicitly and recorded. | **Closed.** Approved by name on 1 December 2026. The behaviour `REJECTED` to `DRAFT` was already in F-03 2.2 (Pull Request #91); 2.3 changes the expected result of TEST-46. |
+| 3. `staging` does not have the Lab 6 fix `ce99e7b`; the release branch must keep that fix from `main`. | Checked in release candidate `67fdfca`: `ce99e7b` is an ancestor, and its server, client and browser tests passed there. Not yet merged into `main`. |
 | 4. If F-16 is merged later, a reopen must also clear `decidedByDelegateId`. | Recorded. F-16 is not merged. The Pull Request that is merged second adds the step and a test for it. |
 
 ## Remaining work
@@ -135,7 +139,6 @@ posted in the Pull Request on 30 November at 17:27.
 | Item | Owner |
 |---|---|
 | Instructor or TA approval, or a written statement that it is missing | team |
-| Partner approval that names F-03 contract 2.3, a passing CI run and merge of Pull Request #93 into `staging` | team |
 | Reviewed release to `main` that keeps the Lab 6 fix, GCP deployment, checks of the changed and preserved behaviour | team |
 | Part C metrics, Part D readiness and retrospective, contributions, AI-use declaration, submission PDF | team |
 | When F-16 is implemented, a reopen must also clear `decidedByDelegateId` (F-16 contract) | whoever implements the second of the two |
