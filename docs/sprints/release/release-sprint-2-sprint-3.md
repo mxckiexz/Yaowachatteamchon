@@ -114,3 +114,20 @@ A rollback runs the old image without undoing migrations. In the simulation, aft
 5. Record the Cloud Run revision, the workflow run and the results.
 
 A deployment of this candidate has not happened yet.
+
+## Release decision
+
+Pull Request #94 was reviewed by `Thanwarat1303` on 1 December 2026 at 12:59 (+07:00) on `95d82a4`: **changes requested** before the merge into `main`, because the merge deploys to production and runs seven migrations. The review asks the team to accept the release risks and to record the decision here.
+
+**Decision of Aphisaimai Kulpaibutr, 1 December 2026, about 13:07 (+07:00): points 1, 3 and 4 below are accepted.** The acceptance of Thanwarat Chanthana counts only when Thanwarat approves Pull Request #94. Until then this is not a team decision, and the candidate is not to be merged.
+
+| Review point | Decision or state | What stays open |
+|---|---|---|
+| 1. F-15 was merged into `staging` without the required approval and has evidence gaps | **Accepted into this release as an incomplete item.** F-15 is not reported as completed by this decision. | Pull Request #92 has no approval. No valid browser red run, no migration run from the earlier `staging` schema, and the coverage gaps in `../sprint-3/results.md`. For the F-15 author. |
+| 2. No evidence of instructor or TA approval before the Lab 7 implementation | Kept as a worksheet limitation. | No such approval has been found. |
+| 3. No user acceptance test of Sprint 2 or Sprint 3 | **Deployment with this limitation is accepted.** No Sprint 2 or Sprint 3 feature is reported as accepted by users. | The user acceptance test, its defects and retests on the deployed version. |
+| 4. The old code cannot read `REOPENED`, `RETURNED` or `STEP_APPROVED` history rows | **Fix forward only.** After this release is deployed, a problem is corrected by a new reviewed commit and deployment, not by the rollback input of the deploy workflow. | The simulation showed the failure for `REOPENED`; the other two values were not run. |
+| 5. Check the exact commit before the merge | `ce99e7b` is an ancestor of the release branch. The commits after the tested `67fdfca` change only files under `docs/`, so the test and upgrade results are of the same application code. The smoke test of the final commit is posted in Pull Request #94, because a file in the repository cannot describe the commit that contains it. | The merge commit on `main` gets a new identifier. After the deployment, `/api/version` and the workflow smoke test must show that commit. |
+
+If the migration job fails during the deployment, the deploy script stops before the service is updated, and the old service keeps running. The simulation showed that the old code works on the fully migrated schema; a partly applied migration was not simulated and would have to be corrected before another deployment.
+
