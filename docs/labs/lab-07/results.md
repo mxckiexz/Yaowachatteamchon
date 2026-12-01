@@ -1,9 +1,8 @@
 # Lab 7 results: reopen rejected requests
 
-Status on 1 December 2026: **approved by `Thanwarat1303` and merged into `staging` through Pull Request #93
-(merge commit `8efe1e0`, 12:19 +07:00); part of release candidate `67fdfca`; not on `main` and not deployed.** CI
-(`test-and-docker`) passed on `d06f0fa` before the merge; it does not run Playwright. The maintained scope is **NOT
-READY**. Parts C and D of the worksheet are not written here.
+Status on 1 December 2026: **released to `main` and deployed** (`f51a15b`, Cloud Run revision
+`sad61263d-00008-kqw`). The reopen path and a preserved access rule were checked on the deployed service; nothing
+done with the administrator account was checked there. Release readiness is stated in `readiness.md`.
 
 Two worksheet conditions are not met:
 
@@ -21,7 +20,8 @@ Two worksheet conditions are not met:
 | Tests added, red on `b52bd4e` | `2ade7cd` | 30 November 00:13 |
 | TEST-46 revised, red on the unchanged code | `43220e9` | 30 November |
 | Implementation, green | `5a8969d` | 30 November |
-| Accepted `main` release and deployed revision | none yet | |
+| Release candidate into `main`, Pull Request #94, approved and merged | `f51a15be42a90b651900e848bac151246ff614c5` | 1 December 13:14 |
+| Deployed revision, deploy run 46588923126 | `sad61263d-00008-kqw` | 1 December, run finished 13:20 |
 
 The deployed application when the work started was `main` `3ddcd75`. It is not the same code as the
 pre-change commit: `staging` has Sprint 2 and Sprint 3 work, and it does not have the Lab 6 UAT fix
@@ -134,16 +134,42 @@ approval documented; do not close Issue #89 or claim completion before the deplo
 | 3. `staging` does not have the Lab 6 fix `ce99e7b`; the release branch must keep that fix from `main`. | Checked in release candidate `67fdfca`: `ce99e7b` is an ancestor, and its server, client and browser tests passed there. Not yet merged into `main`. |
 | 4. If F-16 is merged later, a reopen must also clear `decidedByDelegateId`. | Recorded. F-16 is not merged. The Pull Request that is merged second adds the step and a test for it. |
 
+## Release and deployment
+
+Pull Request #94 merged release candidate `07300e4` into `main`; the code of `main` `f51a15b` is the same tree. The
+release also contains Sprint 2, F-13, F-14, F-15 and F-17, which are not part of this maintenance change. The
+candidate record, the upgrade simulation, the rollback warning and the accepted limitations are in
+`../../sprints/release/release-sprint-2-sprint-3.md`.
+
+In deploy run 46588923126 the test job passed (server 291, client 20), the migration job
+`sad61263d-migrate-pj7pn` completed, revision `sad61263d-00008-kqw` received 100 percent of the traffic and the
+smoke test passed. Its login step was skipped, because no smoke account is configured. CI does not run
+Playwright.
+
+## Checks on the deployed service
+
+`deploy/README.md` has the table of PROD-01 to PROD-13 with screenshots. All passed. On the deployed service the
+owner reopened a rejected request, the approver could not see it while it was a draft, the owner corrected and
+submitted it again, the approver approved it, the history kept the rejection, and another requester could not
+open it. Requests made before the deployment were still there. Aphisaimai signed in and switched accounts; an AI
+assistant clicked through the pages and took the screenshots at that request.
+
+Not checked on the deployed service: anything with the administrator account, because the password of
+`admin@purchaseflow.test` is not available to the team member who ran the checks. The refusal of a reopen by an
+administrator is covered by the local test L7-TEST-02.
+
 ## Remaining work
 
 | Item | Owner |
 |---|---|
 | Instructor or TA approval, or a written statement that it is missing | team |
-| Reviewed release to `main` that keeps the Lab 6 fix, GCP deployment, checks of the changed and preserved behaviour | team |
-| Part C metrics, Part D readiness and retrospective, contributions, AI-use declaration, submission PDF | team |
-| When F-16 is implemented, a reopen must also clear `decidedByDelegateId` (F-16 contract) | whoever implements the second of the two |
+| Recover access to the administrator account and check the administrator paths on the deployed service | team |
+| Close Issue #89 after Parts C and D are accepted | team |
+| Merge `main` back into `staging` | team |
+| When F-16 is merged, a reopen must also clear `decidedByDelegateId`, with a test (F-16 contract) | the author of the F-16 implementation |
 
 ## Known limitations
 
 - The reopen action has no confirmation step; the contract does not ask for one.
-- No post-deployment check exists because nothing is deployed.
+- The checks on the deployed service were done once, by hand through a browser, with synthetic data.
+- After the first reopen on the deployed service, the old code cannot read that history, so a problem is fixed forward and not rolled back.

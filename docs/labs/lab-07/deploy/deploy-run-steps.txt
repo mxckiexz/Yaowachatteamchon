@@ -1,0 +1,33 @@
+https://github.com/mxckiexz/Yaowachatteamchon/actions/runs/46588923126
+f51a15be42a90b651900e848bac151246ff614c5 success 2026-12-01T06:14:38Z -> 2026-12-01T06:20:32Z
+JOB test / test-and-docker success
+  success Set up job
+  success Initialize containers
+  success Checkout repository
+  success Setup Node.js 24
+  success Setup Python 3.14
+  success Check deployment scripts without accessing GCP
+  success Install & Test Backend (Prisma Migrate + Seed + Vitest)
+  success Install, Test & Build Frontend (Vitest + Production Build)
+  success Verify Unified Production Dockerfile Build
+  success Post Setup Python 3.14
+  success Post Setup Node.js 24
+  success Post Checkout repository
+  success Stop containers
+  success Complete job
+JOB deploy success
+  success Set up job
+  success Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+  success Refuse to deploy with the starter names
+  success Validate deployment settings
+  success Authenticate to Google Cloud without a key
+  success Run google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db
+  success Build and push image
+  success Verify image, migrate and deploy
+  success Setup Python 3.14
+  success Smoke test public URL
+  success Record deployment
+  success Post Setup Python 3.14
+  success Post Authenticate to Google Cloud without a key
+  success Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+  success Complete job
