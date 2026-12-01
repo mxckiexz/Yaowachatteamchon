@@ -1,7 +1,7 @@
 # PurchaseFlow Software Requirements Specification (SRS)
 
 PurchaseFlow: Equipment Purchase Approval System. Theme 5: Workflow and Approval System.
-Document version 2.0. Version 1.0 described an earlier design called BuyFlow; version 2.0 realigns the whole baseline with the team's project proposal (see the change log).
+Document version 3.2. Version 1.0 described an earlier design called BuyFlow; version 2.0 realigned the whole baseline with the team's project proposal, version 2.1 records the approved BR-21 baseline addition for F-06, version 2.2 adds BR-22 and BR-23 for F-09, version 2.3 adds BR-24 and BR-25 for F-10, version 2.4 adds BR-26 for F-11, version 2.5 adds BR-27 and BR-28 for F-12, version 2.6 adds BR-29 for F-13, version 2.7 revises F-13 cross-feature rules, version 2.8 adds BR-40 and BR-41 for F-17, version 2.9 adds BR-42 for F-14, version 2.10 adds BR-45 and BR-46 for F-15, version 3.0 adds the Lab 7 rejected-to-draft maintenance rule, version 3.1 records F-15 implementation, and version 3.2 adds BR-43 and BR-44 for F-16 (see the change log).
 
 ## 1. Stakeholder problem and context
 
@@ -17,7 +17,7 @@ The project covers only the purchase request workflow, so that Sprint 1 fits the
 |---|---|---|
 | Requester | `REQUESTER` | Logs in, creates a purchase request, edits it while it is a draft, submits it, follows its status, reads the reason for a rejection, cancels it before approval (Sprint 2). Cannot approve any request, cannot change a request after it is approved, cannot see other users' requests. |
 | Approver | `APPROVER` | Reviews submitted requests, approves, or rejects with a reason, reads the approval history. Cannot change the requester's original data, cannot approve their own request, cannot delete history. An approver is also a staff member and can raise requests of their own. |
-| Administrator | `ADMIN` | Manages user accounts: lists users, activates or deactivates them, sets their role, and reads all requests (read only). In Sprint 1 the Administrator is limited to user management and reading data. The Administrator cannot create or decide requests. |
+| Administrator | `ADMIN` | Manages user accounts, reads all requests, and may configure approval steps on any draft. The Administrator cannot create or decide requests. |
 
 ## 3. Product scope
 
@@ -38,9 +38,12 @@ In scope for the whole product: login with seeded accounts and server-side permi
 DRAFT
   | Submit
 SUBMITTED
+  |-- Return for editing -> DRAFT
   |-- Approve -> APPROVED
   |-- Reject  -> REJECTED
   |-- Cancel  -> CANCELLED   (Sprint 2)
+REJECTED
+  |-- Reopen (owner, Lab 7) -> DRAFT
 ```
 
 | Status | Meaning |
@@ -49,7 +52,7 @@ SUBMITTED
 | SUBMITTED | Sent to the approvers for review. |
 | APPROVED | Approved by an approver. |
 | REJECTED | Rejected by an approver; a reason is stored. |
-| CANCELLED | Cancelled by the requester before approval (the status exists now, the action is built in Sprint 2). |
+| CANCELLED | Cancelled by the request owner before approval; the transition is specified by F-06 in Sprint 2. |
 
 ## 6. Functional requirements (FR)
 
@@ -85,6 +88,7 @@ FR-01 to FR-15 are those of the team's proposal. FR-16 was added because login i
 | FR-26 | An approver can delegate approval to another approver. | 3 |
 | FR-27 | Users can see reports and export them. | 3 |
 | FR-28 | The system keeps an audit log of important actions. | 3 |
+| FR-29 | The owner can reopen a rejected purchase request as a draft, correct it and resubmit it while preserving the rejection history. | 7 |
 
 ## 7. Business rules (BR)
 
@@ -101,9 +105,9 @@ BR-01 to BR-14 are those of the proposal (BR-09 and BR-10 refined). BR-15 to BR-
 | BR-07 | A requester must not approve or reject their own request. | 1 |
 | BR-08 | Only a SUBMITTED request can be approved or rejected. | 1 |
 | BR-09 | A rejection must have a rejection reason of at least 5 characters. | 1 |
-| BR-10 | Only a DRAFT can be edited. A request that is SUBMITTED, APPROVED, REJECTED or CANCELLED cannot be edited. | 1 |
+| BR-10 | Only a DRAFT can be edited. A request that is SUBMITTED, APPROVED or CANCELLED cannot be edited; a REJECTED request must first be reopened by its owner under Lab 7, which changes it to DRAFT. | 1, 7 |
 | BR-11 | Every status change creates a new history entry (actor, from status, to status, comment, time). History is never edited or deleted. | 1 |
-| BR-12 | A user sees only the data they may access. A requester sees their own requests. An approver also sees every request that is not a draft. An administrator sees all requests, read only. A request a user may not see is reported as not found. | 1 |
+| BR-12 | A user sees only the data they may access. A requester sees their own requests. An approver also sees every request that is not a draft. An administrator sees all requests read-only, except that the administrator may configure approval steps on any draft. A request a user may not see is reported as not found. | 1 |
 | BR-13 | A deactivated user cannot log in, and an existing session of that user stops working immediately. | 1 |
 | BR-14 | Request numbers are unique. | 1 |
 | BR-15 | The category must be one of: EQUIPMENT, SOFTWARE, FURNITURE, STATIONERY, OTHER. | 1 |
@@ -112,6 +116,22 @@ BR-01 to BR-14 are those of the proposal (BR-09 and BR-10 refined). BR-15 to BR-
 | BR-18 | Only the owner can edit or submit a request. The administrator and approvers cannot. | 1 |
 | BR-19 | A request that needs several steps must be approved by different approvers at each step, none of whom is the requester. | 3 |
 | BR-20 | The approval route depends on the total amount; the thresholds are decided in the Sprint 3 contract. | 3 |
+| BR-21 | Only the request owner can cancel a DRAFT or SUBMITTED request; APPROVED, REJECTED and CANCELLED requests cannot be cancelled. | 2 |
+| BR-22 | An attachment is a PDF, PNG or JPEG file of 1 to 5,242,880 bytes (5 MB) whose extension and content agree. A request has at most 5 attachments. | 2 |
+| BR-23 | Only the request owner can add or remove an attachment, and only while the request is a DRAFT. Reading attachments follows BR-12. | 2 |
+| BR-24 | A requester or an approver who may see a request (BR-12) can add a comment to it in any status. The administrator reads comments only. A comment is 1 to 1000 characters after trimming. | 2 |
+| BR-25 | A comment cannot be edited or deleted. Adding a comment does not change the request status or its history. | 2 |
+| BR-26 | For an unconfigured request, only an approver who is not the requester may return a SUBMITTED request to DRAFT; for a configured request, only the current assigned approver, or their delegate under BR-43 and BR-44, may return it. A trimmed reason of 5 to 500 characters is required; the transition records RETURNED history and clears submittedAt and decidedAt. DRAFT requests are hidden from approvers, while APPROVED, REJECTED and CANCELLED requests return a state conflict. | 2 |
+| BR-27 | For an unconfigured request, submit notifies every active approver except the requester. For a configured chain, submit notifies only the current step approver; each intermediate approval notifies the next approver, an effective delegate of that approver who is allowed by BR-44 is notified too, and final approval, rejection or return notifies the requester. Notifications are created in the same transaction as the change, and a refused change creates none. | 2 |
+| BR-28 | A user reads and marks only their own notifications, and only those of requests they may see (BR-12). | 2 |
+| BR-29 | An administrator configures 1–5 distinct active approvers, none the requester, on a draft; an empty chain uses legacy F-03 behavior when BR-42 needs no steps. Steps are ordered and fixed after submission; only the current step's approver, or their delegate under BR-43 and BR-44, may approve, reject or return. Reopening a rejected request under Lab 7 resets its chain to PLANNED and clears decision fields; resubmission starts it at step 1. F-05 refuses (`409 APPROVER_IN_USE`) to deactivate or change the role of an approver who has a `CURRENT` or `WAITING` step of a `SUBMITTED` request. | 3, 7 |
+| BR-40 | A report and its export contain exactly the requests the caller may see (BR-12) that match the filters. No parameter widens this set. | 3 |
+| BR-41 | Text typed by a user that is written into an export file must not be run as a formula when the file is opened in a spreadsheet program. | 3 |
+| BR-42 | The total of a request at submit decides its route: up to 10,000.00 baht no approval step is needed; from 10,000.01 to 100,000.00 baht at least 2 steps; above 100,000.00 baht at least 3. Requests already submitted keep their route. | 3 |
+| BR-43 | An approver may delegate to one other active approver for at most 30 Bangkok calendar days; the periods of one delegator do not overlap, and only the delegator cancels. While effective, the delegate may approve, reject or return a submitted request whose current step is assigned to the delegator, who keeps the same right. Delegation is not passed on and does not change what anyone may see. | 3 |
+| BR-44 | A delegate must not decide a step when they are the requester, are assigned to any step of that chain, or have already decided a step of the request since it was last submitted. A delegate's decision records the delegate as actor and the delegator as the approver acted for. | 3 |
+| BR-45 | Every user belongs to exactly one active department. Department codes are unique, upper-case identifiers and names are non-empty. A user cannot be assigned to an inactive department. | 3 |
+| BR-46 | Only an administrator manages departments and assigns a user's department. A department with users cannot be made inactive, departments are never deleted, and an administrator cannot change their own department through F-05. | 3 |
 
 ## 8. Non-functional requirements (NFR)
 
@@ -165,3 +185,16 @@ NFR-01 to NFR-08 are those of the proposal, with measurable targets and a verifi
 |---|---|---|
 | 1.0, 1.1 | Sprint 1 planning | Earlier design called BuyFlow (several items per request, one assigned approver, two roles). Kept in the repository under the tag `archive/buyflow-v1`. |
 | 2.0 | 2026-11-15, before any 2.0 code | The team's proposal (PurchaseFlow) became the baseline. Differences: one item per request; status names DRAFT, SUBMITTED, APPROVED, REJECTED, CANCELLED; any approver decides; request numbers and categories; an administrator role; separate approve and reject endpoints. Added FR-16, BR-15 to BR-18, NFR-09 to NFR-13. Reason: the proposal is the agreed scope of the pair. Contracts and tests were rewritten for 2.0 before the new code. |
+| 2.1 | 2026-11-25 | Added BR-21 for F-06: only the request owner may cancel a DRAFT or SUBMITTED request. Reason: the confirmed Sprint 2 cancellation decision makes ownership explicit and prevents another user, approver or administrator from changing the request's lifecycle. |
+| 2.2 | 2026-11-27 | Added BR-22 and BR-23 for F-09 attachments. Reason: FR-19 did not define which files are allowed, their limits, or who may change them. |
+| 2.3 | 2026-11-27 | Added BR-24 and BR-25 for F-10 comments. Reason: FR-20 did not define who may write, when, the text limit, or whether a comment can change. |
+| 2.4 | 2026-11-28 | Added BR-26 for F-11 return for editing. Reason: FR-21 did not define the approver permission, return reason, status/history transition, timestamp reset or concurrent behavior. |
+| 2.5 | 2026-11-28 | Added BR-27 and BR-28 for F-12 notifications. Reason: FR-22 did not define who is notified, when, or what a user may read. |
+| 2.6 | 2026-11-28 | Added BR-29 for F-13 multi-step approval. Reason: FR-23 and BR-19 did not define who configures the ordered chain, how steps advance, or how return and resubmission affect it. |
+| 2.7 | 2026-11-28 | Revised F-13 baseline: administrator-only configuration, legacy empty chains, current-approver return, step storage/reset, and stepped notification/history rules. |
+| 2.8 | 2026-11-28 | Added BR-40 and BR-41 for F-17 reports and export. Reason: FR-27 did not define who may see what in a report or how an export file is kept safe. BR-30 to BR-39 are left for other Sprint 3 features. |
+| 2.9 | 2026-11-29 | Added BR-42, the thresholds of BR-20, for F-14 approval by amount, and limited the empty chain of BR-29 to totals that need no steps. Reason: BR-20 left the thresholds to the Sprint 3 contract. |
+| 2.10 | 2026-11-29 | Added BR-45 and BR-46 for F-15 departments. Reason: FR-25 did not define membership, department lifecycle or the existing-user migration. |
+| 3.0 | 2026-11-29 | Lab 7 maintenance change: FR-29 allows an owner to reopen a REJECTED request as DRAFT, preserve rejection history, reset active decision fields and approval steps, then edit and resubmit it. |
+| 3.1 | 2026-11-29 | Records the implemented F-15 Department entity, department endpoints and required user membership; pull-request evidence and remaining coverage gaps are recorded in Sprint 3 results. |
+| 3.2 | 2026-11-29 | Added BR-43 and BR-44 for F-16 delegation, and let an allowed delegate act and be notified in BR-26, BR-27 and BR-29. Reason: FR-26 had no rules, and a delegation must keep BR-19. |

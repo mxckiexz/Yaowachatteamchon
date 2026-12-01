@@ -1,0 +1,269 @@
+
+> purchaseflow-server@1.0.0 test
+> vitest run tests/f15/departments.test.ts
+
+
+ RUN  v2.1.9 C:/Users/Thanwarat/OneDrive/KMUTT/cpe/CPE334/Yaowachatteamchon/server
+
+ ❯ tests/f15/departments.test.ts (15 tests | 14 failed) 2634ms
+   × F-15 departments > TEST-390 / AC-390: creates normalised departments and returns code order 13ms
+     → expected 404 to be 201 // Object.is equality
+   × F-15 departments > TEST-391 / AC-391: rejects invalid, duplicate and unknown department inputs 6ms
+     → expected 404 to be 422 // Object.is equality
+   × F-15 departments > TEST-392 / AC-392: rename keeps the department id and membership 5ms
+     → Cannot read properties of undefined (reading 'id')
+   × F-15 departments > TEST-393 / AC-393: used departments cannot deactivate, empty ones can 6ms
+     → Cannot read properties of undefined (reading 'id')
+   × F-15 departments > TEST-394 / AC-394: department responses contain only safe fields 335ms
+     → expected 404 to be 200 // Object.is equality
+   × F-15 departments > TEST-395 / AC-395: assignment returns the safe department in login, me and list 4ms
+     → Cannot read properties of undefined (reading 'id')
+   × F-15 departments > TEST-396 / AC-396: self-change and protected approver checks keep priority 22ms
+     → expected 'VALIDATION_ERROR' to be 'SELF_CHANGE' // Object.is equality
+   × F-15 departments > TEST-397 / AC-397: changing membership does not alter request rows 8ms
+     → Cannot read properties of undefined (reading 'id')
+   × F-15 departments > TEST-398 / AC-398: concurrent same-code creates yield one success and no inactive assignment 8ms
+     → expected [ 404, 404 ] to deeply equal [ 201, 409 ]
+   × F-15 departments > TEST-399 / AC-399: only administrators can access department administration 668ms
+     → expected 404 to be 403 // Object.is equality
+   × F-15 departments > TEST-400 / AC-400: validation errors retain the submitted values 4ms
+     → expected 404 to be 422 // Object.is equality
+   × F-15 departments > TEST-401 / AC-401: user rows expose the assigned department 11ms
+     → expected { id: 1305, …(5) } to have property "department"
+   × F-15 departments > TEST-402 / AC-402: successful assignment updates the saved row 4ms
+     → Cannot read properties of undefined (reading 'id')
+   × F-15 departments > TEST-403 / AC-403: API remains usable with the department list 4ms
+     → expected 404 to be 200 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/f15/departments.test.ts > F-15 departments > TEST-390 / AC-390: creates normalised departments and returns code order
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/f15/departments.test.ts:45:25
+     43|   it("TEST-390 / AC-390: creates normalised departments and returns co…
+     44|     const made = await createDepartment({ code: ` ${code("B").toLowerC…
+     45|     expect(made.status).toBe(201); expect(made.body.department).toMatc…
+       |                         ^
+     46|     const list = await adminDepartments(); expect(list.status).toBe(20…
+     47|     const rows = list.body.departments.filter((d: any) => d.code.start…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  tests/f15/departments.test.ts > F-15 departments > TEST-391 / AC-391: rejects invalid, duplicate and unknown department inputs
+AssertionError: expected 404 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 404
+
+ ❯ tests/f15/departments.test.ts:52:155
+     50| 
+     51|   it("TEST-391 / AC-391: rejects invalid, duplicate and unknown depart…
+     52|     for (const body of [{ code: "--", name: "x" }, { code: "OK", name:…
+       |                                                                                                                                                           ^
+     53|     expect((await createDepartment({ code: code("B").toLowerCase(), na…
+     54|     expect((await updateDepartment("abc", { name: "x" })).status).toBe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  tests/f15/departments.test.ts > F-15 departments > TEST-392 / AC-392: rename keeps the department id and membership
+TypeError: Cannot read properties of undefined (reading 'id')
+ ❯ tests/f15/departments.test.ts:61:61
+     59|   it("TEST-392 / AC-392: rename keeps the department id and membership…
+     60|     const d = (await createDepartment({ code: code("C"), name: "C" }))…
+     61|     expect((await updateUser(requesterId, { departmentId: d.id })).sta…
+       |                                                             ^
+     62|     const changed = await updateDepartment(d.id, { code: code("D"), na…
+     63|     expect(changed.status).toBe(200); expect(changed.body.department.i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  tests/f15/departments.test.ts > F-15 departments > TEST-393 / AC-393: used departments cannot deactivate, empty ones can
+TypeError: Cannot read properties of undefined (reading 'id')
+ ❯ tests/f15/departments.test.ts:69:56
+     67|   it("TEST-393 / AC-393: used departments cannot deactivate, empty one…
+     68|     const used = (await createDepartment({ code: code("E"), name: "Use…
+     69|     await updateUser(requesterId, { departmentId: used.id });
+       |                                                        ^
+     70|     expect((await updateDepartment(used.id, { isActive: false })).stat…
+     71|     const general = await getPrisma().department.findUniqueOrThrow({ w…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  tests/f15/departments.test.ts > F-15 departments > TEST-394 / AC-394: department responses contain only safe fields
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/f15/departments.test.ts:81:58
+     79|   it("TEST-394 / AC-394: department responses contain only safe fields…
+     80|     const agent = await loginAgent(emails[1]);
+     81|     expect((await agent.get("/api/departments")).status).toBe(200);
+       |                                                          ^
+     82|     expect((await adminDepartments()).status).toBe(200);
+     83|     expect(Object.keys((await adminDepartments()).body.departments[0])…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  tests/f15/departments.test.ts > F-15 departments > TEST-395 / AC-395: assignment returns the safe department in login, me and list
+TypeError: Cannot read properties of undefined (reading 'id')
+ ❯ tests/f15/departments.test.ts:88:61
+     86|   it("TEST-395 / AC-395: assignment returns the safe department in log…
+     87|     const d = (await createDepartment({ code: code("F"), name: "Assign…
+     88|     expect((await updateUser(requesterId, { departmentId: d.id })).sta…
+       |                                                             ^
+     89|     const login = await request(app).post("/api/auth/login").set("Orig…
+     90|     expect(login.body.user.department).toMatchObject({ id: d.id, code:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  tests/f15/departments.test.ts > F-15 departments > TEST-396 / AC-396: self-change and protected approver checks keep priority
+AssertionError: expected 'VALIDATION_ERROR' to be 'SELF_CHANGE' // Object.is equality
+
+Expected: "SELF_CHANGE"
+Received: "VALIDATION_ERROR"
+
+ ❯ tests/f15/departments.test.ts:98:116
+     96| 
+     97|   it("TEST-396 / AC-396: self-change and protected approver checks kee…
+     98|     expect((await updateUser((await admin.get("/api/auth/me")).body.us…
+       |                                                                                                                    ^
+     99|     expect((await updateUser(approverId, { departmentId: 999999 })).st…
+    100|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  tests/f15/departments.test.ts > F-15 departments > TEST-397 / AC-397: changing membership does not alter request rows
+TypeError: Cannot read properties of undefined (reading 'id')
+ ❯ tests/f15/departments.test.ts:105:53
+    103|     const before = await getPrisma().purchaseRequest.count();
+    104|     const d = (await createDepartment({ code: code("G"), name: "No req…
+    105|     await updateUser(requesterId, { departmentId: d.id });
+       |                                                     ^
+    106|     expect(await getPrisma().purchaseRequest.count()).toBe(before);
+    107|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  tests/f15/departments.test.ts > F-15 departments > TEST-398 / AC-398: concurrent same-code creates yield one success and no inactive assignment
+AssertionError: expected [ 404, 404 ] to deeply equal [ 201, 409 ]
+
+- Expected
++ Received
+
+  Array [
+-   201,
+-   409,
++   404,
++   404,
+  ]
+
+ ❯ tests/f15/departments.test.ts:111:41
+    109|   it("TEST-398 / AC-398: concurrent same-code creates yield one succes…
+    110|     const [a, b] = await Promise.all([createDepartment({ code: code("H…
+    111|     expect([a.status, b.status].sort()).toEqual([201, 409]);
+       |                                         ^
+    112|     const rows = await getPrisma().department.findMany({ where: { code…
+    113|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  tests/f15/departments.test.ts > F-15 departments > TEST-399 / AC-399: only administrators can access department administration
+AssertionError: expected 404 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 404
+
+ ❯ tests/f15/departments.test.ts:117:68
+    115|   it("TEST-399 / AC-399: only administrators can access department adm…
+    116|     const requester = await loginAgent(emails[1]); const approver = aw…
+    117|     expect((await requester.get("/api/admin/departments")).status).toB…
+       |                                                                    ^
+    118|   });
+    119| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  tests/f15/departments.test.ts > F-15 departments > TEST-400 / AC-400: validation errors retain the submitted values
+AssertionError: expected 404 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 404
+
+ ❯ tests/f15/departments.test.ts:121:91
+    119| 
+    120|   it("TEST-400 / AC-400: validation errors retain the submitted values…
+    121|     const res = await createDepartment({ code: "--", name: "Typed" });…
+       |                                                                                           ^
+    122|   });
+    123| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  tests/f15/departments.test.ts > F-15 departments > TEST-401 / AC-401: user rows expose the assigned department
+AssertionError: expected { id: 1305, …(5) } to have property "department"
+ ❯ tests/f15/departments.test.ts:126:17
+    124|   it("TEST-401 / AC-401: user rows expose the assigned department", as…
+    125|     const users = (await (await admin.get("/api/admin/users")).body.us…
+    126|     expect(row).toHaveProperty("department"); expect(row.department).t…
+       |                 ^
+    127|   });
+    128| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  tests/f15/departments.test.ts > F-15 departments > TEST-402 / AC-402: successful assignment updates the saved row
+TypeError: Cannot read properties of undefined (reading 'id')
+ ❯ tests/f15/departments.test.ts:131:64
+    129|   it("TEST-402 / AC-402: successful assignment updates the saved row",…
+    130|     const d = (await createDepartment({ code: code("I"), name: "Keyboa…
+    131|     const res = await updateUser(approverId, { departmentId: d.id }); …
+       |                                                                ^
+    132|   });
+    133| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  tests/f15/departments.test.ts > F-15 departments > TEST-403 / AC-403: API remains usable with the department list
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/f15/departments.test.ts:135:62
+    133| 
+    134|   it("TEST-403 / AC-403: API remains usable with the department list",…
+    135|     const res = await adminDepartments(); expect(res.status).toBe(200)…
+       |                                                              ^
+    136|   });
+    137| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+ Test Files  1 failed (1)
+      Tests  14 failed | 1 passed (15)
+   Start at  22:25:44
+   Duration  3.60s (transform 222ms, setup 0ms, collect 680ms, tests 2.63s, environment 0ms, prepare 102ms)
+

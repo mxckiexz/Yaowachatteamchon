@@ -10,7 +10,7 @@ export const COOKIE_NAME = "purchaseflow_session";
 
 export async function createUser(
   email: string,
-  overrides: { role?: Role; isActive?: boolean; name?: string; password?: string } = {}
+  overrides: { role?: Role; isActive?: boolean; name?: string; password?: string; departmentId?: number } = {}
 ) {
   const prisma = getPrisma();
   const passwordHash = await hashPassword(overrides.password ?? FIXTURE_PASSWORD);
@@ -23,6 +23,7 @@ export async function createUser(
       passwordHash,
       role: overrides.role ?? "REQUESTER",
       isActive: overrides.isActive ?? true,
+      department: overrides.departmentId ? { connect: { id: overrides.departmentId } } : { connectOrCreate: { where: { code: "GENERAL" }, create: { code: "GENERAL", name: "General", isActive: true } } },
     },
   });
 }
@@ -38,6 +39,7 @@ export async function cleanupUsers(emails: string[]) {
   const prisma = getPrisma();
   const users = await prisma.user.findMany({ where: { email: { in: emails } }, select: { id: true } });
   const ids = users.map((u) => u.id);
+  await prisma.notification.deleteMany({ where: { OR: [{ recipientId: { in: ids } }, { actorId: { in: ids } }] } });
   await prisma.requestHistory.deleteMany({ where: { OR: [{ actorId: { in: ids } }, { request: { requesterId: { in: ids } } }] } });
   await prisma.purchaseRequest.deleteMany({ where: { requesterId: { in: ids } } });
   await prisma.session.deleteMany({ where: { userId: { in: ids } } });

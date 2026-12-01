@@ -15,7 +15,13 @@ import {
 } from "./auth.js";
 import { getPrisma } from "./prisma.js";
 import { adminRouter } from "./adminRoutes.js";
+import { attachmentRouter } from "./attachmentRoutes.js";
+import { commentRouter } from "./commentRoutes.js";
 import { requestRouter } from "./requestRoutes.js";
+import { dashboardRouter } from "./dashboardRoutes.js";
+import { notificationRouter } from "./notificationRoutes.js";
+import { approvalStepRouter } from "./approvalStepRoutes.js";
+import { reportRouter } from "./reportRoutes.js";
 import { serveBuiltClient } from "./staticSite.js";
 
 export const app = express();
@@ -70,7 +76,7 @@ app.post("/api/auth/login", async (req, res, next) => {
       return res.status(422).json({ error: "E-mail and password are required.", code: "VALIDATION_ERROR", fields });
     }
 
-    const user = await getPrisma().user.findUnique({ where: { email } });
+    const user = await getPrisma().user.findUnique({ where: { email }, include: { department: true } });
     // One bcrypt comparison in every case (unknown user, inactive user, wrong password).
     const passwordOk = await verifyPassword(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
     if (!user || !user.isActive || !passwordOk) {
@@ -79,7 +85,7 @@ app.post("/api/auth/login", async (req, res, next) => {
 
     const session = await createSession(user.id);
     res.cookie(SESSION_COOKIE_NAME, session.id, { ...SESSION_COOKIE_OPTIONS, expires: session.expiresAt });
-    res.json({ user: { id: user.id, name: user.name, email: user.email, role: user.role } });
+    res.json({ user: { id: user.id, name: user.name, email: user.email, role: user.role, department: { id: user.department.id, code: user.department.code, name: user.department.name } } });
   } catch (error) {
     next(error);
   }
@@ -101,6 +107,12 @@ app.get("/api/auth/me", requireAuth, (req: AuthedRequest, res) => {
 });
 
 app.use("/api", requestRouter);
+app.use("/api", attachmentRouter);
+app.use("/api", commentRouter);
+app.use("/api", dashboardRouter);
+app.use("/api", notificationRouter);
+app.use("/api", approvalStepRouter);
+app.use("/api", reportRouter);
 app.use("/api", adminRouter);
 
 // Deployment: in the container STATIC_DIR points at the built client. Locally it is unset and Vite serves the client.

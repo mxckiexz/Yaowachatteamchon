@@ -1,0 +1,36 @@
+$ npm test   (in client, commit cd3da13b58686d44097825ebe4040e5c7ca60774, 2026-11-29 17:26:34 +0700)
+
+> purchaseflow-client@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /Users/aphisamai/Downloads/buyflow-f10/client
+
+ ✓ tests/q/format.test.ts (2 tests) 39ms
+stderr | tests/f01/Login.test.tsx > F-01 login screen (component) > CT-01 / AC-10: shows the server error and keeps the e-mail when login fails
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | tests/requests/uat-defects.test.tsx > Lab 6 UAT defects (component) > CT-L6-01 / DEF-03 (#69): an administrator who owns a draft sees it read-only, with no edit form and no Submit button
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | tests/requests/screens.test.tsx > request screens (component) > CT-04 / AC-23: the form shows an estimated total and the server's messages beside the fields
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | tests/dashboard.test.tsx > F-08 dashboard > CT-08 / AC-107: requester sees five labelled cards and exact filtered links
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ tests/requests/uat-defects.test.tsx (3 tests) 138ms
+ ✓ tests/dashboard.test.tsx (3 tests) 165ms
+ ✓ tests/f01/Login.test.tsx (3 tests) 297ms
+ ✓ tests/requests/screens.test.tsx (9 tests) 357ms
+
+ Test Files  5 passed (5)
+      Tests  20 passed (20)
+   Start at  17:26:34
+   Duration  1.48s (transform 218ms, setup 386ms, collect 867ms, tests 997ms, environment 2.70s, prepare 414ms)
+
+exit code: 0

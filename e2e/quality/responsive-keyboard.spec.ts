@@ -29,14 +29,15 @@ test("TEST-88 / AC-53: no horizontal scrolling at 1280, 768 and 375 px, and the 
     data: {
       itemName: `Narrow screen item with a very long name that has to wrap inside the table cell on a phone ${tag}`,
       description: "A long description text that should wrap on a small screen without pushing the page wider than the window.",
-      quantity: 12,
+      quantity: 8, // F-14: the total stays at 10,000.00 or less, so no approval steps are needed
       unitPrice: 1234.5,
       reason: "A long reason text that should also wrap on a small screen.",
       category: "FURNITURE",
     },
   });
   const id = (await created.json()).request.id;
-  await page.request.post(`/api/requests/${id}/submit`, { headers: { Origin: ORIGIN }, data: {} });
+  const submitted = await page.request.post(`/api/requests/${id}/submit`, { headers: { Origin: ORIGIN }, data: {} });
+  expect(submitted.status()).toBe(200);
   await logout(page);
 
   const visit = async (width: number, account: { email: string; landing: string }, steps: [string, (p: Page) => Promise<void>][]) => {

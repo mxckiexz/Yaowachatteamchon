@@ -9,8 +9,9 @@ test("TEST-71 / AC-23: a requester creates a draft, edits it, is refused an inco
   await page.getByLabel("Item name").fill(name);
   await page.getByLabel("Description").fill("Office printer");
   await page.getByLabel("Quantity").fill("2");
-  await page.getByLabel("Unit price (THB)").fill("4500.50");
-  await expect(page.getByTestId("estimate")).toHaveText("฿9,001.00");
+  // F-14: the totals of this journey stay at 10,000.00 or less, so it needs no approval steps.
+  await page.getByLabel("Unit price (THB)").fill("2500.50");
+  await expect(page.getByTestId("estimate")).toHaveText("฿5,001.00");
   // Reason and category are left empty: allowed for a draft, not for a submit (BR-06).
   await page.getByRole("button", { name: "Save draft" }).click();
   await page.waitForURL(/\/requests\/\d+$/);
@@ -35,7 +36,7 @@ test("TEST-71 / AC-23: a requester creates a draft, edits it, is refused an inco
   await expect(editSection.getByLabel("Quantity")).toHaveValue("3");
 
   await submitViaUi(page);
-  await expect(page.getByTestId("total")).toHaveText("฿13,501.50");
+  await expect(page.getByTestId("total")).toHaveText("฿7,501.50");
   await expect(page.getByTestId("history").getByRole("listitem")).toHaveCount(2);
   // A submitted request can no longer be edited from the screen.
   await expect(page.getByRole("region", { name: "Edit draft" })).toHaveCount(0);

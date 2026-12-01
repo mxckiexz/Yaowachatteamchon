@@ -24,9 +24,27 @@ enum RequestStatus {
 enum HistoryAction {
   CREATED
   SUBMITTED
+  RETURNED
   APPROVED
   REJECTED
   CANCELLED
+  STEP_APPROVED
+  REOPENED
+}
+
+enum ApprovalStepStatus {
+  PLANNED
+  WAITING
+  CURRENT
+  APPROVED
+  REJECTED
+}
+
+enum NotificationType {
+  SUBMITTED
+  APPROVED
+  REJECTED
+  RETURNED
 }
 
 enum Category {
@@ -38,16 +56,33 @@ enum Category {
 }
 
 model User {
-  id             Int               @id @default(autoincrement())
-  name           String
-  email          String            @unique
-  passwordHash   String
-  role           Role
-  isActive       Boolean           @default(true)
-  createdAt      DateTime          @default(now())
-  sessions       Session[]
-  requests       PurchaseRequest[]
-  historyEntries RequestHistory[]
+  id                 Int               @id @default(autoincrement())
+  name               String
+  email              String            @unique
+  passwordHash       String
+  role               Role
+  isActive           Boolean           @default(true)
+  departmentId       Int
+  createdAt          DateTime          @default(now())
+  sessions           Session[]
+  requests           PurchaseRequest[]
+  historyEntries     RequestHistory[]
+  attachments        Attachment[]
+  comments           Comment[]
+  notifications      Notification[]    @relation("NotificationRecipient")
+  actedNotifications Notification[]    @relation("NotificationActor")
+  approvalSteps      ApprovalStep[]
+  department         Department        @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+}
+
+model Department {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique
+  name      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users     User[]
 }
 
 model Session {
@@ -77,6 +112,10 @@ model PurchaseRequest {
   decidedAt       DateTime?
   requester       User             @relation(fields: [requesterId], references: [id], onDelete: Restrict)
   history         RequestHistory[]
+  attachments     Attachment[]
+  comments        Comment[]
+  notifications   Notification[]
+  approvalSteps   ApprovalStep[]
 
   @@index([requesterId])
   @@index([status, submittedAt])
@@ -95,4 +134,69 @@ model RequestHistory {
   actor      User            @relation(fields: [actorId], references: [id], onDelete: Restrict)
 
   @@index([requestId, createdAt])
+}
+
+// F-09: files on a request (BR-22, BR-23). Select "content" only for a download.
+model Attachment {
+  id           Int             @id @default(autoincrement())
+  requestId    Int
+  fileName     String
+  fileType     String
+  sizeBytes    Int
+  content      Bytes
+  uploadedById Int
+  createdAt    DateTime        @default(now())
+  request      PurchaseRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  uploadedBy   User            @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+
+  @@index([requestId])
+}
+
+// F-10: comments on a request (BR-24, BR-25). Rows are only added, never changed by the application.
+model Comment {
+  id        Int             @id @default(autoincrement())
+  requestId Int
+  authorId  Int
+  text      String
+  createdAt DateTime        @default(now())
+  request   PurchaseRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  author    User            @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([requestId])
+}
+
+model ApprovalStep {
+  id              Int                @id @default(autoincrement())
+  requestId       Int
+  stepNumber      Int
+  approverId      Int
+  status          ApprovalStepStatus @default(PLANNED)
+  decidedAt       DateTime?
+  decisionComment String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  request         PurchaseRequest    @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  approver        User               @relation(fields: [approverId], references: [id], onDelete: Restrict)
+
+  @@unique([requestId, stepNumber])
+  @@unique([requestId, approverId])
+  @@index([approverId, status])
+}
+
+// F-12: in-app notifications (BR-27, BR-28). Created only with a status change; only "readAt" changes afterwards.
+// The message is not stored: the client builds it from the type, the actor and the request.
+model Notification {
+  id          Int              @id @default(autoincrement())
+  recipientId Int
+  requestId   Int
+  actorId     Int
+  type        NotificationType
+  createdAt   DateTime         @default(now())
+  readAt      DateTime?
+  recipient   User             @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Restrict)
+  actor       User             @relation("NotificationActor", fields: [actorId], references: [id], onDelete: Restrict)
+  request     PurchaseRequest  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId, createdAt])
+  @@index([requestId])
 }

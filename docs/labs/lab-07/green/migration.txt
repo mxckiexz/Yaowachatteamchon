@@ -1,0 +1,42 @@
+# commit 5a8969d34dcc8c1ba12802ea108533225de9d90a, 2026-11-30 00:30:44 +0700
+# script: applies the migrations of b52bd4e, adds a rejected request, applies the Lab 7 migration
+== 1. migrations of b52bd4e (before Lab 7)
+8 migrations found in prisma/migrations
+All migrations have been successfully applied.
+User 5 rows, md5 3f2e9c7e3cb0d5c08a99e2c15b1b9818
+Department 3 rows, md5 0bb24dd438e19213bf1facf972653165
+PurchaseRequest 1 rows, md5 49bea665e3baea2094c5f9ead98ee2a6
+RequestHistory 3 rows, md5 b150e45307b34853878138363a634f1c
+ApprovalStep 1 rows, md5 d3df0db89e05f829753e03d695da774f
+Attachment 0 rows, md5 -
+Comment 0 rows, md5 -
+Notification 0 rows, md5 -
+HistoryAction: {CREATED,SUBMITTED,APPROVED,REJECTED,CANCELLED,RETURNED,STEP_APPROVED}
+== 2. Lab 7 migration
+9 migrations found in prisma/migrations
+Applying migration `20261130100000_add_reopened_history`
+  └─ 20261130100000_add_reopened_history/
+All migrations have been successfully applied.
+User 5 rows, md5 3f2e9c7e3cb0d5c08a99e2c15b1b9818
+Department 3 rows, md5 0bb24dd438e19213bf1facf972653165
+PurchaseRequest 1 rows, md5 49bea665e3baea2094c5f9ead98ee2a6
+RequestHistory 3 rows, md5 b150e45307b34853878138363a634f1c
+ApprovalStep 1 rows, md5 d3df0db89e05f829753e03d695da774f
+Attachment 0 rows, md5 -
+Comment 0 rows, md5 -
+Notification 0 rows, md5 -
+HistoryAction: {CREATED,SUBMITTED,APPROVED,REJECTED,CANCELLED,RETURNED,STEP_APPROVED,REOPENED}
+== 3. row counts and checksums that changed (only the enum line is expected)
+9c9
+< HistoryAction: {CREATED,SUBMITTED,APPROVED,REJECTED,CANCELLED,RETURNED,STEP_APPROVED}
+---
+> HistoryAction: {CREATED,SUBMITTED,APPROVED,REJECTED,CANCELLED,RETURNED,STEP_APPROVED,REOPENED}
+== 4. schema drift between the migrated database and schema.prisma
+No difference detected.
+
+exit code: 0
+== 5. reopen the request that was rejected before the migration
+ ✓ tests/zz-tmp/legacy.test.ts > reopens the request that was rejected on the old schema 528ms
+after reopen: DRAFT CREATED,SUBMITTED,REJECTED,REOPENED PLANNED
+      Tests  1 passed (1)
+exit code: 0

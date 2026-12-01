@@ -1,13 +1,19 @@
 import { Router } from "express";
+import { Prisma } from "@prisma/client";
 import { requireAuth, requireRole, type AuthedRequest } from "./auth.js";
 import { asyncHandler, parseId } from "./http.js";
 import { calculateTotalSatang, satangToBaht } from "./money.js";
+import { notifyApprover, notifyApprovers, notifyRequester } from "./notifications.js";
 import { getPrisma } from "./prisma.js";
-import { HISTORY_INCLUDE, REQUEST_INCLUDE, serializeHistory, serializeRequest } from "./requestView.js";
+import { APPROVAL_STEPS_INCLUDE, HISTORY_INCLUDE, REQUEST_INCLUDE, serializeHistory, serializeRequest } from "./requestView.js";
 import { canTransition } from "./transitions.js";
 import { cleanText, validateRequestInput, visibleLength } from "./validation.js";
+import { visibilityWhere } from "./visibility.js";
+import { activateApprovalSteps } from "./approvalStepRoutes.js";
+import { requiredApprovalSteps } from "./approvalRules.js";
 
 export const requestRouter = Router();
+const REQUEST_WITH_STEPS = { ...REQUEST_INCLUDE, ...APPROVAL_STEPS_INCLUDE };
 
 const notFound = { error: "Request not found.", code: "NOT_FOUND" };
 const validationError = (fields: Record<string, string>) => ({
@@ -49,7 +55,7 @@ requestRouter.post(
       });
       return request;
     });
-    const full = await prisma.purchaseRequest.findUniqueOrThrow({ where: { id: created.id }, include: REQUEST_INCLUDE });
+    const full = await prisma.purchaseRequest.findUniqueOrThrow({ where: { id: created.id }, include: REQUEST_WITH_STEPS });
     res.status(201).json({ request: serializeRequest(full) });
   })
 );
@@ -101,7 +107,7 @@ requestRouter.patch(
       },
     });
     if (result.count !== 1) return res.status(409).json({ error: "Only a draft can be edited.", code: "NOT_EDITABLE" });
-    const full = await prisma.purchaseRequest.findUniqueOrThrow({ where: { id }, include: REQUEST_INCLUDE });
+    const full = await prisma.purchaseRequest.findUniqueOrThrow({ where: { id }, include: REQUEST_WITH_STEPS });
     res.json({ request: serializeRequest(full) });
   })
 );
@@ -130,7 +136,21 @@ requestRouter.post(
       return res.status(422).json({ error: "The request is incomplete.", code: "INCOMPLETE", fields: missing });
     }
 
+    let tooFewSteps: { required: number; configured: number } | null = null;
     const changed = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "PurchaseRequest" WHERE "id" = ${id} FOR UPDATE`;
+      const locked = await tx.purchaseRequest.findUnique({ where: { id, requesterId: userId }, select: { status: true, totalSatang: true } });
+      if (!locked || locked.status !== "DRAFT") return 0;
+      // F-14, BR-42: read after the row lock, so a change of the amount or of the chain is either seen here
+      // or waits for this transaction and then finds a request that is no longer a draft.
+      const required = requiredApprovalSteps(locked.totalSatang);
+      const configured = await tx.approvalStep.count({ where: { requestId: id } });
+      if (configured < required) {
+        tooFewSteps = { required, configured };
+        return 0;
+      }
+      const chain = await activateApprovalSteps(tx, id);
+      if (!chain.valid) return -1;
       const result = await tx.purchaseRequest.updateMany({
         where: { id, requesterId: userId, status: "DRAFT" },
         data: { status: "SUBMITTED", submittedAt: new Date() },
@@ -139,12 +159,25 @@ requestRouter.post(
         await tx.requestHistory.create({
           data: { requestId: id, actorId: userId, action: "SUBMITTED", fromStatus: "DRAFT", toStatus: "SUBMITTED" },
         });
+        const first = chain.configured ? await tx.approvalStep.findFirst({ where: { requestId: id, status: "CURRENT" } }) : null;
+        if (first) await notifyApprover(tx, id, first.approverId, userId);
+        else await notifyApprovers(tx, id, userId);
       }
       return result.count;
     });
+    if (tooFewSteps) {
+      const { required, configured } = tooFewSteps as { required: number; configured: number };
+      return res.status(422).json({
+        error: `This amount needs at least ${required} approval steps. Ask the administrator to set them.`,
+        code: "APPROVAL_STEPS_REQUIRED",
+        requiredSteps: required,
+        configuredSteps: configured,
+      });
+    }
+    if (changed === -1) return res.status(409).json({ error: "An approval step is no longer an active approver.", code: "APPROVER_IN_USE" });
     if (changed !== 1) return res.status(409).json({ error: "Only a draft can be submitted.", code: "ILLEGAL_TRANSITION" });
 
-    const full = await prisma.purchaseRequest.findUniqueOrThrow({ where: { id }, include: REQUEST_INCLUDE });
+    const full = await prisma.purchaseRequest.findUniqueOrThrow({ where: { id }, include: REQUEST_WITH_STEPS });
     res.json({ request: serializeRequest(full) });
   })
 );
@@ -169,6 +202,10 @@ function decisionHandler(decision: "APPROVED" | "REJECTED") {
       return res.status(403).json({ error: "You cannot decide your own request.", code: "SELF_APPROVAL" });
     }
     if (existing.status === "DRAFT") return res.status(404).json(notFound);
+    const currentStep = existing.status === "SUBMITTED" ? await prisma.approvalStep.findFirst({ where: { requestId: id, status: "CURRENT" } }) : null;
+    if (currentStep && currentStep.approverId !== userId) {
+      return res.status(403).json({ error: "You are not the current approver.", code: "NOT_CURRENT_APPROVER" });
+    }
 
     const raw = decision === "REJECTED" ? req.body?.reason : req.body?.comment;
     const text = typeof raw === "string" ? cleanText(raw) : "";
@@ -190,15 +227,33 @@ function decisionHandler(decision: "APPROVED" | "REJECTED") {
     }
 
     const changed = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "PurchaseRequest" WHERE "id" = ${id} FOR UPDATE`;
+      const locked = await tx.purchaseRequest.findUnique({ where: { id }, select: { status: true, requesterId: true } });
+      if (!locked || locked.status !== "SUBMITTED") return 0;
+      const configured = await tx.approvalStep.findFirst({ where: { requestId: id }, select: { id: true } });
+      const step = configured
+        ? await tx.approvalStep.findFirst({ where: { requestId: id, status: "CURRENT", approverId: userId }, orderBy: { stepNumber: "asc" } })
+        : null;
+      if (configured && !step) return 0;
+      const next = step ? await tx.approvalStep.findFirst({ where: { requestId: id, stepNumber: step.stepNumber + 1 } }) : null;
+      const targetStatus = step && decision === "APPROVED" && next ? "SUBMITTED" : decision;
       // The status condition makes two simultaneous decisions safe: only one update can match (BR-17).
       const result = await tx.purchaseRequest.updateMany({
         where: { id, status: "SUBMITTED" },
-        data: { status: decision, decidedAt: new Date(), rejectionReason: decision === "REJECTED" ? text : null },
+        data: { status: targetStatus, decidedAt: targetStatus === "SUBMITTED" ? null : new Date(), rejectionReason: decision === "REJECTED" ? text : null },
       });
       if (result.count === 1) {
+        if (step) {
+          await tx.approvalStep.update({ where: { id: step.id }, data: { status: decision === "REJECTED" ? "REJECTED" : "APPROVED", decidedAt: new Date(), decisionComment: text || null } });
+          if (next && decision === "APPROVED") {
+            await tx.approvalStep.update({ where: { id: next.id }, data: { status: "CURRENT" } });
+            await notifyApprover(tx, id, next.approverId, locked.requesterId);
+          }
+        }
         await tx.requestHistory.create({
-          data: { requestId: id, actorId: userId, action: decision, fromStatus: "SUBMITTED", toStatus: decision, comment: text || null },
+          data: { requestId: id, actorId: userId, action: step && targetStatus === "SUBMITTED" ? "STEP_APPROVED" : decision, fromStatus: "SUBMITTED", toStatus: targetStatus, comment: text || null },
         });
+        if (!step || targetStatus !== "SUBMITTED") await notifyRequester(tx, { requestId: id, requesterId: existing.requesterId, actorId: userId, type: decision });
       }
       return result.count;
     });
@@ -206,7 +261,7 @@ function decisionHandler(decision: "APPROVED" | "REJECTED") {
       return res.status(409).json({ error: "This request has already been decided or cannot be decided.", code: "ILLEGAL_TRANSITION" });
     }
 
-    const full = await prisma.purchaseRequest.findUniqueOrThrow({ where: { id }, include: REQUEST_INCLUDE });
+    const full = await prisma.purchaseRequest.findUniqueOrThrow({ where: { id }, include: REQUEST_WITH_STEPS });
     res.json({ request: serializeRequest(full) });
   });
 }
@@ -214,20 +269,179 @@ function decisionHandler(decision: "APPROVED" | "REJECTED") {
 requestRouter.post("/requests/:id/approve", requireAuth, requireRole("APPROVER"), decisionHandler("APPROVED"));
 requestRouter.post("/requests/:id/reject", requireAuth, requireRole("APPROVER"), decisionHandler("REJECTED"));
 
-// F-04: who may read a request (BR-12). The owner; an approver for every request that is not a draft;
-// the administrator for all. Everyone else gets "not found".
-function visibilityWhere(user: { id: number; role: string }) {
-  if (user.role === "ADMIN") return {};
-  if (user.role === "APPROVER") return { OR: [{ requesterId: user.id }, { status: { not: "DRAFT" as const } }] };
-  return { requesterId: user.id };
-}
+// F-06: the owner cancels an eligible request. FR-05, BR-11, BR-12, BR-17, BR-21.
+// The conditional update makes cancellation race-safe with another cancel or a decision.
+requestRouter.post(
+  "/requests/:id/cancel",
+  requireAuth,
+  asyncHandler(async (req: AuthedRequest, res) => {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(404).json(notFound);
+    if (isReadOnly(req)) return res.status(404).json(notFound);
+    const prisma = getPrisma();
+    const userId = req.user!.id;
+    const existing = await prisma.purchaseRequest.findFirst({ where: { id, requesterId: userId } });
+    if (!existing) return res.status(404).json(notFound);
+    if (existing.status !== "DRAFT" && existing.status !== "SUBMITTED") {
+      return res.status(409).json({ error: "This request cannot be cancelled.", code: "ILLEGAL_TRANSITION" });
+    }
+
+    const changed = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "PurchaseRequest" WHERE "id" = ${id} FOR UPDATE`;
+      const locked = await tx.purchaseRequest.findUnique({ where: { id }, select: { status: true, requesterId: true } });
+      if (!locked || locked.status !== existing.status) return 0;
+      const result = await tx.purchaseRequest.updateMany({
+        // Match the status read before the transaction so the history fromStatus
+        // cannot become stale if submit races with cancellation.
+        where: { id, requesterId: userId, status: existing.status },
+        data: { status: "CANCELLED" },
+      });
+      if (result.count === 1) {
+        await tx.requestHistory.create({
+          data: { requestId: id, actorId: userId, action: "CANCELLED", fromStatus: existing.status, toStatus: "CANCELLED" },
+        });
+      }
+      return result.count;
+    });
+    if (changed !== 1) {
+      return res.status(409).json({ error: "This request cannot be cancelled.", code: "ILLEGAL_TRANSITION" });
+    }
+
+    const full = await prisma.purchaseRequest.findUniqueOrThrow({ where: { id }, include: { ...REQUEST_INCLUDE, ...HISTORY_INCLUDE } });
+    res.json({ request: serializeRequest(full) });
+  })
+);
+
+// F-11: an approver returns another user's submitted request for correction.
+// The request becomes a private DRAFT immediately; after the 200 response this approver
+// must use the review queue and can no longer read the request detail (BR-12, BR-26).
+requestRouter.post(
+  "/requests/:id/return",
+  requireAuth,
+  requireRole("APPROVER"),
+  asyncHandler(async (req: AuthedRequest, res) => {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(404).json(notFound);
+    const prisma = getPrisma();
+    const userId = req.user!.id;
+    const existing = await prisma.purchaseRequest.findUnique({ where: { id } });
+    // A caller's own request and another user's draft are not visible to this action.
+    if (!existing || existing.requesterId === userId || existing.status === "DRAFT") return res.status(404).json(notFound);
+    if (existing.status !== "SUBMITTED") {
+      return res.status(409).json({ error: "Only a submitted request can be returned.", code: "ILLEGAL_TRANSITION" });
+    }
+    const configuredStep = await prisma.approvalStep.findFirst({ where: { requestId: id, status: "CURRENT" } });
+    if (configuredStep && configuredStep.approverId !== userId) {
+      return res.status(403).json({ error: "You are not the current approver.", code: "NOT_CURRENT_APPROVER" });
+    }
+    const raw = req.body?.reason;
+    const reason = typeof raw === "string" ? cleanText(raw) : "";
+    if (typeof raw !== "string" || visibleLength(reason) < MIN_REASON_LENGTH || reason.length > MAX_TEXT_LENGTH || reason.includes("\u0000")) {
+      return res.status(422).json({
+        error: "A return reason is required (5 to 500 characters).",
+        code: "VALIDATION_ERROR",
+        fields: { reason: "Use 5 to 500 characters and do not include U+0000." },
+      });
+    }
+
+    const changed = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "PurchaseRequest" WHERE "id" = ${id} FOR UPDATE`;
+      const locked = await tx.purchaseRequest.findUnique({ where: { id }, select: { status: true, requesterId: true } });
+      if (!locked || locked.status !== "SUBMITTED" || locked.requesterId === userId) return 0;
+      const current = await tx.approvalStep.findFirst({ where: { requestId: id, status: "CURRENT" } });
+      if (current && current.approverId !== userId) return 0;
+      const result = await tx.purchaseRequest.updateMany({
+        where: { id, requesterId: { not: userId }, status: "SUBMITTED" },
+        data: { status: "DRAFT", submittedAt: null, decidedAt: null },
+      });
+      if (result.count === 1) {
+        if (current) {
+          await tx.approvalStep.updateMany({ where: { requestId: id }, data: { status: "PLANNED", decidedAt: null, decisionComment: null } });
+        }
+        await tx.requestHistory.create({
+          data: { requestId: id, actorId: userId, action: "RETURNED", fromStatus: "SUBMITTED", toStatus: "DRAFT", comment: reason },
+        });
+        await notifyRequester(tx, { requestId: id, requesterId: existing.requesterId, actorId: userId, type: "RETURNED" });
+      }
+      return result.count;
+    });
+    if (changed !== 1) return res.status(409).json({ error: "This request is no longer submitted.", code: "ILLEGAL_TRANSITION" });
+    const full = await prisma.purchaseRequest.findUniqueOrThrow({ where: { id }, include: { ...REQUEST_INCLUDE, ...HISTORY_INCLUDE } });
+    res.json({ request: serializeRequest(full) });
+  }),
+);
+
+const notReopenable = { error: "Only a rejected request can be reopened.", code: "NOT_REOPENABLE" };
+
+// Lab 7: the owner reopens a REJECTED request as a DRAFT, to correct it and submit it again. The rejection stays
+// in the history. No notification is created. Check order: origin, session (401), owner (404), status (409),
+// then a locked transaction with a conditional update. An administrator only reads (BR-18).
+requestRouter.post(
+  "/requests/:id/reopen",
+  requireAuth,
+  asyncHandler(async (req: AuthedRequest, res) => {
+    const id = parseId(req.params.id);
+    if (id === null || req.user!.role === "ADMIN") return res.status(404).json(notFound);
+    const prisma = getPrisma();
+    const userId = req.user!.id;
+    const existing = await prisma.purchaseRequest.findFirst({ where: { id, requesterId: userId }, select: { status: true } });
+    if (!existing) return res.status(404).json(notFound);
+    if (existing.status !== "REJECTED") return res.status(409).json(notReopenable);
+
+    const changed = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "PurchaseRequest" WHERE "id" = ${id} FOR UPDATE`;
+      const result = await tx.purchaseRequest.updateMany({
+        where: { id, requesterId: userId, status: "REJECTED" },
+        data: { status: "DRAFT", rejectionReason: null, submittedAt: null, decidedAt: null },
+      });
+      if (result.count === 1) {
+        await tx.approvalStep.updateMany({ where: { requestId: id }, data: { status: "PLANNED", decidedAt: null, decisionComment: null } });
+        await tx.requestHistory.create({
+          data: { requestId: id, actorId: userId, action: "REOPENED", fromStatus: "REJECTED", toStatus: "DRAFT" },
+        });
+      }
+      return result.count;
+    });
+    if (changed !== 1) return res.status(409).json(notReopenable);
+
+    const full = await prisma.purchaseRequest.findUniqueOrThrow({ where: { id }, include: { ...REQUEST_WITH_STEPS, ...HISTORY_INCLUDE } });
+    res.json({ request: serializeRequest(full) });
+  })
+);
 
 // F-04: lists. scope=mine (default), scope=review (approvers: submitted requests of others), scope=all (administrator).
 requestRouter.get(
   "/requests",
   requireAuth,
   asyncHandler(async (req: AuthedRequest, res) => {
-    const scope = req.query.scope === undefined ? "mine" : String(req.query.scope);
+    const single = (name: string): { value?: string; repeated: boolean } => {
+      const raw = req.query[name];
+      if (raw === undefined) return { repeated: false };
+      if (Array.isArray(raw)) return { repeated: true };
+      return { value: String(raw), repeated: false };
+    };
+    const scopeParam = single("scope");
+    const statusParam = single("status");
+    const categoryParam = single("category");
+    const qParam = single("q");
+    const scope = scopeParam.value === undefined ? "mine" : scopeParam.value;
+    const repeatedFields: Record<string, string> = {};
+    if (scopeParam.repeated) repeatedFields.scope = "This parameter may be supplied only once.";
+    if (statusParam.repeated) repeatedFields.status = "This parameter may be supplied only once.";
+    if (categoryParam.repeated) repeatedFields.category = "This parameter may be supplied only once.";
+    if (qParam.repeated) repeatedFields.q = "This parameter may be supplied only once.";
+    if (Object.keys(repeatedFields).length > 0) return res.status(422).json(validationError(repeatedFields));
+    const statusValues = ["DRAFT", "SUBMITTED", "APPROVED", "REJECTED", "CANCELLED"] as const;
+    const categoryValues = ["EQUIPMENT", "SOFTWARE", "FURNITURE", "STATIONERY", "OTHER"] as const;
+    const status = statusParam.value === "" ? undefined : statusParam.value;
+    const category = categoryParam.value === "" ? undefined : categoryParam.value;
+    const q = qParam.value?.trim() || undefined;
+    const fields: Record<string, string> = {};
+    if (!["mine", "review", "all"].includes(scope)) fields.scope = "Unknown scope.";
+    if (status !== undefined && !(statusValues as readonly string[]).includes(status)) fields.status = "Unknown status.";
+    if (category !== undefined && !(categoryValues as readonly string[]).includes(category)) fields.category = "Unknown category.";
+    if (q !== undefined && q.length > 100) fields.q = "Search text must be at most 100 characters.";
+    if (Object.keys(fields).length > 0) return res.status(422).json(validationError(fields));
     const user = req.user!;
     let where: object;
     let orderBy: object[];
@@ -245,7 +459,30 @@ requestRouter.get(
     } else {
       return res.status(422).json({ error: "scope must be mine, review or all.", code: "VALIDATION_ERROR", fields: { scope: "Unknown scope." } });
     }
-    const rows = await getPrisma().purchaseRequest.findMany({ where, include: REQUEST_INCLUDE, orderBy: orderBy as any });
+    const conditions: any[] = [where];
+    if (status !== undefined) conditions.push({ status });
+    if (category !== undefined) conditions.push({ category });
+    const prisma = getPrisma();
+    let ids: number[] | undefined;
+    if (q !== undefined) {
+      const candidates = await prisma.purchaseRequest.findMany({ where: { AND: conditions }, select: { id: true } });
+      if (candidates.length === 0) return res.json({ requests: [] });
+      const escaped = q.replace(/\\/g, "\\\\").replace(/%/g, "\\%").replace(/_/g, "\\_");
+      const pattern = `%${escaped}%`;
+      const matches = await prisma.$queryRaw<{ id: number }[]>`
+        SELECT "id" FROM "PurchaseRequest"
+        WHERE "id" IN (${Prisma.join(candidates.map((candidate) => candidate.id))})
+          AND (
+            COALESCE("requestNumber", '') ILIKE ${pattern} ESCAPE '\\'
+            OR COALESCE("itemName", '') ILIKE ${pattern} ESCAPE '\\'
+            OR COALESCE("description", '') ILIKE ${pattern} ESCAPE '\\'
+            OR COALESCE("reason", '') ILIKE ${pattern} ESCAPE '\\'
+          )`;
+      ids = matches.map((match) => match.id);
+      if (ids.length === 0) return res.json({ requests: [] });
+    }
+    const filters = { AND: [...conditions, ...(ids ? [{ id: { in: ids } }] : [])] };
+    const rows = await prisma.purchaseRequest.findMany({ where: filters, include: REQUEST_INCLUDE, orderBy: orderBy as any });
     res.json({
       requests: rows.map((r) => {
         const s = serializeRequest(r);
@@ -275,10 +512,12 @@ requestRouter.get(
     if (id === null) return res.status(404).json(notFound);
     const row = await getPrisma().purchaseRequest.findFirst({
       where: { id, ...visibilityWhere(req.user!) },
-      include: { ...REQUEST_INCLUDE, ...HISTORY_INCLUDE },
+      include: { ...REQUEST_WITH_STEPS, ...HISTORY_INCLUDE },
     });
     if (!row) return res.status(404).json(notFound);
-    res.json({ request: serializeRequest(row) });
+    // F-14: only the detail of a draft says how many approval steps its amount needs.
+    const needed = row.status === "DRAFT" ? { requiredApprovalSteps: requiredApprovalSteps(row.totalSatang) } : {};
+    res.json({ request: { ...serializeRequest(row), ...needed } });
   })
 );
 

@@ -1,0 +1,372 @@
+
+ RUN  v2.1.9 /Users/aphisamai/Downloads/buyflow-lab7/server
+
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-01 / L7-01: the owner reopens a rejected request and receives 200 with DRAFT
+   → expected 404 to be 200 // Object.is equality
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-01 / L7-01: an approver reopens their own rejected request
+   → expected undefined to be 'DRAFT' // Object.is equality
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-02 / L7-02: only the owner may reopen; every refusal changes nothing
+   → expected 404 to be 401 // Object.is equality
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-02 / L7-02: an owner who is now an administrator cannot reopen (BR-18) 475ms
+   → expected 404 to be 200 // Object.is equality
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-03 / L7-03: unknown and hidden requests are 404 and other statuses are 409 NOT_REOPENABLE
+   → expected undefined to be 'NOT_FOUND' // Object.is equality
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-03 / L7-03: after a reopen an approver loses every view of the request until it is submitted again
+   → expected 404 to be 200 // Object.is equality
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-04 / L7-04: a reopen clears the active decision fields and resets every approval step
+   → expected 404 to be 200 // Object.is equality
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-05 / L7-05: the rejection history stays and exactly one REOPENED row is added, without a notification
+   → expected 404 to be 200 // Object.is equality
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-05 / L7-05: when the history row cannot be written, the whole reopen is rolled back
+   → expected 404 to be 500 // Object.is equality
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-06 / L7-06: the owner edits the reopened draft, changes attachments, submits and gets it approved
+   → expected 404 to be 200 // Object.is equality
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-06 / L7-06: a saved chain starts again at step 1, and a request can be rejected and reopened again
+   → expected 404 to be 200 // Object.is equality
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-07 / L7-07: a new submit checks the required fields again
+   → expected 404 to be 200 // Object.is equality
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-07 / L7-07: a new submit applies the current amount rule (BR-42 boundary)
+   → expected 404 to be 200 // Object.is equality
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-07 / L7-07: a new submit checks the saved approvers again
+   → expected 404 to be 200 // Object.is equality
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-08 / L7-08: two reopens that both passed the first check give one 200 and one 409 5255ms
+   → expected +0 to be 2 // Object.is equality
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-08 / L7-08: five rounds of simultaneous reopens each make one transition
+   → expected [ 404, 404 ] to deeply equal [ 200, 409 ]
+ × tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-10 / L7-10: dashboard and report counts move to Draft and leave the approver's scope until resubmit
+   → expected 404 to be 200 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-01 / L7-01: the owner reopens a rejected request and receives 200 with DRAFT
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/lab7/reopen.test.ts:80:29
+     78|     const row = await createRejected();
+     79|     const response = await reopen(owner, row.id);
+     80|     expect(response.status).toBe(200);
+       |                             ^
+     81|     expect(response.body.request).toMatchObject({ id: row.id, requestN…
+     82|     expect((await snapshot(row.id)).request.status).toBe("DRAFT");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯
+
+ FAIL  tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-01 / L7-01: an approver reopens their own rejected request
+AssertionError: expected undefined to be 'DRAFT' // Object.is equality
+
+- Expected: 
+"DRAFT"
+
++ Received: 
+undefined
+
+ ❯ tests/lab7/reopen.test.ts:90:70
+     88|     expect((await submit(approver2, draft.id)).status).toBe(200);
+     89|     expect((await reject(approver1, draft.id, "Not this quarter")).sta…
+     90|     expect((await reopen(approver2, draft.id)).body.request?.status).t…
+       |                                                                      ^
+     91|   });
+     92| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/17]⎯
+
+ FAIL  tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-02 / L7-02: only the owner may reopen; every refusal changes nothing
+AssertionError: expected 404 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 404
+
+ ❯ tests/lab7/reopen.test.ts:98:30
+     96| 
+     97|     const anonymous = await request(app).post(`/api/requests/${row.id}…
+     98|     expect(anonymous.status).toBe(401);
+       |                              ^
+     99|     const foreign = await owner.post(`/api/requests/${row.id}/reopen`)…
+    100|     expect(foreign.status).toBe(403);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/17]⎯
+
+ FAIL  tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-02 / L7-02: an owner who is now an administrator cannot reopen (BR-18)
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/lab7/reopen.test.ts:124:53
+    122|       await getPrisma().user.update({ where: { id: ids.promoted }, dat…
+    123|     }
+    124|     expect((await reopen(promoted, row.id)).status).toBe(200);
+       |                                                     ^
+    125|   });
+    126| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/17]⎯
+
+ FAIL  tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-03 / L7-03: unknown and hidden requests are 404 and other statuses are 409 NOT_REOPENABLE
+AssertionError: expected undefined to be 'NOT_FOUND' // Object.is equality
+
+- Expected: 
+"NOT_FOUND"
+
++ Received: 
+undefined
+
+ ❯ tests/lab7/reopen.test.ts:132:34
+    130|       const response = await reopen(owner, id);
+    131|       expect(response.status).toBe(404);
+    132|       expect(response.body.code).toBe("NOT_FOUND");
+       |                                  ^
+    133|     }
+    134| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/17]⎯
+
+ FAIL  tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-03 / L7-03: after a reopen an approver loses every view of the request until it is submitted again
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/lab7/reopen.test.ts:157:50
+    155|     for (const path of paths) expect((await approver1.get(`/api/reques…
+    156| 
+    157|     expect((await reopen(owner, row.id)).status).toBe(200);
+       |                                                  ^
+    158|     for (const path of paths) expect((await approver1.get(`/api/reques…
+    159|     for (const path of paths) expect((await owner.get(`/api/requests/$…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/17]⎯
+
+ FAIL  tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-04 / L7-04: a reopen clears the active decision fields and resets every approval step
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/lab7/reopen.test.ts:177:29
+    175| 
+    176|     const response = await reopen(owner, row.id);
+    177|     expect(response.status).toBe(200);
+       |                             ^
+    178|     expect(response.body.request).toMatchObject({ status: "DRAFT", rej…
+    179|     const after = await snapshot(row.id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/17]⎯
+
+ FAIL  tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-05 / L7-05: the rejection history stays and exactly one REOPENED row is added, without a notification
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/lab7/reopen.test.ts:193:50
+    191|     const row = await createRejectedAfterTwoSteps();
+    192|     const before = await snapshot(row.id);
+    193|     expect((await reopen(owner, row.id)).status).toBe(200);
+       |                                                  ^
+    194|     const after = await snapshot(row.id);
+    195|     expect(after.history.slice(0, before.history.length)).toEqual(befo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯
+
+ FAIL  tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-05 / L7-05: when the history row cannot be written, the whole reopen is rolled back
+AssertionError: expected 404 to be 500 // Object.is equality
+
+- Expected
++ Received
+
+- 500
++ 404
+
+ ❯ tests/lab7/reopen.test.ts:222:52
+    220|     const log = vi.spyOn(console, "error").mockImplementation(() => {}…
+    221|     try {
+    222|       expect((await reopen(owner, row.id)).status).toBe(500);
+       |                                                    ^
+    223|     } finally {
+    224|       failure.mockRestore();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯
+
+ FAIL  tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-06 / L7-06: the owner edits the reopened draft, changes attachments, submits and gets it approved
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/lab7/reopen.test.ts:238:50
+    236|     expect((await submit(owner, row.id)).status).toBe(409);
+    237| 
+    238|     expect((await reopen(owner, row.id)).status).toBe(200);
+       |                                                  ^
+    239|     const added = await upload();
+    240|     expect(added.status).toBe(201);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/17]⎯
+
+ FAIL  tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-06 / L7-06: a saved chain starts again at step 1, and a request can be rejected and reopened again
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/lab7/reopen.test.ts:254:50
+    252|   it("L7-TEST-06 / L7-06: a saved chain starts again at step 1, and a …
+    253|     const row = await createRejectedAfterTwoSteps();
+    254|     expect((await reopen(owner, row.id)).status).toBe(200);
+       |                                                  ^
+    255|     expect((await submit(owner, row.id)).status).toBe(200);
+    256|     expect((await snapshot(row.id)).steps.map((s) => s.status)).toEqua…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/17]⎯
+
+ FAIL  tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-07 / L7-07: a new submit checks the required fields again
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/lab7/reopen.test.ts:265:50
+    263|   it("L7-TEST-07 / L7-07: a new submit checks the required fields agai…
+    264|     const row = await createRejected();
+    265|     expect((await reopen(owner, row.id)).status).toBe(200);
+       |                                                  ^
+    266|     expect((await owner.patch(`/api/requests/${row.id}`).set("Origin",…
+    267|     const response = await submit(owner, row.id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/17]⎯
+
+ FAIL  tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-07 / L7-07: a new submit applies the current amount rule (BR-42 boundary)
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/lab7/reopen.test.ts:275:50
+    273|   it("L7-TEST-07 / L7-07: a new submit applies the current amount rule…
+    274|     const row = await createRejected();
+    275|     expect((await reopen(owner, row.id)).status).toBe(200);
+       |                                                  ^
+    276|     const price = (unitPrice: number) => owner.patch(`/api/requests/${…
+    277|     expect((await price(10000.01)).status).toBe(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/17]⎯
+
+ FAIL  tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-07 / L7-07: a new submit checks the saved approvers again
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/lab7/reopen.test.ts:287:50
+    285|   it("L7-TEST-07 / L7-07: a new submit checks the saved approvers agai…
+    286|     const row = await createRejectedAfterTwoSteps();
+    287|     expect((await reopen(owner, row.id)).status).toBe(200);
+       |                                                  ^
+    288|     await getPrisma().user.update({ where: { id: ids.approver2 }, data…
+    289|     const response = await submit(owner, row.id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/17]⎯
+
+ FAIL  tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-08 / L7-08: two reopens that both passed the first check give one 200 and one 409
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ tests/lab7/reopen.test.ts:323:21
+    321|     await holder;
+    322|     const results = await Promise.all([first, second]);
+    323|     expect(waiting).toBe(2);
+       |                     ^
+    324|     expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    325|     expect(results.find((r) => r.status === 409)!.body.code).toBe("NOT…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/17]⎯
+
+ FAIL  tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-08 / L7-08: five rounds of simultaneous reopens each make one transition
+AssertionError: expected [ 404, 404 ] to deeply equal [ 200, 409 ]
+
+- Expected
++ Received
+
+  Array [
+-   200,
+-   409,
++   404,
++   404,
+  ]
+
+ ❯ tests/lab7/reopen.test.ts:333:51
+    331|       const row = await createRejected();
+    332|       const results = await Promise.all([reopen(owner, row.id), reopen…
+    333|       expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+       |                                                   ^
+    334|       expect(results.find((r) => r.status === 409)!.body.code).toBe("N…
+    335|       const after = await snapshot(row.id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/17]⎯
+
+ FAIL  tests/lab7/reopen.test.ts > Lab 7: reopen a rejected request > L7-TEST-10 / L7-10: dashboard and report counts move to Draft and leave the approver's scope until resubmit
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/lab7/reopen.test.ts:359:50
+    357|     expect(await noticed()).toBe(true);
+    358| 
+    359|     expect((await reopen(owner, row.id)).status).toBe(200);
+       |                                                  ^
+    360|     const ownerAfter = await dashboard(owner);
+    361|     expect(ownerAfter.counts.REJECTED).toBe(ownerBefore.counts.REJECTE…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/17]⎯
+
+ Test Files  1 failed (1)
+      Tests  17 failed (17)
+   Start at  00:11:48
+   Duration  11.78s (transform 128ms, setup 0ms, collect 304ms, tests 11.27s, environment 0ms, prepare 52ms)
+

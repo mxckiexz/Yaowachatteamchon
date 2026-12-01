@@ -1,9 +1,11 @@
-// BR-01, BR-08: the only legal status changes in Sprint 1. CANCELLED is reached in Sprint 2.
+// F-11 revises F-03 AC-31/TEST-46: a submitted request may be returned to DRAFT.
 const ALLOWED: Record<string, string[]> = {
   DRAFT: ["SUBMITTED"],
-  SUBMITTED: ["APPROVED", "REJECTED"],
+  SUBMITTED: ["APPROVED", "REJECTED", "DRAFT"],
   APPROVED: [],
-  REJECTED: [],
+  // Lab 7: the owner may reopen a rejected request. The route checks that the status is REJECTED itself,
+  // because SUBMITTED may also go to DRAFT (F-11).
+  REJECTED: ["DRAFT"],
   CANCELLED: [],
 };
 

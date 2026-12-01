@@ -1,0 +1,170 @@
+
+> purchaseflow-server@1.0.0 prisma:seed
+> tsx --env-file-if-exists=.env prisma/seed.ts
+
+Seeded demo accounts.
+
+Running 4 tests using 1 worker
+
+(node:93670) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chromium] › e2e/requests/reopen.spec.ts:22:5 › L7-TEST-09 / L7-09: only the owner of a rejected request sees the reopen action (9.8s)
+(node:93685) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [chromium] › e2e/requests/reopen.spec.ts:46:5 › L7-TEST-09 / L7-09: loading, error, success announcement and focus, by keyboard (30.3s)
+(node:93708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 [chromium] › e2e/requests/reopen.spec.ts:86:5 › L7-TEST-09 / L7-09: a request that is no longer rejected shows the server message (8.0s)
+(node:93715) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  4 [chromium] › e2e/requests/reopen.spec.ts:98:5 › L7-TEST-11 / L7-11: rejected and reopened pages fit 375, 768 and 1280 px and pass axe (7.7s)
+
+
+  1) [chromium] › e2e/requests/reopen.spec.ts:22:5 › L7-TEST-09 / L7-09: only the owner of a rejected request sees the reopen action 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Reopen request' }).getByRole('button', { name: 'Reopen request' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Reopen request' }).getByRole('button', { name: 'Reopen request' }) with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Reopen request' }).getByRole('button', { name: 'Reopen request' })
+
+
+      34 |   await loginAs(page, ACCOUNTS.requester);
+      35 |   await page.goto(`/requests/${id}`);
+    > 36 |   await expect(reopenSection(page).getByRole("button", { name: "Reopen request" })).toBeVisible();
+         |                                                                                     ^
+      37 |
+      38 |   const other = await createDraftViaUi(page, uniqueName("Reopen not offered"));
+      39 |   await expect(reopenSection(page)).toHaveCount(0);
+        at /Users/aphisamai/Downloads/buyflow-lab7/e2e/requests/reopen.spec.ts:36:85
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-reopen-L7-TEST-09-f554e-uest-sees-the-reopen-action-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/requests-reopen-L7-TEST-09-f554e-uest-sees-the-reopen-action-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/requests-reopen-L7-TEST-09-f554e-uest-sees-the-reopen-action-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/requests-reopen-L7-TEST-09-f554e-uest-sees-the-reopen-action-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e/requests/reopen.spec.ts:46:5 › L7-TEST-09 / L7-09: loading, error, success announcement and focus, by keyboard 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.focus: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('region', { name: 'Reopen request' }).getByRole('button', { name: /Reopen/ })
+
+
+      57 |     await route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: "Something went wrong." }) });
+      58 |   });
+    > 59 |   await button.focus();
+         |                ^
+      60 |   await page.keyboard.press("Enter");
+      61 |   await expect(button).toBeDisabled();
+      62 |   await expect(button).toHaveText("Reopening...");
+        at /Users/aphisamai/Downloads/buyflow-lab7/e2e/requests/reopen.spec.ts:59:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-reopen-L7-TEST-09-d9bd3-ement-and-focus-by-keyboard-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/requests-reopen-L7-TEST-09-d9bd3-ement-and-focus-by-keyboard-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/requests-reopen-L7-TEST-09-d9bd3-ement-and-focus-by-keyboard-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/requests-reopen-L7-TEST-09-d9bd3-ement-and-focus-by-keyboard-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium] › e2e/requests/reopen.spec.ts:86:5 › L7-TEST-09 / L7-09: a request that is no longer rejected shows the server message 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Reopen request' }).getByRole('button', { name: 'Reopen request' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Reopen request' }).getByRole('button', { name: 'Reopen request' }) with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Reopen request' }).getByRole('button', { name: 'Reopen request' })
+
+
+      88 |   await loginAs(page, ACCOUNTS.requester);
+      89 |   await page.goto(`/requests/${id}`);
+    > 90 |   await expect(reopenSection(page).getByRole("button", { name: "Reopen request" })).toBeVisible();
+         |                                                                                     ^
+      91 |   // A second tab reopens first.
+      92 |   const response = await context.request.post(`/api/requests/${id}/reopen`, { headers: { Origin: ORIGIN }, data: {} });
+      93 |   expect(response.status()).toBe(200);
+        at /Users/aphisamai/Downloads/buyflow-lab7/e2e/requests/reopen.spec.ts:90:85
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-reopen-L7-TEST-09-f0f60-ed-shows-the-server-message-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/requests-reopen-L7-TEST-09-f0f60-ed-shows-the-server-message-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/requests-reopen-L7-TEST-09-f0f60-ed-shows-the-server-message-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/requests-reopen-L7-TEST-09-f0f60-ed-shows-the-server-message-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chromium] › e2e/requests/reopen.spec.ts:98:5 › L7-TEST-11 / L7-11: rejected and reopened pages fit 375, 768 and 1280 px and pass axe 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Reopen request' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Reopen request' }) with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Reopen request' })
+
+
+      110 |   }
+      111 |
+    > 112 |   await expect(reopenSection(page)).toBeVisible();
+          |                                     ^
+      113 |   await check();
+      114 |   await reopenSection(page).getByRole("button", { name: "Reopen request" }).click();
+      115 |   await expect(page.getByTestId("status-badge")).toHaveText("Draft");
+        at /Users/aphisamai/Downloads/buyflow-lab7/e2e/requests/reopen.spec.ts:112:37
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-reopen-L7-TEST-11-779a5-68-and-1280-px-and-pass-axe-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/requests-reopen-L7-TEST-11-779a5-68-and-1280-px-and-pass-axe-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/requests-reopen-L7-TEST-11-779a5-68-and-1280-px-and-pass-axe-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/requests-reopen-L7-TEST-11-779a5-68-and-1280-px-and-pass-axe-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    [chromium] › e2e/requests/reopen.spec.ts:22:5 › L7-TEST-09 / L7-09: only the owner of a rejected request sees the reopen action 
+    [chromium] › e2e/requests/reopen.spec.ts:46:5 › L7-TEST-09 / L7-09: loading, error, success announcement and focus, by keyboard 
+    [chromium] › e2e/requests/reopen.spec.ts:86:5 › L7-TEST-09 / L7-09: a request that is no longer rejected shows the server message 
+    [chromium] › e2e/requests/reopen.spec.ts:98:5 › L7-TEST-11 / L7-11: rejected and reopened pages fit 375, 768 and 1280 px and pass axe 

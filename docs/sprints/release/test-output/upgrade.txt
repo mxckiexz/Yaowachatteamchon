@@ -1,0 +1,39 @@
+# before the new migrations
+PR-2026-9001|DRAFT|1|100050|Old reason
+PR-2026-9002|SUBMITTED|2|200100|Old reason
+PR-2026-9003|APPROVED|3|300150|Old reason
+3
+2
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "bf_upgrade", schema "public" at "localhost:5432"
+
+7 migrations found in prisma/migrations
+
+Applying migration `20261127112744_add_attachment`
+Applying migration `20261127155142_add_comment`
+Applying migration `20261128100000_add_returned_history`
+Applying migration `20261128103000_add_notification`
+Applying migration `20261128120000_add_approval_steps`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261127112744_add_attachment/
+    └─ migration.sql
+  └─ 20261127155142_add_comment/
+    └─ migration.sql
+  └─ 20261128100000_add_returned_history/
+    └─ migration.sql
+  └─ 20261128103000_add_notification/
+    └─ migration.sql
+  └─ 20261128120000_add_approval_steps/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+# after the new migrations
+PR-2026-9001|DRAFT|1|100050|Old reason
+PR-2026-9002|SUBMITTED|2|200100|Old reason
+PR-2026-9003|APPROVED|3|300150|Old reason
+3
+2
