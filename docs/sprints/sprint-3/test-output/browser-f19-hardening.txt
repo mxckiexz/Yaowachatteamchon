@@ -2,6 +2,6 @@ Seeded demo accounts.
 
 Running 1 test using 1 worker
 
-  ok 1 [chromium] › e2e\quality\f19-hardening.spec.ts:7:5 › F19-TEST-01: the administrator users screen is usable at the supported widths (4.4s)
+  ok 1 [chromium] › e2e\quality\f19-hardening.spec.ts:7:5 › TEST-404 / AC-404 / F19-TEST-01: the administrator users screen is usable at the supported widths (6.0s)
 
-  1 passed (12.7s)
+  1 passed (14.4s)
