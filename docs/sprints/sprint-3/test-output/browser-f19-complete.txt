@@ -1,0 +1,9 @@
+Seeded demo accounts.
+
+Running 3 tests using 1 worker
+
+  ok 1 [chromium] › e2e\quality\f19-complete.spec.ts:8:5 › TEST-405 / AC-405: Departments is responsive and accessible at supported widths (4.8s)
+  ok 2 [chromium] › e2e\quality\f19-complete.spec.ts:22:5 › TEST-406 / AC-406 and TEST-407 / AC-407: keyboard actions restore focus and announce results (2.0s)
+  ok 3 [chromium] › e2e\quality\f19-hardening.spec.ts:7:5 › TEST-404 / AC-404 / F19-TEST-01: the administrator users screen is usable at the supported widths (3.9s)
+
+  3 passed (20.4s)
