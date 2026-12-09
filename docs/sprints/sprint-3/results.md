@@ -39,7 +39,7 @@ The F-15 tests were written after the implementation, then run as a targeted reg
 
 ## F-19 Accessibility and responsive hardening
 
-The first hardening check is `F19-TEST-01` in `e2e/quality/f19-hardening.spec.ts`, mapped to AC-404 in the F-19 contract. It exercises the administrator Users page at 375, 768 and 1280 pixels, waits for the user rows, checks that the document does not overflow horizontally, and rejects serious or critical axe-core findings. The targeted run passed at commit `cbfaaa7`; unchanged output is stored in `test-output/browser-f19-hardening.txt`. The test was added after the page implementation and is not test-first red/green evidence. Departments, keyboard/focus checks and screenshots remain open under AC-405 to AC-408; F-19 is not reported complete yet.
+The first hardening check is `F19-TEST-01` in `e2e/quality/f19-hardening.spec.ts`, mapped to AC-404 in the F-19 contract. It exercises the administrator Users page at 375, 768 and 1280 pixels, waits for the user rows, checks that the document does not overflow horizontally, and rejects serious or critical axe-core findings. The targeted run passed at commit `7ab16cf`; unchanged output is stored in `test-output/browser-f19-hardening.txt`. The test was added after the page implementation and is not test-first red/green evidence. Departments, keyboard/focus checks and screenshots remain open under AC-405 to AC-408; F-19 is not reported complete yet.
 
 ## F-17 Reports and export
 
