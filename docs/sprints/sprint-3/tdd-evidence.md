@@ -26,7 +26,7 @@ Unchanged terminal output is stored in `test-output/server-f15-vitest.txt`, `tes
 
 ## F-19 Accessibility and responsive hardening
 
-The targeted browser checks `TEST-404` to `TEST-408` (AC-404 to AC-408) are stored in `e2e/quality/f19-hardening.spec.ts` and `e2e/quality/f19-complete.spec.ts`. They check the Users and Departments pages at 375, 768 and 1280 pixels for horizontal overflow and serious or critical axe-core violations, after waiting for the rows to load, verify keyboard focus restoration and announcements, and capture representative screenshots. The unchanged green output is `test-output/browser-f19-complete.txt` (4 passed at `e354098`); screenshots are stored under `evidence/f19/`. The tests were written after the page implementation, so no red run is claimed. Only final full-suite/deployed-service evidence (AC-409) remains open.
+The targeted browser checks `TEST-404` to `TEST-408` (AC-404 to AC-408) are stored in `e2e/quality/f19-hardening.spec.ts` and `e2e/quality/f19-complete.spec.ts`. They check the Users and Departments pages at 375, 768 and 1280 pixels for horizontal overflow and serious or critical axe-core violations, after waiting for the rows to load, verify keyboard focus restoration and announcements, and capture representative screenshots. The unchanged green output is `test-output/browser-f19-complete.txt` (5 passed at `31ccc4f`); screenshots are stored under `evidence/f19/`. The tests were written after the page implementation, so no red run is claimed. Only final full-suite/deployed-service evidence (AC-409) remains open.
 
 ## F-14 Approval by amount
 
