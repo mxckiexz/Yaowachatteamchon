@@ -37,6 +37,10 @@ Raw targeted server output: `test-output/server-f15-vitest.txt`; raw browser out
 
 The F-15 tests were written after the implementation, then run as a targeted regression suite. The targeted red server run against staging failed for all feature-specific cases, while the unchanged migration baseline check passed. TEST-398 now has a lock-removal check: with the assignment-side department lock temporarily removed, `tdd/F-15-lock-red.txt` records the expected failure because a user is left in an inactive department. The migration evidence is a snapshot on an already-migrated database (`prisma migrate deploy` reported no pending migrations), so it does not prove applying the F-15 migration; a clean staging-schema migration run remains pending. Remaining coverage gaps are recorded here: TEST-396 needs a WAITING step and a protected change that includes `departmentId`; TEST-397 still lacks notification comparison; TEST-389 needs a real migration; and TEST-399 to TEST-403 need requester access, loading/empty/retry, keyboard edit/cancel/assignment, request-count double-click and Users-page responsive/axe coverage.
 
+## F-19 Accessibility and responsive hardening
+
+The first hardening check is `F19-TEST-01` in `e2e/quality/f19-hardening.spec.ts`, mapped to AC-404 in the F-19 contract. It exercises the administrator Users page at 375, 768 and 1280 pixels, waits for the user rows, checks that the document does not overflow horizontally, and rejects serious or critical axe-core findings. The targeted run passed at commit `7ab16cf`; unchanged output is stored in `test-output/browser-f19-hardening.txt`. The test was added after the page implementation and is not test-first red/green evidence. Departments, keyboard/focus checks and screenshots remain open under AC-405 to AC-408; F-19 is not reported complete yet.
+
 ## F-17 Reports and export
 
 Implementation commit: `fde6754`. Contract: `F-17-reports-and-export.md` v1.1. Run date: 29 November 2026, on a local PostgreSQL database.

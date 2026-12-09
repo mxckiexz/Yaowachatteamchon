@@ -24,6 +24,10 @@ The server tests `server/tests/f15/departments.test.ts` and browser tests `e2e/r
 
 Unchanged terminal output is stored in `test-output/server-f15-vitest.txt`, `test-output/browser-f15-playwright.txt`, `test-output/server-f15-full-vitest.txt`, `test-output/client-f15-full-vitest.txt` and `test-output/browser-f15-full-playwright.txt`. `tdd/F-15-lock-red.txt` is the temporary lock-removal run: TEST-398 failed because it observed an inactive assigned department. The migration snapshot is stored in `test-output/migration-f15-existing-data.txt`; it is not a valid migration-application check.
 
+## F-19 Accessibility and responsive hardening
+
+The targeted browser check `F19-TEST-01` (AC-404) is stored in `e2e/quality/f19-hardening.spec.ts`. It checks the administrator Users page at 375, 768 and 1280 pixels for horizontal overflow and serious or critical axe-core violations, after waiting for the user rows to load. The unchanged green output is `test-output/browser-f19-hardening.txt` (1 passed at `7ab16cf`). The test was written after the page implementation, so no red run is claimed. AC-405 to AC-408 and the final full-suite/deployed-service evidence remain open.
+
 ## F-14 Approval by amount
 
 TEST-352 to TEST-367 were written from the contract before the feature code and run against the code without it (the files of `staging` after #80, run on `ac2cbb1`). Server: 11 of 14 test cases failed (`tdd/F-14-red-server.txt`). TEST-353, TEST-356 and TEST-361 passed already, because they check behaviour that must not change. Browser: 3 of 3 failed (`tdd/F-14-red-browser.txt`). TEST-360 has two cases: timed rounds, as in the contract, and a case that holds the row lock while it changes the amount or the chain. Then the feature was written; all 14 server cases and the 3 browser cases passed in their first run, and the test files did not change after the red run. Green output of the whole suites is in `test-output/`.
