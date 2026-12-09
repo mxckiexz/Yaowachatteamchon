@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import path from "node:path";
 import { ACCOUNTS, loginAs } from "../helpers/accounts";
 import { uniqueName } from "../helpers/requests";
 
@@ -49,5 +50,20 @@ test("TEST-406 / AC-406 and TEST-407 / AC-407: keyboard actions restore focus an
   await role.selectOption(originalRole);
   await expect(page.getByRole("status")).toHaveText(/Nattapong updated\./);
   await expect(role).toBeFocused();
+});
+
+test("TEST-408 / AC-408: representative Users and Departments screenshots are captured", async ({ page }) => {
+  await loginAs(page, ACCOUNTS.admin);
+  const evidenceDir = path.join(process.cwd(), "docs", "sprints", "sprint-3", "evidence", "f19");
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/admin/users");
+  await expect(page.locator("tbody tr").first()).toBeVisible();
+  await page.screenshot({ path: path.join(evidenceDir, "users-375.png"), fullPage: true });
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/admin/departments");
+  await expect(page.locator("tbody tr").first()).toBeVisible();
+  await page.screenshot({ path: path.join(evidenceDir, "departments-1280.png"), fullPage: true });
 });
 

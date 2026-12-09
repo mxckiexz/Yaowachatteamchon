@@ -1,0 +1,7 @@
+Seeded demo accounts.
+
+Running 1 test using 1 worker
+
+  ok 1 [chromium] › e2e\quality\f19-complete.spec.ts:55:5 › TEST-408 / AC-408: representative Users and Departments screenshots are captured (2.1s)
+
+  1 passed (10.6s)
