@@ -56,7 +56,7 @@ The local checks do not prove that the deployed service is healthy or that the r
 
 ## F-18 Audit log
 
-F-18 is contract-only in this branch. The contract is `F-18-audit-log.md` v1.0 with AC-419 to AC-433 and TEST-419 to TEST-433. No application code, migration or tests have been added; implementation and all evidence remain pending contract review.
+F-18 is contract-only in this branch. The contract is `F-18-audit-log.md` v1.1 with AC-419 to AC-432 and TEST-419 to TEST-432. No application code, migration or tests have been added; implementation and all evidence remain pending contract review.
 
 ## F-17 Reports and export
 

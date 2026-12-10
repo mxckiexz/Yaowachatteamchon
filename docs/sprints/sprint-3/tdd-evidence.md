@@ -36,7 +36,7 @@ The public deployment, migration job on the deployment database, Cloud Run revis
 
 ## F-18 Audit log
 
-F-18 is contract-only at this stage. The contract defines AC-419 to AC-433 and TEST-419 to TEST-433; no implementation or test run is claimed until the contract is reviewed and approved.
+F-18 is contract-only at this stage. The contract defines AC-419 to AC-432 and TEST-419 to TEST-432; no implementation or test run is claimed until the contract is reviewed and approved.
 
 ## F-14 Approval by amount
 
