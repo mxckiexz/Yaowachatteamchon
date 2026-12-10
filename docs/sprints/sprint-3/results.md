@@ -41,6 +41,19 @@ The F-15 tests were written after the implementation, then run as a targeted reg
 
 The targeted hardening checks are `TEST-404` to `TEST-408` in `e2e/quality/f19-hardening.spec.ts` and `e2e/quality/f19-complete.spec.ts`, mapped to AC-404 to AC-408 in the F-19 contract. They exercise the administrator Users and Departments pages at 375, 768 and 1280 pixels, wait for the data rows, check that the document does not overflow horizontally, reject serious or critical axe-core findings, verify keyboard focus restoration and announcements, and capture representative screenshots. Screenshots are stored in `evidence/f19/users-375.png`, `evidence/f19/users-375-actions.png`, `evidence/f19/users-success.png`, `evidence/f19/departments-1280.png` and `evidence/f19/departments-error.png`. The final targeted run passed 5 tests at commit `6205255`; unchanged output is stored in `test-output/browser-f19-complete.txt`. A separate screenshot-enabled run passed 4 tests and refreshed the evidence files. The test reuses the fixed `F19TEST` department and restores its name, but leaves that seeded row in the database after the run. These tests cover AC-404 to AC-408: department create/edit/cancel uses keyboard interaction and restores focus; the user role and department selects use a focused value change and verify focus restoration after the change, rather than claiming keyboard selection; validation and action-error alerts, and success/error screenshots are also covered. They were added after the page implementation and are not test-first red/green evidence. Final full-suite/deployed-service evidence remains open under AC-409; F-19 is not reported complete yet.
 
+## F-20 Deployment preparation and release verification
+
+The F-20 contract is `F-20-deployment-preparation.md`. The deployment implementation is inherited from Lab 5; this work verifies the scripts and records release evidence without claiming a production deployment before it happens.
+
+| Check | Result | Evidence | Commit |
+|---|---|---|---|
+| AC-410 / TEST-410 | Passed locally: deployment shell syntax, deploy stub tests and release stub tests | `test-output/f20-deploy-tests.txt` | `ee7d173` |
+| AC-411 / TEST-411 | Passed locally: production Docker image built successfully | `test-output/f20-docker-build.txt` | `ee7d173` |
+| AC-413 / TEST-413 | Passed locally: smoke-test unit suite, 8 tests; optional sign-in cases were skipped because shared smoke credentials were not configured | `test-output/f20-smoke-tests.txt` | `ee7d173` |
+| AC-412, AC-414 to AC-418 | Pending release: migration job, Cloud Run revision, public `/api/version`, partner UAT, release record and final PDF/video consistency | Not yet available | — |
+
+The local checks do not prove that the deployed service is healthy or that the running revision matches the release. Those checks must be completed after the reviewed release pull request is merged into `main`. No secret, password, token or connection string is stored in the evidence.
+
 ## F-17 Reports and export
 
 Implementation commit: `fde6754`. Contract: `F-17-reports-and-export.md` v1.1. Run date: 29 November 2026, on a local PostgreSQL database.
