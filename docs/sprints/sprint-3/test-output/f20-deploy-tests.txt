@@ -1,3 +1,8 @@
+# Command: bash -n deploy/deploy.sh deploy/release.sh; bash deploy/tests/test_deploy_stub.sh; bash deploy/tests/test_release_stub.sh
+# Commit: ee7d173
+# Date: 2026-12-10 12:48:48 ICT
+# OS: Windows 11 Home, Git Bash (LF-normalized copy; CI uses the repository LF files)
+# deploy/tests/test_deploy_stub.sh
 PASS: dry run is the default and calls neither gcloud nor docker
 PASS: real run with --demo builds for amd64, migrates first, deploys, then sets CLIENT_ORIGIN and APP_COMMIT
 PASS: without --demo only the administrator secret is given to the job
@@ -6,6 +11,7 @@ PASS: refuses a branch other than main before any call
 PASS: refuses any project other than the course project
 PASS: never creates Cloud SQL, secrets, service accounts, repositories or IAM bindings
 PASS: warns with the fix command when status.url differs from the portal URL, silent when equal
+# deploy/tests/test_release_stub.sh
 Service URL: https://demo.example.test
 PASS normal release uses digest and waits for migration
 Rollback: reuse existing image; skip tests, build, migration and seed.

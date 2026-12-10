@@ -34,3 +34,4 @@ Linked requirements: NFR-11 and R-04. Depends on the reviewed implementation in 
 - AC-416 and AC-417 include the public URL, deployed revision and `/api/version` response, with any unavailable account or UAT limitation stated honestly.
 - AC-418 is checked against the submitted PDF/video and the repository for secrets.
 - If deployment or UAT is unavailable, the corresponding criterion remains `pending` or `not ready`; it is not marked passed from a local Docker run.
+- The current local evidence covers only the AC-411 image build, not starting the container or calling its health endpoints. Thanwarat owns the partner-UAT request for 10–11 December 2026; the result must be recorded before the final PDF/video submission on 13 December 2026.

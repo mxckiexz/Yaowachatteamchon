@@ -30,7 +30,7 @@ The targeted browser checks `TEST-404` to `TEST-408` (AC-404 to AC-408) are stor
 
 ## F-20 Deployment preparation and release verification
 
-F-20 uses the existing Lab 5 Docker, CI, Cloud Run and smoke-test implementation. The contract and evidence plan are in `F-20-deployment-preparation.md`. On the staging commit `ee7d173`, the deployment and release shell scripts passed syntax checks and all offline stub scenarios; the production Docker image built successfully; and the Python smoke-test unit suite passed 8 tests. Raw output is stored in `test-output/f20-deploy-tests.txt`, `test-output/f20-docker-build.txt` and `test-output/f20-smoke-tests.txt`.
+F-20 uses the existing Lab 5 Docker, CI, Cloud Run and smoke-test implementation. The contract and evidence plan are in `F-20-deployment-preparation.md`. On the staging commit `ee7d173`, the deployment and release shell scripts passed syntax checks and all offline stub scenarios; the production Docker image build passed; and the Python smoke-test unit suite passed 8 tests against fake servers. These local checks do not verify starting the image, a deployed service, its revision or partner UAT. Raw output is stored in `test-output/f20-deploy-tests.txt`, `test-output/f20-docker-build.txt` and `test-output/f20-smoke-tests.txt`; release-CI and deployed-service evidence remain pending.
 
 The public deployment, migration job on the deployment database, Cloud Run revision and partner UAT are not claimed until the release into `main` is completed. The final PDF and video must use the same verified release commit.
 

@@ -47,12 +47,12 @@ The F-20 contract is `F-20-deployment-preparation.md`. The deployment implementa
 
 | Check | Result | Evidence | Commit |
 |---|---|---|---|
-| AC-410 / TEST-410 | Passed locally: deployment shell syntax, deploy stub tests and release stub tests | `test-output/f20-deploy-tests.txt` | `ee7d173` |
-| AC-411 / TEST-411 | Passed locally: production Docker image built successfully | `test-output/f20-docker-build.txt` | `ee7d173` |
-| AC-413 / TEST-413 | Passed locally: smoke-test unit suite, 8 tests; optional sign-in cases were skipped because shared smoke credentials were not configured | `test-output/f20-smoke-tests.txt` | `ee7d173` |
+| AC-410 / TEST-410 | Script checks passed locally at `ee7d173`; CI on the release commit remains pending. The local smoke-test unit checks are also recorded here as verification of the smoke script, not of a deployed service. | `test-output/f20-deploy-tests.txt`, `test-output/f20-smoke-tests.txt` | `ee7d173` |
+| AC-411 / TEST-411 | Build passed; container start on its configured port and `/api/health`/`/api/ready` calls were not checked locally, so this criterion is only partly covered. | `test-output/f20-docker-build.txt` | `ee7d173` |
+| AC-413 / TEST-413 | Pending release: this criterion concerns the deployed service. The local 8-test suite verifies only the smoke-test script against fake servers; optional sign-in cases were skipped because shared smoke credentials were not configured. | `test-output/f20-smoke-tests.txt` | `ee7d173` |
 | AC-412, AC-414 to AC-418 | Pending release: migration job, Cloud Run revision, public `/api/version`, partner UAT, release record and final PDF/video consistency | Not yet available | — |
 
-The local checks do not prove that the deployed service is healthy or that the running revision matches the release. Those checks must be completed after the reviewed release pull request is merged into `main`. No secret, password, token or connection string is stored in the evidence.
+The local checks do not prove that the deployed service is healthy or that the running revision matches the release. Those checks must be completed after the reviewed release pull request is merged into `main`. Partner UAT owner: Thanwarat will ask the partner team to retest during 10–11 December 2026, before the final PDF/video submission on 13 December 2026. No secret, password, token or connection string is stored in the evidence.
 
 ## F-17 Reports and export
 

@@ -1,3 +1,8 @@
+# Command: python -m unittest discover -s deploy/tests -p 'test_smoke.py'
+# Commit: ee7d173
+# Date: 2026-12-10 12:48:48 ICT
+# OS: Windows 11 Home, Python 3.12.10
+
 PASS /api/health
 PASS /api/ready
 PASS /
