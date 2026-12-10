@@ -22,6 +22,7 @@ import { dashboardRouter } from "./dashboardRoutes.js";
 import { notificationRouter } from "./notificationRoutes.js";
 import { approvalStepRouter } from "./approvalStepRoutes.js";
 import { reportRouter } from "./reportRoutes.js";
+import { auditRouter } from "./auditRoutes.js";
 import { serveBuiltClient } from "./staticSite.js";
 
 export const app = express();
@@ -113,6 +114,7 @@ app.use("/api", dashboardRouter);
 app.use("/api", notificationRouter);
 app.use("/api", approvalStepRouter);
 app.use("/api", reportRouter);
+app.use("/api", auditRouter);
 app.use("/api", adminRouter);
 
 // Deployment: in the container STATIC_DIR points at the built client. Locally it is unset and Vite serves the client.

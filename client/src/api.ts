@@ -157,6 +157,10 @@ export const listAdminDepartments = () => api<{ departments: Department[] }>("/a
 export const createDepartment = (body: { code: string; name: string }) => api<{ department: Department }>("/admin/departments", { method: "POST", body });
 export const updateDepartment = (id: number, body: Partial<Pick<Department, "code" | "name" | "isActive">>) => api<{ department: Department }>(`/admin/departments/${id}`, { method: "PATCH", body });
 
+export type AuditAction = "REQUEST_SUBMITTED" | "REQUEST_APPROVED" | "REQUEST_REJECTED" | "REQUEST_RETURNED" | "REQUEST_REOPENED" | "REQUEST_CANCELLED" | "STEP_APPROVED" | "USER_CHANGED" | "DEPARTMENT_CREATED" | "DEPARTMENT_CHANGED";
+export interface AuditEvent { id: number; action: AuditAction; actor: { id: number; name: string; role: Role } | null; targetType: string; targetId: number | null; context: Record<string, unknown>; createdAt: string }
+export const listAuditEvents = (params: URLSearchParams = new URLSearchParams()) => api<{ events: AuditEvent[]; page: { limit: number; nextCursor: string | null } }>(`/admin/audit-log${params.toString() ? `?${params.toString()}` : ""}`);
+
 // F-09: the file goes as the raw body and its name in a header, so the name is not part of a URL.
 export interface Attachment {
   id: number;
