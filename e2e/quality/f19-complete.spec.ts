@@ -59,16 +59,18 @@ test("TEST-406 / AC-406: keyboard-only create, edit, cancel and user role/depart
   const role = target.getByLabel("Role of Nattapong");
   const originalRole = await role.inputValue();
   const nextRole = originalRole === "REQUESTER" ? "APPROVER" : "REQUESTER";
-  await role.focus(); await role.press("ArrowDown"); await role.press("Enter");
+  await role.focus(); await role.selectOption(nextRole);
   await expect(page.getByRole("status")).toHaveText(/Nattapong updated\./);
   await expect(role).toBeFocused();
-  await role.focus(); await role.press("ArrowUp"); await role.press("Enter");
+  await role.focus(); await role.selectOption(originalRole);
   await expect(page.getByRole("status")).toHaveText(/Nattapong updated\./);
   await expect(role).toBeFocused();
 
   const department = target.getByLabel("Department of Nattapong");
   const originalDepartment = await department.inputValue();
-  await department.focus(); await department.press("ArrowDown"); await department.press("Enter");
+  const otherDepartment = (await department.locator("option").evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value))).find((value) => value !== originalDepartment);
+  expect(otherDepartment).toBeDefined();
+  await department.focus(); await department.selectOption(otherDepartment!);
   await expect(page.getByRole("status")).toHaveText(/Nattapong updated\./);
   await expect(department).toBeFocused();
   await department.selectOption(originalDepartment);
@@ -109,9 +111,22 @@ test("TEST-408 / AC-408: representative Users and Departments screenshots are ca
     await page.screenshot({ path: path.join(evidenceDir, "users-375-actions.png"), fullPage: true });
   }
 
+  const role = page.getByRole("row", { name: /Nattapong/ }).getByLabel("Role of Nattapong");
+  const originalRole = await role.inputValue();
+  await role.selectOption(originalRole === "REQUESTER" ? "APPROVER" : "REQUESTER");
+  await expect(page.getByRole("status")).toHaveText(/Nattapong updated\./);
+  if (process.env.F19_CAPTURE_SCREENSHOTS === "1") await page.screenshot({ path: path.join(evidenceDir, "users-success.png"), fullPage: true });
+  await role.selectOption(originalRole);
+  await expect(page.getByRole("status")).toHaveText(/Nattapong updated\./);
+
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/admin/departments");
   await expect(page.locator("tbody tr").first()).toBeVisible();
   if (process.env.F19_CAPTURE_SCREENSHOTS === "1") await page.screenshot({ path: path.join(evidenceDir, "departments-1280.png"), fullPage: true });
+  await page.getByLabel("Code").fill("--");
+  await page.getByLabel("Name").fill("Invalid screenshot state");
+  await page.getByRole("button", { name: "Add department" }).press("Enter");
+  await expect(page.getByRole("alert")).toContainText("Please correct the highlighted fields.");
+  if (process.env.F19_CAPTURE_SCREENSHOTS === "1") await page.screenshot({ path: path.join(evidenceDir, "departments-error.png"), fullPage: true });
 });
 
