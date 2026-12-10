@@ -56,7 +56,7 @@ The local checks do not prove that the deployed service is healthy or that the r
 
 ## F-18 Audit log
 
-F-18 is contract-only in this branch. The contract is `F-18-audit-log.md` v1.1 with AC-419 to AC-432 and TEST-419 to TEST-432. No application code, migration or tests have been added; implementation and all evidence remain pending contract review.
+F-18 core implementation is in commit `8979841`. The additive `AuditEvent` migration, administrator API/UI, mandatory request and administrator event writes, and the initial targeted API tests are included. Server F-18 tests: 5 passed; client tests: 17 passed; server/client type checks and builds passed. Delegation events remain pending until F-16 is merged, and the remaining AC-419 to AC-432 coverage, raw evidence, full-suite run and migration preservation evidence are not yet complete.
 
 ## F-17 Reports and export
 
