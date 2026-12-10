@@ -1,0 +1,38 @@
+# Command: python -m unittest discover -s deploy/tests -p 'test_smoke.py'
+# Commit: ee7d173
+# Date: 2026-12-10 12:48:48 ICT
+# OS: Windows 11 Home, Python 3.12.10
+
+PASS /api/health
+PASS /api/ready
+PASS /
+PASS /api/auth/me is protected (401 without a session)
+PASS /api/health
+PASS /api/health
+PASS /api/ready
+PASS /
+PASS /api/auth/me is protected (401 without a session)
+PASS /api/version matches the released commit
+SKIP login: optional smoke credentials not configured
+PASS /api/health
+PASS /api/ready
+PASS /
+PASS /api/auth/me is protected (401 without a session)
+PASS /api/health
+PASS /api/ready
+PASS /
+PASS /api/health
+PASS /api/ready
+PASS /
+PASS /api/auth/me is protected (401 without a session)
+SKIP login: optional smoke credentials not configured
+PASS /api/health
+PASS /api/ready
+PASS /
+PASS /api/auth/me is protected (401 without a session)
+PASS logout
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.017s
+
+OK

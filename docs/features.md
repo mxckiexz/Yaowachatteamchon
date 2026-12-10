@@ -1,6 +1,6 @@
 # PurchaseFlow Feature Inventory
 
-Version 2.4. Every baseline FR, BR and NFR is covered by a feature (F-xx) or a system responsibility (R-xx). F-15 is implemented and pending pull-request review; its evidence and remaining coverage gaps are recorded in Sprint 3 results. Version 2.4 records the Lab 7 maintenance change in F-02 and F-03 (implemented, pending pull-request review).
+Version 2.5. Every baseline FR, BR and NFR is covered by a feature (F-xx) or a system responsibility (R-xx). F-15 is implemented and pending pull-request review; its evidence and remaining coverage gaps are recorded in Sprint 3 results. Version 2.5 records F-20's final deployment and release verification scope.
 
 ## 1. Features
 
@@ -25,7 +25,7 @@ Version 2.4. Every baseline FR, BR and NFR is covered by a feature (F-xx) or a s
 | F-17 | Reports and export | Every role sees counts and amounts by status and category of the requests it may see, filtered by date, status and category, and exports them as CSV. | FR-27, BR-05, BR-12, BR-15, BR-40, BR-41, NFR-01, NFR-02, NFR-04, NFR-05, NFR-07, NFR-09, NFR-10 | F-02, F-04, F-06, F-11 | 3 |
 | F-18 | Audit log | An audit log of important actions. | FR-28 | F-05 | 3 |
 | F-19 | Accessibility and responsive hardening | Fix remaining accessibility and layout problems found by tests and UAT. | NFR-05, NFR-10 | all UI | 3 |
-| F-20 | Deployment preparation | Dockerfile, pipeline and cloud configuration (Lab 5). | NFR-11 | all | Lab 5 and 3 |
+| F-20 | Deployment preparation | Verify the Lab 5 Dockerfile, CI pipeline and cloud configuration for the final release; record migration, smoke-test, deployed-version, UAT and release evidence. | NFR-11 | all | Lab 5 and 3 |
 
 ## 2. System responsibilities
 
@@ -45,5 +45,5 @@ No baseline requirement is without a feature or responsibility.
 | Item | Status |
 |---|---|
 | Sprint 2 and Sprint 3 features | Planned. Contracts are written before each sprint, not now. |
-| R-04 and F-20 | Verified in Lab 5, not in Deliverable 1. |
+| R-04 and F-20 | Lab 5 implementation exists; final Sprint 3 release verification is recorded in the F-20 contract and remains pending for public deployment/UAT. |
 | Approved changes | SRS 2.0 replaced the earlier BuyFlow design with the team's PurchaseFlow proposal (see the SRS change log). |
