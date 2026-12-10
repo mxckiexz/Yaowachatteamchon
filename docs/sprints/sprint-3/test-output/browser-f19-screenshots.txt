@@ -1,7 +1,28 @@
+[WebServer] (node:2392) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4480) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:10976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:10596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:21204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+> purchaseflow-server@1.0.0 prisma:seed
+> tsx --env-file-if-exists=.env prisma/seed.ts
+
 Seeded demo accounts.
 
-Running 1 test using 1 worker
+Running 4 tests using 1 worker
 
-  ok 1 [chromium] › e2e\quality\f19-complete.spec.ts:55:5 › TEST-408 / AC-408: representative Users and Departments screenshots are captured (2.1s)
+(node:11716) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11716) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › e2e\quality\f19-complete.spec.ts:9:5 › TEST-405 / AC-405: Departments is responsive and accessible at supported widths (3.1s)
+  ok 2 [chromium] › e2e\quality\f19-complete.spec.ts:23:5 › TEST-406 / AC-406: keyboard-only create, edit, cancel and user role/department changes restore focus (2.0s)
+  ok 3 [chromium] › e2e\quality\f19-complete.spec.ts:80:5 › TEST-407 / AC-407: validation and action failures are exposed as alerts (1.4s)
+  ok 4 [chromium] › e2e\quality\f19-complete.spec.ts:101:5 › TEST-408 / AC-408: representative Users and Departments screenshots are captured (1.8s)
 
-  1 passed (10.6s)
+  4 passed (15.8s)

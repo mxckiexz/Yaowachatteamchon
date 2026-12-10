@@ -1,11 +1,29 @@
+[WebServer] (node:11412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4456) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:6868) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:9588) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:13208) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+> purchaseflow-server@1.0.0 prisma:seed
+> tsx --env-file-if-exists=.env prisma/seed.ts
+
 Seeded demo accounts.
 
 Running 5 tests using 1 worker
 
-  ok 1 [chromium] › e2e\quality\f19-complete.spec.ts:9:5 › TEST-405 / AC-405: Departments is responsive and accessible at supported widths (3.8s)
-  ok 2 [chromium] › e2e\quality\f19-complete.spec.ts:23:5 › TEST-406 / AC-406: keyboard-only create, edit, cancel and user role/department changes restore focus (2.9s)
-  ok 3 [chromium] › e2e\quality\f19-complete.spec.ts:78:5 › TEST-407 / AC-407: validation and action failures are exposed as alerts (2.0s)
-  ok 4 [chromium] › e2e\quality\f19-complete.spec.ts:99:5 › TEST-408 / AC-408: representative Users and Departments screenshots are captured (1.7s)
-  ok 5 [chromium] › e2e\quality\f19-hardening.spec.ts:7:5 › TEST-404 / AC-404 / F19-TEST-01: the administrator users screen is usable at the supported widths (3.9s)
+(node:24612) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24612) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › e2e\quality\f19-complete.spec.ts:9:5 › TEST-405 / AC-405: Departments is responsive and accessible at supported widths (3.5s)
+  ok 2 [chromium] › e2e\quality\f19-complete.spec.ts:23:5 › TEST-406 / AC-406: keyboard-only create, edit, cancel and user role/department changes restore focus (2.2s)
+  ok 3 [chromium] › e2e\quality\f19-complete.spec.ts:80:5 › TEST-407 / AC-407: validation and action failures are exposed as alerts (1.3s)
+  ok 4 [chromium] › e2e\quality\f19-complete.spec.ts:101:5 › TEST-408 / AC-408: representative Users and Departments screenshots are captured (1.4s)
+  ok 5 [chromium] › e2e\quality\f19-hardening.spec.ts:7:5 › TEST-404 / AC-404 / F19-TEST-01: the administrator users screen is usable at the supported widths (3.1s)
 
-  5 passed (22.9s)
+  5 passed (24.3s)
