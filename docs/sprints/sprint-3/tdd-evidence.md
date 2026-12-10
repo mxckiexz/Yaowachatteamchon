@@ -34,6 +34,10 @@ F-20 uses the existing Lab 5 Docker, CI, Cloud Run and smoke-test implementation
 
 The public deployment, migration job on the deployment database, Cloud Run revision and partner UAT are not claimed until the release into `main` is completed. The final PDF and video must use the same verified release commit.
 
+## F-18 Audit log
+
+F-18 is contract-only at this stage. The contract defines AC-419 to AC-432 and TEST-419 to TEST-432; no implementation or test run is claimed until the contract is reviewed and approved.
+
 ## F-14 Approval by amount
 
 TEST-352 to TEST-367 were written from the contract before the feature code and run against the code without it (the files of `staging` after #80, run on `ac2cbb1`). Server: 11 of 14 test cases failed (`tdd/F-14-red-server.txt`). TEST-353, TEST-356 and TEST-361 passed already, because they check behaviour that must not change. Browser: 3 of 3 failed (`tdd/F-14-red-browser.txt`). TEST-360 has two cases: timed rounds, as in the contract, and a case that holds the row lock while it changes the amount or the chain. Then the feature was written; all 14 server cases and the 3 browser cases passed in their first run, and the test files did not change after the red run. Green output of the whole suites is in `test-output/`.

@@ -54,6 +54,10 @@ The F-20 contract is `F-20-deployment-preparation.md`. The deployment implementa
 
 The local checks do not prove that the deployed service is healthy or that the running revision matches the release. Those checks must be completed after the reviewed release pull request is merged into `main`. Partner UAT owner: Thanwarat will ask the partner team to retest during 10–11 December 2026, before the final PDF/video submission on 13 December 2026. No secret, password, token or connection string is stored in the evidence.
 
+## F-18 Audit log
+
+F-18 is contract-only in this branch. The contract is `F-18-audit-log.md` v1.1 with AC-419 to AC-432 and TEST-419 to TEST-432. No application code, migration or tests have been added; implementation and all evidence remain pending contract review.
+
 ## F-17 Reports and export
 
 Implementation commit: `fde6754`. Contract: `F-17-reports-and-export.md` v1.1. Run date: 29 November 2026, on a local PostgreSQL database.

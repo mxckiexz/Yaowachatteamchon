@@ -1,6 +1,6 @@
 # PurchaseFlow Traceability Matrix
 
-Version 2.29. Requirement, feature or responsibility, sprint, acceptance criteria and test references. Sprint 1 actual results are in `docs/sprints/sprint-1/results.md`; Sprint 2 results are in `docs/sprints/sprint-2/results.md`; Sprint 3 results are in `docs/sprints/sprint-3/results.md`. F-07 server and browser tests are executed at commit `fc0189f`; F-08, F-09, F-10, F-11 and F-12 are implemented and merged into `staging`. F-13 API and browser tests are executed at `c537b70`; remaining red/full-server/migration evidence is tracked there. F-17 and F-14 are implemented and merged into `staging`. F-15 implementation and targeted tests are recorded at commit `10dd36d`; remaining coverage and migration evidence gaps are recorded in Sprint 3 results. Lab 7 baseline revisions are retained; Lab 7 is implemented at commit `5a8969d`, pending pull-request review, with results in `docs/labs/lab-07/results.md`. F-16 is a proposed contract; implementation has not started. F-20 local verification is recorded at `ee7d173`; public deployment and UAT remain pending.
+Version 2.30. Requirement, feature or responsibility, sprint, acceptance criteria and test references. Sprint 1 actual results are in `docs/sprints/sprint-1/results.md`; Sprint 2 results are in `docs/sprints/sprint-2/results.md`; Sprint 3 results are in `docs/sprints/sprint-3/results.md`. F-07 server and browser tests are executed at commit `fc0189f`; F-08, F-09, F-10, F-11 and F-12 are implemented and merged into `staging`. F-13 API and browser tests are executed at `c537b70`; remaining red/full-server/migration evidence is tracked there. F-17 and F-14 are implemented and merged into `staging`. F-15 implementation and targeted tests are recorded at commit `10dd36d`; remaining coverage and migration evidence gaps are recorded in Sprint 3 results. Lab 7 baseline revisions are retained; Lab 7 is implemented at commit `5a8969d`, pending pull-request review, with results in `docs/labs/lab-07/results.md`. F-16 is a proposed contract; implementation has not started. F-18 is a proposed contract with AC-419 to AC-432 and TEST-419 to TEST-432; implementation has not started. F-20 local verification is recorded at `ee7d173`; public deployment and UAT remain pending.
 
 | Requirement | Feature or responsibility | Sprint | AC | Tests / results |
 |---|---|---|---|---|
@@ -31,7 +31,7 @@ Version 2.29. Requirement, feature or responsibility, sprint, acceptance criteri
 | FR-25 | F-15 | 3 | AC-389 to AC-403 | TEST-389 to TEST-403 (targeted suite executed; coverage gaps recorded in Sprint 3 results) |
 | FR-26 | F-16 | 3 | AC-337 to AC-357 | TEST-368 to TEST-388 (planned) |
 | FR-27 | F-17 | 3 | AC-300 to AC-320 | TEST-331 to TEST-351 |
-| FR-28 | F-18 | 3 | planned | planned |
+| FR-28 | F-18 | 3 | AC-419 to AC-432 | TEST-419 to TEST-432 (planned) |
 | FR-29 | Lab 7 maintenance | 7 | L7-01 to L7-11 | L7-TEST-01 to L7-TEST-11 (executed at `5a8969d`: `server/tests/lab7/reopen.test.ts`, `e2e/requests/reopen.spec.ts`) |
 | BR-01 | F-02 | 1 | AC-14 | TEST-18, 34 |
 | BR-02 | F-02 | 1 | AC-14 | TEST-18, 34 |
@@ -69,6 +69,7 @@ Version 2.29. Requirement, feature or responsibility, sprint, acceptance criteri
 | BR-44 | F-16 | 3 | AC-345 to AC-348 | TEST-376 to 379 (planned) |
 | BR-45 | F-15 | 3 | AC-389 to AC-398 | TEST-389 to TEST-398 (targeted execution; migration and race coverage gaps recorded) |
 | BR-46 | F-15 | 3 | AC-389 to AC-398 | TEST-389 to TEST-398 (targeted execution; migration and race coverage gaps recorded) |
+| BR-47 | F-18 | 3 | AC-419 to AC-432 | TEST-419 to TEST-432 (planned) |
 | NFR-01 | F-01, F-06, F-07, F-08, F-09, F-10, F-11, F-12, F-13, F-17, F-14, F-15, F-16 | 1, 2, 3 | AC-08, AC-26, AC-34, AC-37, AC-39, AC-68, AC-84, AC-105, AC-114, AC-126, AC-127, AC-146 to AC-148, AC-168, AC-193, AC-202, AC-307, AC-328, AC-394, AC-340 | TEST-12, 39, 53, 58, 62, 101, 116, 137, 145, 157, 158, 177 to 179, 197, 224, 233, 338, 359, 394, 371 |
 | NFR-02 | F-04, F-06, F-07, F-08, F-09, F-10, F-11, F-12, F-13, F-17, F-14, F-15, F-16 | 1, 2, 3 | AC-35, AC-70, AC-73, AC-80, AC-84, AC-102, AC-103, AC-106, AC-112, AC-126, AC-129, AC-131, AC-147, AC-149, AC-150, AC-167, AC-172, AC-188, AC-189, AC-191, AC-216, AC-300, AC-301, AC-307, AC-311, AC-328, AC-332, AC-397, AC-340, AC-344, AC-350 | TEST-55, 56, 103, 104, 112, 116, 134, 135, 138, 144, 157, 160, 162, 167, 178, 180, 181, 196, 201, 219, 220, 222, 247, 331, 332, 338, 342, 359, 363, 397, 371, 375, 381 |
 | NFR-03 | F-01 | 1 | AC-06 | TEST-08, 09 |
@@ -82,6 +83,10 @@ Version 2.29. Requirement, feature or responsibility, sprint, acceptance criteri
 | NFR-11 | R-01, R-04, F-20 | 1, 3 | AC-11, AC-410 to AC-418 | TEST-15, manual check M-01, TEST-410 to TEST-418 |
 | NFR-12 | R-03, F-07, R-05 | 2 (early check in 1) | AC-54, AC-55 (early), AC-86 | TEST-89, 90 (early), TEST-118 |
 | NFR-13 | F-01, R-05 | 1 | AC-04, AC-05, AC-47 | TEST-06, 07, 82 |
+
+### F-18 linked quality requirements
+
+F-18 also contributes to the existing quality requirements without replacing earlier references: NFR-01 (administrator session/role enforcement), NFR-02 (no unauthorized data), NFR-04 (safe JSON errors), NFR-05 and NFR-10 (responsive and accessible audit-log UI), NFR-07 (database persistence), and NFR-09 (safe handling of user text and secrets). These are verified by AC-422, AC-425, AC-427, AC-429 to AC-432 and TEST-422, TEST-425, TEST-427, TEST-429 to TEST-432.
 
 ## Uncovered requirements
 

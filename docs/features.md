@@ -1,6 +1,6 @@
 # PurchaseFlow Feature Inventory
 
-Version 2.5. Every baseline FR, BR and NFR is covered by a feature (F-xx) or a system responsibility (R-xx). F-15 is implemented and pending pull-request review; its evidence and remaining coverage gaps are recorded in Sprint 3 results. Version 2.5 records F-20's final deployment and release verification scope.
+Version 2.6. Every baseline FR, BR and NFR is covered by a feature (F-xx) or a system responsibility (R-xx). F-15 is implemented and pending pull-request review; its evidence and remaining coverage gaps are recorded in Sprint 3 results. Version 2.6 records the planned F-18 audit-log contract and F-20's final deployment and release verification scope.
 
 ## 1. Features
 
@@ -23,7 +23,7 @@ Version 2.5. Every baseline FR, BR and NFR is covered by a feature (F-xx) or a s
 | F-15 | Departments | Every user belongs to one active department. Administrators manage departments and assign another user's department; department membership does not change request visibility or approval in this feature. | FR-25, BR-12, BR-13, BR-16, BR-45, BR-46, NFR-01, NFR-02, NFR-04, NFR-05, NFR-07, NFR-09, NFR-10 | F-01, F-04, F-05 | 3 |
 | F-16 | Delegation | An approver lets another approver decide their approval steps for a period of at most 30 days; the delegate never decides two steps of one request. | FR-26, BR-07, BR-12, BR-17, BR-19, BR-26, BR-27, BR-29, BR-43, BR-44, NFR-01, NFR-02, NFR-04, NFR-05, NFR-06, NFR-07, NFR-09, NFR-10 | F-03, F-04, F-05, F-11, F-12, F-13, F-17 | 3 |
 | F-17 | Reports and export | Every role sees counts and amounts by status and category of the requests it may see, filtered by date, status and category, and exports them as CSV. | FR-27, BR-05, BR-12, BR-15, BR-40, BR-41, NFR-01, NFR-02, NFR-04, NFR-05, NFR-07, NFR-09, NFR-10 | F-02, F-04, F-06, F-11 | 3 |
-| F-18 | Audit log | An audit log of important actions. | FR-28 | F-05 | 3 |
+| F-18 | Audit log | An administrator-only, append-only record of important security, request, approval, delegation and administrator actions, with safe context and query filters. | FR-28, BR-47, NFR-01, NFR-02, NFR-04, NFR-05, NFR-07, NFR-09, NFR-10 | F-01, F-04, F-05, F-06, F-11, F-12, F-13, F-16, Lab 7 | 3 |
 | F-19 | Accessibility and responsive hardening | Fix remaining accessibility and layout problems found by tests and UAT. | NFR-05, NFR-10 | all UI | 3 |
 | F-20 | Deployment preparation | Verify the Lab 5 Dockerfile, CI pipeline and cloud configuration for the final release; record migration, smoke-test, deployed-version, UAT and release evidence. | NFR-11 | all | Lab 5 and 3 |
 
