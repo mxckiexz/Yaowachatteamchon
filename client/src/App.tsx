@@ -11,6 +11,7 @@ import Reports from "./Reports";
 import RequestList from "./RequestList";
 import { homePath } from "./routes";
 import Dashboard from "./Dashboard";
+import AuditLog from "./AuditLog";
 
 function Fallback() {
   const { user } = useAuth();
@@ -54,6 +55,7 @@ export default function App() {
           />
           <Route path="/admin/users" element={<RequireRole roles={["ADMIN"]}><AdminUsers /></RequireRole>} />
           <Route path="/admin/departments" element={<RequireRole roles={["ADMIN"]}><Departments /></RequireRole>} />
+          <Route path="/admin/audit-log" element={<RequireRole roles={["ADMIN"]}><AuditLog /></RequireRole>} />
         </Route>
         <Route path="*" element={<Fallback />} />
       </Routes>

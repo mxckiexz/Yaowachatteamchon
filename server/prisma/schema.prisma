@@ -55,6 +55,19 @@ enum Category {
   OTHER
 }
 
+enum AuditAction {
+  REQUEST_SUBMITTED
+  REQUEST_APPROVED
+  REQUEST_REJECTED
+  REQUEST_RETURNED
+  REQUEST_REOPENED
+  REQUEST_CANCELLED
+  STEP_APPROVED
+  USER_CHANGED
+  DEPARTMENT_CREATED
+  DEPARTMENT_CHANGED
+}
+
 model User {
   id                 Int               @id @default(autoincrement())
   name               String
@@ -73,6 +86,23 @@ model User {
   actedNotifications Notification[]    @relation("NotificationActor")
   approvalSteps      ApprovalStep[]
   department         Department        @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  auditEvents        AuditEvent[]      @relation("AuditActor")
+}
+
+model AuditEvent {
+  id          Int         @id @default(autoincrement())
+  action      AuditAction
+  actorId     Int?
+  targetType  String
+  targetId    Int?
+  contextJson Json
+  createdAt   DateTime    @default(now())
+  actor       User?       @relation("AuditActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt])
+  @@index([action])
+  @@index([actorId])
+  @@index([targetType, targetId])
 }
 
 model Department {

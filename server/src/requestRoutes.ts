@@ -11,6 +11,7 @@ import { validateRequestInput } from "./validation.js";
 import { visibilityWhere } from "./visibility.js";
 import { activateApprovalSteps } from "./approvalStepRoutes.js";
 import { requiredApprovalSteps } from "./approvalRules.js";
+import { writeAudit } from "./audit.js";
 
 export const requestRouter = Router();
 const REQUEST_WITH_STEPS = { ...REQUEST_INCLUDE, ...APPROVAL_STEPS_INCLUDE };
@@ -152,6 +153,7 @@ requestRouter.post(
         await tx.requestHistory.create({
           data: { requestId: id, actorId: userId, action: "SUBMITTED", fromStatus: "DRAFT", toStatus: "SUBMITTED" },
         });
+        await writeAudit(tx, { action: "REQUEST_SUBMITTED", actorId: userId, targetType: "request", targetId: id, context: { fromStatus: "DRAFT", toStatus: "SUBMITTED" } });
         const first = chain.configured ? await tx.approvalStep.findFirst({ where: { requestId: id, status: "CURRENT" } }) : null;
         if (first) await notifyApprover(tx, id, first.approverId, userId);
         else await notifyApprovers(tx, id, userId);
@@ -246,6 +248,7 @@ function decisionHandler(decision: "APPROVED" | "REJECTED") {
         await tx.requestHistory.create({
           data: { requestId: id, actorId: userId, action: step && targetStatus === "SUBMITTED" ? "STEP_APPROVED" : decision, fromStatus: "SUBMITTED", toStatus: targetStatus, comment: text || null },
         });
+        await writeAudit(tx, { action: step && targetStatus === "SUBMITTED" ? "STEP_APPROVED" : decision === "APPROVED" ? "REQUEST_APPROVED" : "REQUEST_REJECTED", actorId: userId, targetType: "request", targetId: id, context: { fromStatus: "SUBMITTED", toStatus: targetStatus } });
         if (!step || targetStatus !== "SUBMITTED") await notifyRequester(tx, { requestId: id, requesterId: existing.requesterId, actorId: userId, type: decision });
       }
       return result.count;
@@ -292,6 +295,7 @@ requestRouter.post(
         await tx.requestHistory.create({
           data: { requestId: id, actorId: userId, action: "CANCELLED", fromStatus: existing.status, toStatus: "CANCELLED" },
         });
+        await writeAudit(tx, { action: "REQUEST_CANCELLED", actorId: userId, targetType: "request", targetId: id, context: { fromStatus: existing.status, toStatus: "CANCELLED" } });
       }
       return result.count;
     });
@@ -353,6 +357,7 @@ requestRouter.post(
         await tx.requestHistory.create({
           data: { requestId: id, actorId: userId, action: "RETURNED", fromStatus: "SUBMITTED", toStatus: "DRAFT", comment: reason },
         });
+        await writeAudit(tx, { action: "REQUEST_RETURNED", actorId: userId, targetType: "request", targetId: id, context: { fromStatus: "SUBMITTED", toStatus: "DRAFT" } });
         await notifyRequester(tx, { requestId: id, requesterId: existing.requesterId, actorId: userId, type: "RETURNED" });
       }
       return result.count;
@@ -391,6 +396,7 @@ requestRouter.post(
         await tx.requestHistory.create({
           data: { requestId: id, actorId: userId, action: "REOPENED", fromStatus: "REJECTED", toStatus: "DRAFT" },
         });
+        await writeAudit(tx, { action: "REQUEST_REOPENED", actorId: userId, targetType: "request", targetId: id, context: { fromStatus: "REJECTED", toStatus: "DRAFT" } });
       }
       return result.count;
     });
