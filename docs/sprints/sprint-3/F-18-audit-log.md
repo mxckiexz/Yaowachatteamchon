@@ -51,7 +51,7 @@ Only an administrator may read audit events. Other roles receive 403 and anonymo
 
 Query parameters are optional: `action`, `actorId`, `targetType`, `targetId`, `from`, `to`, `limit` (1–100, default 50) and an opaque `cursor`. Repeated or malformed parameters give 422 with `fields`; an unknown action or target type is invalid. `from` and `to` use `YYYY-MM-DD` Bangkok calendar days. A cursor is stable for the returned ordering and cannot widen visibility.
 
-Each event contains exactly `id`, `action`, `actor`, `targetType`, `targetId`, `context` and `createdAt`. `actor` is `{ id, name, role }` for a signed-in actor. `context` is a fixed allow-listed object containing only safe identifiers and before/after values needed to explain the action; it never contains credentials or raw request bodies.
+Each event contains exactly `id`, `action`, `actor`, `targetType`, `targetId`, `context` and `createdAt`. `actor` is `{ id, name, role }` for a signed-in actor. `context` is a fixed allow-listed object containing only safe identifiers and before/after values needed to explain the action; it never contains credentials, typed comments/free text or raw request bodies. Department names are the one permitted master-data text value because they explain a department create/change event.
 
 Checks are ordered: valid session, administrator role, query validation, then the database read. Unexpected failures use the existing safe 500 JSON body. The route is read-only and does not change request visibility, notifications or request history.
 

@@ -248,7 +248,7 @@ function decisionHandler(decision: "APPROVED" | "REJECTED") {
         await tx.requestHistory.create({
           data: { requestId: id, actorId: userId, action: step && targetStatus === "SUBMITTED" ? "STEP_APPROVED" : decision, fromStatus: "SUBMITTED", toStatus: targetStatus, comment: text || null },
         });
-        await writeAudit(tx, { action: step && targetStatus === "SUBMITTED" ? "STEP_APPROVED" : decision === "APPROVED" ? "REQUEST_APPROVED" : "REQUEST_REJECTED", actorId: userId, targetType: "request", targetId: id, context: { fromStatus: "SUBMITTED", toStatus: targetStatus, comment: text || null } });
+        await writeAudit(tx, { action: step && targetStatus === "SUBMITTED" ? "STEP_APPROVED" : decision === "APPROVED" ? "REQUEST_APPROVED" : "REQUEST_REJECTED", actorId: userId, targetType: "request", targetId: id, context: { fromStatus: "SUBMITTED", toStatus: targetStatus } });
         if (!step || targetStatus !== "SUBMITTED") await notifyRequester(tx, { requestId: id, requesterId: existing.requesterId, actorId: userId, type: decision });
       }
       return result.count;

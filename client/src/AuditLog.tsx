@@ -16,12 +16,12 @@ export default function AuditLog() {
   const applyRef = useRef<HTMLButtonElement>(null);
   const retryRef = useRef<HTMLButtonElement>(null);
 
-  const load = async (nextCursor?: string | null) => {
+  const load = async (nextCursor?: string | null, filters = { action, from, to }) => {
     setLoading(true); setError("");
     const params = new URLSearchParams();
-    if (action) params.set("action", action);
-    if (from) params.set("from", from);
-    if (to) params.set("to", to);
+    if (filters.action) params.set("action", filters.action);
+    if (filters.from) params.set("from", filters.from);
+    if (filters.to) params.set("to", filters.to);
     if (nextCursor) params.set("cursor", nextCursor);
     try {
       const result = await listAuditEvents(params);
@@ -40,7 +40,7 @@ export default function AuditLog() {
       <div className="col-md-3"><label className="form-label" htmlFor="audit-action">Action</label><select id="audit-action" className="form-select" value={action} onChange={(e) => setAction(e.target.value)}><option value="">All</option>{ACTIONS.map((item) => <option key={item} value={item}>{label(item)}</option>)}</select></div>
       <div className="col-md-3"><label className="form-label" htmlFor="audit-from">From</label><input id="audit-from" className="form-control" type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
       <div className="col-md-3"><label className="form-label" htmlFor="audit-to">To</label><input id="audit-to" className="form-control" type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
-      <div className="col-md-3 d-flex align-items-end gap-2"><button ref={applyRef} className="btn btn-primary" type="submit">Apply filters</button><button className="btn btn-outline-secondary" type="button" onClick={() => { setAction(""); setFrom(""); setTo(""); void load(); }}>Clear filters</button></div>
+      <div className="col-md-3 d-flex align-items-end gap-2"><button ref={applyRef} className="btn btn-primary" type="submit">Apply filters</button><button className="btn btn-outline-secondary" type="button" onClick={() => { setAction(""); setFrom(""); setTo(""); void load(null, { action: "", from: "", to: "" }); }}>Clear filters</button></div>
     </form>
     <p className="visually-hidden" role="status" aria-live="polite">{message}</p>
     {error && <div className="alert alert-danger" role="alert">{error} <button ref={retryRef} className="btn btn-sm btn-outline-danger ms-2" onClick={() => { void load(); retryRef.current?.focus(); }}>Retry</button></div>}

@@ -84,13 +84,21 @@ adminRouter.patch(
         const department = await tx.department.findUnique({ where: { id: data.departmentId }, select: { id: true, code: true, name: true, isActive: true } });
         if (!department || !department.isActive) return { kind: "bad_department" as const };
       }
-      const user = await tx.user.update({ where: { id }, data, select: USER_SELECT });
+      const changedData: typeof data = {};
+      if (data.isActive !== undefined && data.isActive !== existing.isActive) changedData.isActive = data.isActive;
+      if (data.role !== undefined && data.role !== existing.role) changedData.role = data.role;
+      if (data.departmentId !== undefined && data.departmentId !== existing.departmentId) changedData.departmentId = data.departmentId;
+      if (Object.keys(changedData).length === 0) {
+        const user = await tx.user.findUniqueOrThrow({ where: { id }, select: USER_SELECT });
+        return { kind: "ok" as const, user };
+      }
+      const user = await tx.user.update({ where: { id }, data: changedData, select: USER_SELECT });
       await writeAudit(tx, {
         action: "USER_CHANGED",
         actorId: req.user!.id,
         targetType: "user",
         targetId: id,
-        context: { changed: Object.keys(data), before: { role: existing.role, isActive: existing.isActive, departmentId: existing.departmentId }, after: { role: user.role, isActive: user.isActive, departmentId: user.department?.id ?? null } },
+        context: { changed: Object.keys(changedData), before: { role: existing.role, isActive: existing.isActive, departmentId: existing.departmentId }, after: { role: user.role, isActive: user.isActive, departmentId: user.department?.id ?? null } },
       });
       return { kind: "ok" as const, user };
     });
@@ -136,8 +144,15 @@ adminRouter.patch("/admin/departments/:id", requireAuth, requireRole("ADMIN"), a
     const existing = await tx.department.findUnique({ where: { id } }); if (!existing) return { kind: "not_found" as const };
     if (data.code && data.code !== existing.code && await tx.department.findUnique({ where: { code: data.code }, select: { id: true } })) return { kind: "duplicate" as const };
     if (data.isActive === false && existing.isActive && await tx.user.count({ where: { departmentId: id } })) return { kind: "in_use" as const };
-    const d = await tx.department.update({ where: { id }, data, include: { _count: { select: { users: true } } } });
-    await writeAudit(tx, { action: "DEPARTMENT_CHANGED", actorId: req.user!.id, targetType: "department", targetId: id, context: { changed: Object.keys(data), before: { code: existing.code, name: existing.name, isActive: existing.isActive }, after: { code: d.code, name: d.name, isActive: d.isActive } } });
+    const changedData: typeof data = {};
+    if (data.code !== undefined && data.code !== existing.code) changedData.code = data.code;
+    if (data.name !== undefined && data.name !== existing.name) changedData.name = data.name;
+    if (data.isActive !== undefined && data.isActive !== existing.isActive) changedData.isActive = data.isActive;
+    if (Object.keys(changedData).length === 0) {
+      return { kind: "ok" as const, department: { id: existing.id, code: existing.code, name: existing.name, isActive: existing.isActive, userCount: await tx.user.count({ where: { departmentId: id } }) } };
+    }
+    const d = await tx.department.update({ where: { id }, data: changedData, include: { _count: { select: { users: true } } } });
+    await writeAudit(tx, { action: "DEPARTMENT_CHANGED", actorId: req.user!.id, targetType: "department", targetId: id, context: { changed: Object.keys(changedData), before: { code: existing.code, name: existing.name, isActive: existing.isActive }, after: { code: d.code, name: d.name, isActive: d.isActive } } });
     return { kind: "ok" as const, department: { id: d.id, code: d.code, name: d.name, isActive: d.isActive, userCount: d._count.users } };
   }); } catch (e: any) { if (e?.code === "P2002") return res.status(409).json({ error: "Department code already exists.", code: "DEPARTMENT_CODE_EXISTS" }); throw e; }
   if (result.kind === "not_found") return res.status(404).json({ error: "Department not found.", code: "NOT_FOUND" });
