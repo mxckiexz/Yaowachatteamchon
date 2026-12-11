@@ -3,7 +3,7 @@ import { Prisma } from "@prisma/client";
 import { requireAuth, requireRole, type AuthedRequest } from "./auth.js";
 import { asyncHandler, parseId } from "./http.js";
 import { calculateTotalSatang, satangToBaht } from "./money.js";
-import { notifyApprover, notifyApprovers, notifyRequester } from "./notifications.js";
+import { notifyApprover, notifyApprovers, notifyEffectiveDelegates, notifyRequester } from "./notifications.js";
 import { getPrisma } from "./prisma.js";
 import { APPROVAL_STEPS_INCLUDE, HISTORY_INCLUDE, REQUEST_INCLUDE, serializeHistory, serializeRequest } from "./requestView.js";
 import { canTransition } from "./transitions.js";
@@ -12,6 +12,7 @@ import { visibilityWhere } from "./visibility.js";
 import { activateApprovalSteps } from "./approvalStepRoutes.js";
 import { requiredApprovalSteps } from "./approvalRules.js";
 import { writeAudit } from "./audit.js";
+import { findEffectiveDelegation } from "./delegation.js";
 
 export const requestRouter = Router();
 const REQUEST_WITH_STEPS = { ...REQUEST_INCLUDE, ...APPROVAL_STEPS_INCLUDE };
@@ -145,9 +146,10 @@ requestRouter.post(
       }
       const chain = await activateApprovalSteps(tx, id);
       if (!chain.valid) return -1;
+      const submittedAt = new Date();
       const result = await tx.purchaseRequest.updateMany({
         where: { id, requesterId: userId, status: "DRAFT" },
-        data: { status: "SUBMITTED", submittedAt: new Date() },
+        data: { status: "SUBMITTED", submittedAt },
       });
       if (result.count === 1) {
         await tx.requestHistory.create({
@@ -155,7 +157,7 @@ requestRouter.post(
         });
         await writeAudit(tx, { action: "REQUEST_SUBMITTED", actorId: userId, targetType: "request", targetId: id, context: { fromStatus: "DRAFT", toStatus: "SUBMITTED" } });
         const first = chain.configured ? await tx.approvalStep.findFirst({ where: { requestId: id, status: "CURRENT" } }) : null;
-        if (first) await notifyApprover(tx, id, first.approverId, userId);
+        if (first) { await notifyApprover(tx, id, first.approverId, userId); await notifyEffectiveDelegates(tx, id, first.approverId, userId, submittedAt); }
         else await notifyApprovers(tx, id, userId);
       }
       return result.count;
@@ -199,7 +201,9 @@ function decisionHandler(decision: "APPROVED" | "REJECTED") {
     if (existing.status === "DRAFT") return res.status(404).json(notFound);
     const currentStep = existing.status === "SUBMITTED" ? await prisma.approvalStep.findFirst({ where: { requestId: id, status: "CURRENT" } }) : null;
     if (currentStep && currentStep.approverId !== userId) {
-      return res.status(403).json({ error: "You are not the current approver.", code: "NOT_CURRENT_APPROVER" });
+      const delegated = await findEffectiveDelegation(prisma as any, id, currentStep.approverId, userId, existing.submittedAt);
+      if (!delegated) return res.status(403).json({ error: "You are not the current approver.", code: "NOT_CURRENT_APPROVER" });
+      if ("forbidden" in delegated) return res.status(403).json({ error: "The delegate is not allowed for this request.", code: "DELEGATE_NOT_ALLOWED" });
     }
 
     const raw = decision === "REJECTED" ? req.body?.reason : req.body?.comment;
@@ -221,15 +225,21 @@ function decisionHandler(decision: "APPROVED" | "REJECTED") {
       return res.status(409).json({ error: "This request has already been decided or cannot be decided.", code: "ILLEGAL_TRANSITION" });
     }
 
+    let refusalCode: "NOT_CURRENT_APPROVER" | "DELEGATE_NOT_ALLOWED" | null = null;
     const changed = await prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "PurchaseRequest" WHERE "id" = ${id} FOR UPDATE`;
-      const locked = await tx.purchaseRequest.findUnique({ where: { id }, select: { status: true, requesterId: true } });
+      const locked = await tx.purchaseRequest.findUnique({ where: { id }, select: { status: true, requesterId: true, submittedAt: true } });
       if (!locked || locked.status !== "SUBMITTED") return 0;
       const configured = await tx.approvalStep.findFirst({ where: { requestId: id }, select: { id: true } });
-      const step = configured
-        ? await tx.approvalStep.findFirst({ where: { requestId: id, status: "CURRENT", approverId: userId }, orderBy: { stepNumber: "asc" } })
-        : null;
-      if (configured && !step) return 0;
+      let delegateActingFor: number | null = null;
+      let step = configured ? await tx.approvalStep.findFirst({ where: { requestId: id, status: "CURRENT" }, orderBy: { stepNumber: "asc" } }) : null;
+      if (configured && !step) { refusalCode = "NOT_CURRENT_APPROVER"; return 0; }
+      if (step && step.approverId !== userId) {
+        const delegated = await findEffectiveDelegation(tx, id, step.approverId, userId, existing.submittedAt);
+        if (!delegated) { refusalCode = "NOT_CURRENT_APPROVER"; return 0; }
+        if ("forbidden" in delegated) { refusalCode = "DELEGATE_NOT_ALLOWED"; return 0; }
+        delegateActingFor = delegated.row.delegatorId;
+      }
       const next = step ? await tx.approvalStep.findFirst({ where: { requestId: id, stepNumber: step.stepNumber + 1 } }) : null;
       const targetStatus = step && decision === "APPROVED" && next ? "SUBMITTED" : decision;
       // The status condition makes two simultaneous decisions safe: only one update can match (BR-17).
@@ -239,14 +249,15 @@ function decisionHandler(decision: "APPROVED" | "REJECTED") {
       });
       if (result.count === 1) {
         if (step) {
-          await tx.approvalStep.update({ where: { id: step.id }, data: { status: decision === "REJECTED" ? "REJECTED" : "APPROVED", decidedAt: new Date(), decisionComment: text || null } });
+          await tx.approvalStep.update({ where: { id: step.id }, data: { status: decision === "REJECTED" ? "REJECTED" : "APPROVED", decidedAt: new Date(), decisionComment: text || null, decidedByDelegateId: delegateActingFor } });
           if (next && decision === "APPROVED") {
             await tx.approvalStep.update({ where: { id: next.id }, data: { status: "CURRENT" } });
             await notifyApprover(tx, id, next.approverId, locked.requesterId);
+            await notifyEffectiveDelegates(tx, id, next.approverId, locked.requesterId, locked.submittedAt);
           }
         }
         await tx.requestHistory.create({
-          data: { requestId: id, actorId: userId, action: step && targetStatus === "SUBMITTED" ? "STEP_APPROVED" : decision, fromStatus: "SUBMITTED", toStatus: targetStatus, comment: text || null },
+          data: { requestId: id, actorId: userId, onBehalfOfId: delegateActingFor, action: step && targetStatus === "SUBMITTED" ? "STEP_APPROVED" : decision, fromStatus: "SUBMITTED", toStatus: targetStatus, comment: text || null },
         });
         await writeAudit(tx, { action: step && targetStatus === "SUBMITTED" ? "STEP_APPROVED" : decision === "APPROVED" ? "REQUEST_APPROVED" : "REQUEST_REJECTED", actorId: userId, targetType: "request", targetId: id, context: { fromStatus: "SUBMITTED", toStatus: targetStatus } });
         if (!step || targetStatus !== "SUBMITTED") await notifyRequester(tx, { requestId: id, requesterId: existing.requesterId, actorId: userId, type: decision });
@@ -254,6 +265,8 @@ function decisionHandler(decision: "APPROVED" | "REJECTED") {
       return result.count;
     });
     if (changed !== 1) {
+      if (refusalCode === "DELEGATE_NOT_ALLOWED") return res.status(403).json({ error: "The delegate is not allowed for this request.", code: refusalCode });
+      if (refusalCode === "NOT_CURRENT_APPROVER") return res.status(403).json({ error: "You are not the current approver.", code: refusalCode });
       return res.status(409).json({ error: "This request has already been decided or cannot be decided.", code: "ILLEGAL_TRANSITION" });
     }
 
@@ -328,7 +341,9 @@ requestRouter.post(
     }
     const configuredStep = await prisma.approvalStep.findFirst({ where: { requestId: id, status: "CURRENT" } });
     if (configuredStep && configuredStep.approverId !== userId) {
-      return res.status(403).json({ error: "You are not the current approver.", code: "NOT_CURRENT_APPROVER" });
+      const delegated = await findEffectiveDelegation(prisma as any, id, configuredStep.approverId, userId, existing.submittedAt);
+      if (!delegated) return res.status(403).json({ error: "You are not the current approver.", code: "NOT_CURRENT_APPROVER" });
+      if ("forbidden" in delegated) return res.status(403).json({ error: "The delegate is not allowed for this request.", code: "DELEGATE_NOT_ALLOWED" });
     }
     const raw = req.body?.reason;
     const reason = typeof raw === "string" ? raw.trim() : "";
@@ -340,29 +355,40 @@ requestRouter.post(
       });
     }
 
+    let refusalCode: "NOT_CURRENT_APPROVER" | "DELEGATE_NOT_ALLOWED" | null = null;
     const changed = await prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "PurchaseRequest" WHERE "id" = ${id} FOR UPDATE`;
       const locked = await tx.purchaseRequest.findUnique({ where: { id }, select: { status: true, requesterId: true } });
       if (!locked || locked.status !== "SUBMITTED" || locked.requesterId === userId) return 0;
       const current = await tx.approvalStep.findFirst({ where: { requestId: id, status: "CURRENT" } });
-      if (current && current.approverId !== userId) return 0;
+      let delegateActingFor: number | null = null;
+      if (current && current.approverId !== userId) {
+        const delegated = await findEffectiveDelegation(tx, id, current.approverId, userId, existing.submittedAt);
+        if (!delegated) { refusalCode = "NOT_CURRENT_APPROVER"; return 0; }
+        if ("forbidden" in delegated) { refusalCode = "DELEGATE_NOT_ALLOWED"; return 0; }
+        delegateActingFor = delegated.row.delegatorId;
+      }
       const result = await tx.purchaseRequest.updateMany({
         where: { id, requesterId: { not: userId }, status: "SUBMITTED" },
         data: { status: "DRAFT", submittedAt: null, decidedAt: null },
       });
       if (result.count === 1) {
         if (current) {
-          await tx.approvalStep.updateMany({ where: { requestId: id }, data: { status: "PLANNED", decidedAt: null, decisionComment: null } });
+          await tx.approvalStep.updateMany({ where: { requestId: id }, data: { status: "PLANNED", decidedAt: null, decisionComment: null, decidedByDelegateId: null } });
         }
         await tx.requestHistory.create({
-          data: { requestId: id, actorId: userId, action: "RETURNED", fromStatus: "SUBMITTED", toStatus: "DRAFT", comment: reason },
+          data: { requestId: id, actorId: userId, onBehalfOfId: delegateActingFor, action: "RETURNED", fromStatus: "SUBMITTED", toStatus: "DRAFT", comment: reason },
         });
         await writeAudit(tx, { action: "REQUEST_RETURNED", actorId: userId, targetType: "request", targetId: id, context: { fromStatus: "SUBMITTED", toStatus: "DRAFT" } });
         await notifyRequester(tx, { requestId: id, requesterId: existing.requesterId, actorId: userId, type: "RETURNED" });
       }
       return result.count;
     });
-    if (changed !== 1) return res.status(409).json({ error: "This request is no longer submitted.", code: "ILLEGAL_TRANSITION" });
+    if (changed !== 1) {
+      if (refusalCode === "DELEGATE_NOT_ALLOWED") return res.status(403).json({ error: "The delegate is not allowed for this request.", code: refusalCode });
+      if (refusalCode === "NOT_CURRENT_APPROVER") return res.status(403).json({ error: "You are not the current approver.", code: refusalCode });
+      return res.status(409).json({ error: "This request is no longer submitted.", code: "ILLEGAL_TRANSITION" });
+    }
     const full = await prisma.purchaseRequest.findUniqueOrThrow({ where: { id }, include: { ...REQUEST_INCLUDE, ...HISTORY_INCLUDE } });
     res.json({ request: serializeRequest(full) });
   }),
@@ -392,7 +418,7 @@ requestRouter.post(
         data: { status: "DRAFT", rejectionReason: null, submittedAt: null, decidedAt: null },
       });
       if (result.count === 1) {
-        await tx.approvalStep.updateMany({ where: { requestId: id }, data: { status: "PLANNED", decidedAt: null, decisionComment: null } });
+        await tx.approvalStep.updateMany({ where: { requestId: id }, data: { status: "PLANNED", decidedAt: null, decisionComment: null, decidedByDelegateId: null } });
         await tx.requestHistory.create({
           data: { requestId: id, actorId: userId, action: "REOPENED", fromStatus: "REJECTED", toStatus: "DRAFT" },
         });
@@ -515,7 +541,13 @@ requestRouter.get(
     if (!row) return res.status(404).json(notFound);
     // F-14: only the detail of a draft says how many approval steps its amount needs.
     const needed = row.status === "DRAFT" ? { requiredApprovalSteps: requiredApprovalSteps(row.totalSatang) } : {};
-    res.json({ request: { ...serializeRequest(row), ...needed } });
+    let actingFor: { id: number; name: string } | null = null;
+    const current = row.approvalSteps?.find((step) => step.status === "CURRENT");
+    if (req.user?.role === "APPROVER" && row.status === "SUBMITTED" && current && current.approverId !== req.user.id && row.submittedAt) {
+      const delegation = await findEffectiveDelegation(getPrisma(), row.id, current.approverId, req.user.id, row.submittedAt);
+      if (delegation?.row) actingFor = { id: current.approverId, name: current.approver.name };
+    }
+    res.json({ request: { ...serializeRequest(row), ...needed, ...(actingFor ? { actingFor } : {}) } });
   })
 );
 

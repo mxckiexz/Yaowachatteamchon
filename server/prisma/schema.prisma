@@ -66,6 +66,8 @@ enum AuditAction {
   USER_CHANGED
   DEPARTMENT_CREATED
   DEPARTMENT_CHANGED
+  DELEGATION_CREATED
+  DELEGATION_CANCELLED
 }
 
 model User {
@@ -87,6 +89,10 @@ model User {
   approvalSteps      ApprovalStep[]
   department         Department        @relation(fields: [departmentId], references: [id], onDelete: Restrict)
   auditEvents        AuditEvent[]      @relation("AuditActor")
+  delegationsGiven   Delegation[]      @relation("DelegationDelegator")
+  delegationsReceived Delegation[]     @relation("DelegationDelegate")
+  delegatedSteps     ApprovalStep[]    @relation("StepDelegate")
+  onBehalfHistory    RequestHistory[]  @relation("HistoryOnBehalf")
 }
 
 model AuditEvent {
@@ -162,8 +168,11 @@ model RequestHistory {
   createdAt  DateTime        @default(now())
   request    PurchaseRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
   actor      User            @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  onBehalfOfId Int?
+  onBehalfOf User?           @relation("HistoryOnBehalf", fields: [onBehalfOfId], references: [id], onDelete: Restrict)
 
   @@index([requestId, createdAt])
+  @@index([onBehalfOfId])
 }
 
 // F-09: files on a request (BR-22, BR-23). Select "content" only for a download.
@@ -207,10 +216,28 @@ model ApprovalStep {
   updatedAt       DateTime           @updatedAt
   request         PurchaseRequest    @relation(fields: [requestId], references: [id], onDelete: Cascade)
   approver        User               @relation(fields: [approverId], references: [id], onDelete: Restrict)
+  decidedByDelegateId Int?
+  decidedByDelegate User?            @relation("StepDelegate", fields: [decidedByDelegateId], references: [id], onDelete: Restrict)
 
   @@unique([requestId, stepNumber])
   @@unique([requestId, approverId])
   @@index([approverId, status])
+  @@index([decidedByDelegateId])
+}
+
+model Delegation {
+  id         Int      @id @default(autoincrement())
+  delegatorId Int
+  delegateId Int
+  startDate  DateTime @db.Date
+  endDate    DateTime @db.Date
+  createdAt  DateTime @default(now())
+  cancelledAt DateTime?
+  delegator  User     @relation("DelegationDelegator", fields: [delegatorId], references: [id], onDelete: Restrict)
+  delegate   User     @relation("DelegationDelegate", fields: [delegateId], references: [id], onDelete: Restrict)
+
+  @@index([delegatorId, startDate, endDate])
+  @@index([delegateId, startDate, endDate])
 }
 
 // F-12: in-app notifications (BR-27, BR-28). Created only with a status change; only "readAt" changes afterwards.

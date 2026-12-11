@@ -29,7 +29,7 @@ Version 2.30. Requirement, feature or responsibility, sprint, acceptance criteri
 | FR-23 | F-13 | 3 | AC-201 to AC-221 | TEST-232 to TEST-252 (API and browser executed; remaining coverage gaps recorded in Sprint 3 results) |
 | FR-24 | F-14 | 3 | AC-321 to AC-336 | TEST-352 to TEST-367 |
 | FR-25 | F-15 | 3 | AC-389 to AC-403 | TEST-389 to TEST-403 (targeted suite executed; coverage gaps recorded in Sprint 3 results) |
-| FR-26 | F-16 | 3 | AC-337 to AC-357 | TEST-368 to TEST-388 (planned) |
+| FR-26 | F-16 | 3 | AC-337 to AC-357 | TEST-368 to TEST-388 (implementation in progress) |
 | FR-27 | F-17 | 3 | AC-300 to AC-320 | TEST-331 to TEST-351 |
 | FR-28 | F-18 | 3 | AC-419 to AC-432 | TEST-419 to TEST-432 (partial at `8979841`; delegation and remaining evidence pending) |
 | FR-29 | Lab 7 maintenance | 7 | L7-01 to L7-11 | L7-TEST-01 to L7-TEST-11 (executed at `5a8969d`: `server/tests/lab7/reopen.test.ts`, `e2e/requests/reopen.spec.ts`) |

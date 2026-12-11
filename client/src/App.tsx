@@ -12,6 +12,7 @@ import RequestList from "./RequestList";
 import { homePath } from "./routes";
 import Dashboard from "./Dashboard";
 import AuditLog from "./AuditLog";
+import Delegations from "./Delegations";
 
 function Fallback() {
   const { user } = useAuth();
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/notifications" element={<RequireRole roles={["REQUESTER", "APPROVER"]}><Notifications /></RequireRole>} />
+          <Route path="/delegations" element={<RequireRole roles={["APPROVER"]}><Delegations /></RequireRole>} />
           <Route
             path="/requests"
             element={
