@@ -3,22 +3,25 @@ import request from "supertest";
 import { app } from "../../src/app.js";
 import { getPrisma } from "../../src/prisma.js";
 import { ORIGIN, cleanupUsers, createUser, loginAgent } from "../helpers/fixtures.js";
-import { createDraft, submit } from "../helpers/requests.js";
+import { approve, createDraft, submit } from "../helpers/requests.js";
 
 const OWNER = "f18-owner@test.local";
 const ADMIN = "f18-admin@test.local";
 const USER = "f18-user@test.local";
-const USERS = [OWNER, ADMIN, USER];
+const APPROVER = "f18-approver@test.local";
+const USERS = [OWNER, ADMIN, USER, APPROVER];
 type Agent = ReturnType<typeof request.agent>;
 let owner: Agent;
 let admin: Agent;
 let ownerId: number;
 let adminId: number;
+let approverId: number;
 
 beforeAll(async () => {
   ownerId = (await createUser(OWNER, { name: "F18 owner" })).id;
   adminId = (await createUser(ADMIN, { role: "ADMIN", name: "F18 administrator" })).id;
   await createUser(USER, { name: "F18 user" });
+  approverId = (await createUser(APPROVER, { role: "APPROVER", name: "F18 approver" })).id;
   owner = await loginAgent(OWNER);
   admin = await loginAgent(ADMIN);
 });
@@ -54,6 +57,33 @@ describe("F-18 audit log", () => {
       expect(Object.keys(event).sort()).toEqual(["action", "actor", "context", "createdAt", "id", "targetId", "targetType"]);
       expect(JSON.stringify(event)).not.toMatch(/password|hash|token|session/i);
     }
+  });
+
+  it("TEST-422: a typed decision comment is never copied into the audit context", async () => {
+    const approver = await loginAgent(APPROVER);
+    const draft = await createDraft(owner, { itemName: "F18 comment audit" });
+    expect((await submit(owner, draft.id)).status).toBe(200);
+    const typed = "PRIVATE typed comment 0812345678 with a long explanation";
+    expect((await approve(approver, draft.id, typed)).status).toBe(200);
+    const rows = await getPrisma().auditEvent.findMany({ where: { targetType: "request", targetId: draft.id } });
+    expect(rows).toHaveLength(2);
+    expect(JSON.stringify(rows)).not.toContain(typed);
+    expect(JSON.stringify(rows)).not.toContain("0812345678");
+  });
+
+  it("TEST-424: no-op user and department changes do not create audit events", async () => {
+    const userBefore = await getPrisma().auditEvent.count({ where: { targetType: "user", targetId: ownerId } });
+    const userResponse = await admin.patch(`/api/admin/users/${ownerId}`).set("Origin", ORIGIN).send({ role: "REQUESTER" });
+    expect(userResponse.status).toBe(200);
+    expect(await getPrisma().auditEvent.count({ where: { targetType: "user", targetId: ownerId } })).toBe(userBefore);
+
+    const departments = await admin.get("/api/admin/departments");
+    expect(departments.status).toBe(200);
+    const department = departments.body.departments[0];
+    const departmentBefore = await getPrisma().auditEvent.count({ where: { targetType: "department", targetId: department.id } });
+    const departmentResponse = await admin.patch(`/api/admin/departments/${department.id}`).set("Origin", ORIGIN).send({ code: department.code, name: department.name });
+    expect(departmentResponse.status).toBe(200);
+    expect(await getPrisma().auditEvent.count({ where: { targetType: "department", targetId: department.id } })).toBe(departmentBefore);
   });
 
   it("TEST-425/426/427/428 / AC-425/426/427/428: admin access, order and filters work", async () => {

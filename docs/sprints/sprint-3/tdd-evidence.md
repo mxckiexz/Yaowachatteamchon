@@ -36,7 +36,7 @@ The public deployment, migration job on the deployment database, Cloud Run revis
 
 ## F-18 Audit log
 
-F-18 core implementation is recorded at `8979841`: the AuditEvent migration, audit writer, administrator API/UI, mandatory request/admin event writes and five targeted server tests. The client suite (17) and both builds/type checks pass. This is not a complete DoD run: delegation events wait for F-16, and full AC-419 to AC-432 evidence, red output and migration-preservation evidence remain pending.
+F-18 core implementation is recorded at `8979841`, with review fixes at `5260c1d`: the AuditEvent migration, audit writer, administrator API/UI, mandatory request/admin event writes, typed-comment redaction, no-op protections and Clear filters fix. The targeted F-18 server suite now has seven passing tests, including the typed-comment and no-op regression checks. The client suite (17) and both builds/type checks pass. This is not a complete DoD run: delegation events wait for F-16, and full AC-419 to AC-432 evidence, red output and migration-preservation evidence remain pending.
 
 ## F-14 Approval by amount
 
