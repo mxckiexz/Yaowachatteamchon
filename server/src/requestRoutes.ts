@@ -249,7 +249,7 @@ function decisionHandler(decision: "APPROVED" | "REJECTED") {
       });
       if (result.count === 1) {
         if (step) {
-          await tx.approvalStep.update({ where: { id: step.id }, data: { status: decision === "REJECTED" ? "REJECTED" : "APPROVED", decidedAt: new Date(), decisionComment: text || null, decidedByDelegateId: delegateActingFor } });
+          await tx.approvalStep.update({ where: { id: step.id }, data: { status: decision === "REJECTED" ? "REJECTED" : "APPROVED", decidedAt: new Date(), decisionComment: text || null, decidedByDelegateId: delegateActingFor ? userId : null } });
           if (next && decision === "APPROVED") {
             await tx.approvalStep.update({ where: { id: next.id }, data: { status: "CURRENT" } });
             await notifyApprover(tx, id, next.approverId, locked.requesterId);

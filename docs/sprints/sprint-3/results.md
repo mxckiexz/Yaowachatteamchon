@@ -60,7 +60,7 @@ F-18 core implementation is in commit `8979841`, with review fixes in `5260c1d`.
 
 ### F-16 Delegation (implementation in progress)
 
-The delegation schema, migrations, API routes, approval/return transaction checks, notifications, audit events and initial Approver UI are implemented on the feature branch. Targeted F-16 tests currently pass 3 of 3; server type check/build and client build pass. Full F-16 coverage (TEST-368 to TEST-388), browser evidence, migration-preservation evidence and final review remain pending.
+The delegation schema, migrations, API routes, approval/return transaction checks, notifications, audit events and initial Approver UI are implemented on the feature branch. Initial targeted F-16 tests pass 3 of 3; raw output is stored in `test-output/f16-delegation.txt`. Full F-16 coverage (TEST-368 to TEST-388), browser evidence, migration-preservation evidence and final review remain pending.
 
 ## F-17 Reports and export
 
