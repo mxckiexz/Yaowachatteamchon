@@ -1,5 +1,5 @@
 Command: npm test -- --runInBand tests/f16/delegation.test.ts
-Commit: pending (local verification before commit)
+Commit: b947ea4
 Date: 11 December 2026, Asia/Bangkok
 Operating system: Windows 11, PowerShell
 
