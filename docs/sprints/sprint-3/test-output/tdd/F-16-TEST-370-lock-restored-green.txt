@@ -1,0 +1,53 @@
+Purpose: F-16 TEST-370 with the delegator row lock restored (code identical to the commit); 5 runs
+Command: npx vitest run tests/f16/delegation.test.ts -t "TEST-370" (run 5 times)
+fatal: ambiguous argument 'server/src': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+Commit: 034adda9ac28e0d3a5c70acdbbd058a9d63debe4 (git diff server/src is empty: 0 lines)
+Date: 2026-12-12T18:15:06+00:00
+OS: Linux vm 6.18.44-fc-v1607 #1 SMP PREEMPT_DYNAMIC @0 x86_64 x86_64 x86_64 GNU/Linux
+
+===== run 1 =====
+ RUN  v2.1.9 /home/user/Yaowachatteamchon/server
+ ✓ tests/f16/delegation.test.ts (16 tests | 15 skipped) 4706ms
+   ✓ F-16 delegation > TEST-370 / AC-339: periods of one delegator never overlap, also when created at the same time; mutual delegations both succeed 856ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 15 skipped (16)
+   Start at  18:15:07
+   Duration  5.19s (transform 194ms, setup 0ms, collect 327ms, tests 4.71s, environment 0ms, prepare 39ms)
+
+===== run 2 =====
+ RUN  v2.1.9 /home/user/Yaowachatteamchon/server
+ ✓ tests/f16/delegation.test.ts (16 tests | 15 skipped) 4359ms
+   ✓ F-16 delegation > TEST-370 / AC-339: periods of one delegator never overlap, also when created at the same time; mutual delegations both succeed 573ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 15 skipped (16)
+   Start at  18:15:12
+   Duration  4.90s (transform 221ms, setup 0ms, collect 368ms, tests 4.36s, environment 0ms, prepare 46ms)
+
+===== run 3 =====
+ RUN  v2.1.9 /home/user/Yaowachatteamchon/server
+ ✓ tests/f16/delegation.test.ts (16 tests | 15 skipped) 4296ms
+   ✓ F-16 delegation > TEST-370 / AC-339: periods of one delegator never overlap, also when created at the same time; mutual delegations both succeed 525ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 15 skipped (16)
+   Start at  18:15:18
+   Duration  4.76s (transform 185ms, setup 0ms, collect 315ms, tests 4.30s, environment 0ms, prepare 38ms)
+
+===== run 4 =====
+ RUN  v2.1.9 /home/user/Yaowachatteamchon/server
+ ✓ tests/f16/delegation.test.ts (16 tests | 15 skipped) 4279ms
+   ✓ F-16 delegation > TEST-370 / AC-339: periods of one delegator never overlap, also when created at the same time; mutual delegations both succeed 488ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 15 skipped (16)
+   Start at  18:15:23
+   Duration  4.72s (transform 181ms, setup 0ms, collect 302ms, tests 4.28s, environment 0ms, prepare 35ms)
+
+===== run 5 =====
+ RUN  v2.1.9 /home/user/Yaowachatteamchon/server
+ ✓ tests/f16/delegation.test.ts (16 tests | 15 skipped) 4313ms
+   ✓ F-16 delegation > TEST-370 / AC-339: periods of one delegator never overlap, also when created at the same time; mutual delegations both succeed 539ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 15 skipped (16)
+   Start at  18:15:28
+   Duration  4.77s (transform 188ms, setup 0ms, collect 320ms, tests 4.31s, environment 0ms, prepare 33ms)
