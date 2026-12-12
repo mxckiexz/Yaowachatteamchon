@@ -1,9 +1,17 @@
-Command: npm test -- --runInBand tests/f16/delegation.test.ts
-Commit: b947ea4
-Date: 11 December 2026, Asia/Bangkok
+Command: npm test -- tests/f16/delegation.test.ts
+Commit tested: fb109c9
+Date and time: 2026-12-12 15:00:50 Asia/Bangkok
 Operating system: Windows 11, PowerShell
 
-RUN v2.1.9
-✓ tests/f16/delegation.test.ts (3 tests)
-Test Files 1 passed (1)
-Tests 3 passed (3)
+> purchaseflow-server@1.0.0 test
+> vitest run tests/f16/delegation.test.ts
+
+ RUN  v2.1.9 C:/Users/Thanwarat/OneDrive/KMUTT/cpe/CPE334/Yaowachatteamchon/server
+
+ ✓ tests/f16/delegation.test.ts (4 tests) 3611ms
+   ✓ F-16 delegation > does not allow requesters to create delegations 341ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  15:00:50
+   Duration  4.63s (transform 269ms, setup 0ms, collect 724ms, tests 3.61s, environment 0ms, prepare 104ms)
