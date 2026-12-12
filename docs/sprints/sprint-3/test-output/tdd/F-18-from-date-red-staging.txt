@@ -1,0 +1,19 @@
+Command: npx vitest run tests/f18/audit-dod.test.ts -t TEST-428   (src/auditRoutes.ts as merged in Pull Request 104)
+Commit: c97c703 (working tree: unchanged staging code)
+Date: 12 December 2026 22:27 (Asia/Bangkok)
+Operating system: macOS 26.6
+
+ RUN  v2.1.9 /Users/aphisamai/Downloads/buyflow-dod/server
+ ❯ tests/f18/audit-dod.test.ts (10 tests | 1 failed | 9 skipped) 8502ms
+   × F-18 audit log: Definition of Done (API) > TEST-428 / AC-428: the date filters are whole calendar days in Bangkok 35ms
+     → Cannot read properties of undefined (reading 'map')
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/f18/audit-dod.test.ts > F-18 audit log: Definition of Done (API) > TEST-428 / AC-428: the date filters are whole calendar days in Bangkok
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ at tests/f18/audit-dod.test.ts:265:162
+ ❯ tests/f18/audit-dod.test.ts:267:12
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+   Start at  22:27:30
+   Duration  9.45s (transform 268ms, setup 0ms, collect 609ms, tests 8.50s, environment 0ms, prepare 165ms)

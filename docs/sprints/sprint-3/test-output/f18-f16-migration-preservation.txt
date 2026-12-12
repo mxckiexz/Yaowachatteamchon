@@ -1,0 +1,34 @@
+Command: bash scripts/check-migration-preservation.sh
+Commit: c97c703 (with the new script)
+Date: 12 December 2026 22:33 (Asia/Bangkok)
+Operating system: macOS 26.6
+
+1. Apply the migrations up to 20261130100000_add_reopened_history
+All migrations have been successfully applied.
+2. Store rows in the old shape
+User|2|ea57945ce265f35aeae7e3e4bfc5bbb3
+Department|2|54242bdc50ba3278902caa82b3d3e780
+PurchaseRequest|1|fbba4d4d9a069b3145eb8d38de0ea93b
+RequestHistory|1|565439d44e8f5d4415b3f1d638a43559
+3. Apply all remaining migrations with the real migration folder
+Applying migration `20261210130000_add_audit_event`
+Applying migration `20261211100000_add_delegation`
+Applying migration `20261211103000_add_delegation_audit_actions`
+The following migration(s) have been applied:
+All migrations have been successfully applied.
+4. Compare the rows (count and checksum per table)
+rows preserved: same count and checksum in every table
+5. New objects
+table AuditEvent: 1
+table Delegation: 1
+AuditEvent index: AuditEvent_action_idx
+AuditEvent index: AuditEvent_actorId_idx
+AuditEvent index: AuditEvent_createdAt_idx
+AuditEvent index: AuditEvent_pkey
+AuditEvent index: AuditEvent_targetType_targetId_idx
+column ApprovalStep.decidedByDelegateId nullable=YES
+column RequestHistory.onBehalfOfId nullable=YES
+AuditEvent actor FK delete rule: RESTRICT
+6. An event and a delegation can be written after the migration
+AuditEvent rows: 1
+RESULT: ok

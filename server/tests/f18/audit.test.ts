@@ -71,7 +71,7 @@ describe("F-18 audit log", () => {
     expect(JSON.stringify(rows)).not.toContain("0812345678");
   });
 
-  it("TEST-424: no-op user and department changes do not create audit events", async () => {
+  it("TEST-421b: no-op user and department changes do not create audit events", async () => {
     const userBefore = await getPrisma().auditEvent.count({ where: { targetType: "user", targetId: ownerId } });
     const userResponse = await admin.patch(`/api/admin/users/${ownerId}`).set("Origin", ORIGIN).send({ role: "REQUESTER" });
     expect(userResponse.status).toBe(200);
