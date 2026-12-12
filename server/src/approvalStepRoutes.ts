@@ -8,7 +8,7 @@ import { visibilityWhere } from "./visibility.js";
 export const approvalStepRouter = Router();
 const notFound = { error: "Request not found.", code: "NOT_FOUND" };
 const invalid = (fields: Record<string, string>) => ({ error: "Please correct the highlighted fields.", code: "VALIDATION_ERROR", fields });
-const serialize = (s: any) => ({ id: s.id, stepNumber: s.stepNumber, approver: { id: s.approver.id, name: s.approver.name }, status: s.status, decidedAt: s.decidedAt, decisionComment: s.decisionComment });
+const serialize = (s: any) => ({ id: s.id, stepNumber: s.stepNumber, approver: { id: s.approver.id, name: s.approver.name }, status: s.status, decidedAt: s.decidedAt, decisionComment: s.decisionComment, ...(s.decidedByDelegate ? { decidedByDelegate: { id: s.decidedByDelegate.id, name: s.decidedByDelegate.name } } : {}) });
 
 export async function activateApprovalSteps(tx: any, requestId: number) {
   const steps = await tx.approvalStep.findMany({ where: { requestId, status: "PLANNED" }, orderBy: { stepNumber: "asc" } });
@@ -30,7 +30,7 @@ approvalStepRouter.get("/requests/:id/approval-steps", requireAuth, asyncHandler
   const prisma = getPrisma();
   const request = await prisma.purchaseRequest.findFirst({ where: { AND: [{ id }, visibilityWhere(req.user!)] }, select: { id: true } });
   if (!request) return res.status(404).json(notFound);
-  const steps = await prisma.approvalStep.findMany({ where: { requestId: id }, include: { approver: { select: { id: true, name: true } } }, orderBy: { stepNumber: "asc" } });
+  const steps = await prisma.approvalStep.findMany({ where: { requestId: id }, include: { approver: { select: { id: true, name: true } }, decidedByDelegate: { select: { id: true, name: true } } }, orderBy: { stepNumber: "asc" } });
   res.json({ steps: steps.map(serialize) });
 }));
 
@@ -53,7 +53,7 @@ approvalStepRouter.put("/requests/:id/approval-steps", requireAuth, requireRole(
     if (locked.status !== "DRAFT") return { kind: "not_editable" as const };
     await tx.approvalStep.deleteMany({ where: { requestId: id } });
     if (ids.length) await tx.approvalStep.createMany({ data: (ids as number[]).map((approverId, i) => ({ requestId: id, approverId, stepNumber: i + 1, status: "PLANNED" as const })) });
-    return { kind: "ok" as const, rows: await tx.approvalStep.findMany({ where: { requestId: id }, include: { approver: { select: { id: true, name: true } } }, orderBy: { stepNumber: "asc" } }) };
+    return { kind: "ok" as const, rows: await tx.approvalStep.findMany({ where: { requestId: id }, include: { approver: { select: { id: true, name: true } }, decidedByDelegate: { select: { id: true, name: true } } }, orderBy: { stepNumber: "asc" } }) };
   });
   if (steps.kind === "not_found") return res.status(404).json(notFound);
   if (steps.kind === "not_editable") return res.status(409).json({ error: "Approval steps can only be changed on a draft.", code: "NOT_EDITABLE" });

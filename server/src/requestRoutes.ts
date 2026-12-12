@@ -200,6 +200,7 @@ function decisionHandler(decision: "APPROVED" | "REJECTED") {
     }
     if (existing.status === "DRAFT") return res.status(404).json(notFound);
     const currentStep = existing.status === "SUBMITTED" ? await prisma.approvalStep.findFirst({ where: { requestId: id, status: "CURRENT" } }) : null;
+    const checkedStepId = currentStep?.id ?? null;
     if (currentStep && currentStep.approverId !== userId) {
       const delegated = await findEffectiveDelegation(prisma as any, id, currentStep.approverId, userId, existing.submittedAt);
       if (!delegated) return res.status(403).json({ error: "You are not the current approver.", code: "NOT_CURRENT_APPROVER" });
@@ -232,7 +233,7 @@ function decisionHandler(decision: "APPROVED" | "REJECTED") {
       if (!locked || locked.status !== "SUBMITTED") return 0;
       const configured = await tx.approvalStep.findFirst({ where: { requestId: id }, select: { id: true } });
       let delegateActingFor: number | null = null;
-      let step = configured ? await tx.approvalStep.findFirst({ where: { requestId: id, status: "CURRENT" }, orderBy: { stepNumber: "asc" } }) : null;
+      let step = configured && checkedStepId ? await tx.approvalStep.findFirst({ where: { id: checkedStepId, status: "CURRENT" } }) : null;
       if (configured && !step) { refusalCode = "NOT_CURRENT_APPROVER"; return 0; }
       if (step && step.approverId !== userId) {
         const delegated = await findEffectiveDelegation(tx, id, step.approverId, userId, existing.submittedAt);
@@ -340,6 +341,7 @@ requestRouter.post(
       return res.status(409).json({ error: "Only a submitted request can be returned.", code: "ILLEGAL_TRANSITION" });
     }
     const configuredStep = await prisma.approvalStep.findFirst({ where: { requestId: id, status: "CURRENT" } });
+    const checkedReturnStepId = configuredStep?.id ?? null;
     if (configuredStep && configuredStep.approverId !== userId) {
       const delegated = await findEffectiveDelegation(prisma as any, id, configuredStep.approverId, userId, existing.submittedAt);
       if (!delegated) return res.status(403).json({ error: "You are not the current approver.", code: "NOT_CURRENT_APPROVER" });
@@ -360,7 +362,8 @@ requestRouter.post(
       await tx.$queryRaw`SELECT "id" FROM "PurchaseRequest" WHERE "id" = ${id} FOR UPDATE`;
       const locked = await tx.purchaseRequest.findUnique({ where: { id }, select: { status: true, requesterId: true } });
       if (!locked || locked.status !== "SUBMITTED" || locked.requesterId === userId) return 0;
-      const current = await tx.approvalStep.findFirst({ where: { requestId: id, status: "CURRENT" } });
+      const current = checkedReturnStepId ? await tx.approvalStep.findFirst({ where: { id: checkedReturnStepId, status: "CURRENT" } }) : null;
+      if (configuredStep && !current) { refusalCode = "NOT_CURRENT_APPROVER"; return 0; }
       let delegateActingFor: number | null = null;
       if (current && current.approverId !== userId) {
         const delegated = await findEffectiveDelegation(tx, id, current.approverId, userId, existing.submittedAt);

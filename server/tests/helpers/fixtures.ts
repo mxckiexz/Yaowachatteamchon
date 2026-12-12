@@ -39,6 +39,7 @@ export async function cleanupUsers(emails: string[]) {
   const prisma = getPrisma();
   const users = await prisma.user.findMany({ where: { email: { in: emails } }, select: { id: true } });
   const ids = users.map((u) => u.id);
+  await prisma.delegation.deleteMany({ where: { OR: [{ delegatorId: { in: ids } }, { delegateId: { in: ids } }] } });
   await prisma.auditEvent.deleteMany({ where: { actorId: { in: ids } } });
   await prisma.notification.deleteMany({ where: { OR: [{ recipientId: { in: ids } }, { actorId: { in: ids } }] } });
   await prisma.requestHistory.deleteMany({ where: { OR: [{ actorId: { in: ids } }, { request: { requesterId: { in: ids } } }] } });
