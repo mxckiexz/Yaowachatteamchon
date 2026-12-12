@@ -382,7 +382,7 @@ requestRouter.post(
         await tx.requestHistory.create({
           data: { requestId: id, actorId: userId, onBehalfOfId: delegateActingFor, action: "RETURNED", fromStatus: "SUBMITTED", toStatus: "DRAFT", comment: reason },
         });
-        await writeAudit(tx, { action: "REQUEST_RETURNED", actorId: userId, targetType: "request", targetId: id, context: { fromStatus: "SUBMITTED", toStatus: "DRAFT" } });
+        await writeAudit(tx, { action: "REQUEST_RETURNED", actorId: userId, targetType: "request", targetId: id, context: { fromStatus: "SUBMITTED", toStatus: "DRAFT", ...(delegateActingFor ? { onBehalfOfId: delegateActingFor } : {}) } });
         await notifyRequester(tx, { requestId: id, requesterId: existing.requesterId, actorId: userId, type: "RETURNED" });
       }
       return result.count;

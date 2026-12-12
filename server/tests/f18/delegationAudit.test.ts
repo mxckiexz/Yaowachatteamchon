@@ -56,5 +56,24 @@ describe("F-18 audit events for F-16 delegation", () => {
     const history = await getPrisma().requestHistory.findFirst({ where: { requestId: draft.id, action: "APPROVED" } });
     expect(history?.actorId).toBe(delegateId);
     expect(history?.onBehalfOfId).toBe(delegatorId);
+    expect((await delegator.post(`/api/delegations/${created.body.delegation.id}/cancel`).set("Origin", ORIGIN).send({})).status).toBe(200);
+  });
+
+  it("records onBehalfOfId when a delegate returns a request", async () => {
+    const created = await delegator.post("/api/delegations").set("Origin", ORIGIN).send({ delegateId, startDate: bangkokDatePlus(0), endDate: bangkokDatePlus(4) });
+    expect(created.status).toBe(201);
+    const draft = await createDraft(owner, { itemName: "F18 delegated return audit" });
+    expect((await admin.put(`/api/requests/${draft.id}/approval-steps`).set("Origin", ORIGIN).send({ approverIds: [delegatorId] })).status).toBe(200);
+    expect((await submit(owner, draft.id)).status).toBe(200);
+    const returned = await delegate.post(`/api/requests/${draft.id}/return`).set("Origin", ORIGIN).send({ reason: "Please correct this request" });
+    expect(returned.status).toBe(200);
+
+    const event = await getPrisma().auditEvent.findFirst({ where: { targetType: "request", targetId: draft.id, action: "REQUEST_RETURNED" } });
+    expect(event?.actorId).toBe(delegateId);
+    expect(event?.contextJson).toEqual({ fromStatus: "SUBMITTED", toStatus: "DRAFT", onBehalfOfId: delegatorId });
+    const history = await getPrisma().requestHistory.findFirst({ where: { requestId: draft.id, action: "RETURNED" } });
+    expect(history?.actorId).toBe(delegateId);
+    expect(history?.onBehalfOfId).toBe(delegatorId);
+    expect((await delegator.post(`/api/delegations/${created.body.delegation.id}/cancel`).set("Origin", ORIGIN).send({})).status).toBe(200);
   });
 });
