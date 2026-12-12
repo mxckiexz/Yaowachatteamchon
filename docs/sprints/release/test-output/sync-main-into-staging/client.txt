@@ -1,0 +1,56 @@
+Command: npm --prefix client test && npm --prefix client run build
+Commit: 5e963deaa41e1ed85909cc65651add2ebb480f25
+Date: 2026-12-12T18:25:07+00:00
+OS: Linux 6.18.44-fc-v1607
+Node: v22.23.5
+Database: new empty PostgreSQL 16 database, migrations applied with prisma migrate deploy, then seeded
+
+
+> purchaseflow-client@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /home/user/Yaowachatteamchon/client
+
+stderr | tests/f01/Login.test.tsx > F-01 login screen (component) > CT-01 / AC-10: shows the server error and keeps the e-mail when login fails
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | tests/requests/uat-defects.test.tsx > Lab 6 UAT defects (component) > CT-L6-01 / DEF-03 (#69): an administrator who owns a draft sees it read-only, with no edit form and no Submit button
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | tests/requests/screens.test.tsx > request screens (component) > CT-04 / AC-23: the form shows an estimated total and the server's messages beside the fields
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ tests/requests/uat-defects.test.tsx (3 tests) 144ms
+ ✓ tests/f01/Login.test.tsx (3 tests) 330ms
+ ✓ tests/requests/screens.test.tsx (9 tests) 539ms
+stderr | tests/dashboard.test.tsx > F-08 dashboard > CT-08 / AC-107: requester sees five labelled cards and exact filtered links
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ tests/q/format.test.ts (2 tests) 12ms
+ ✓ tests/dashboard.test.tsx (3 tests) 174ms
+
+ Test Files  5 passed (5)
+      Tests  20 passed (20)
+   Start at  18:25:07
+   Duration  1.60s (transform 242ms, setup 213ms, collect 945ms, tests 1.20s, environment 1.29s, prepare 232ms)
+
+exit=0
+
+> purchaseflow-client@1.0.0 build
+> tsc && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 51 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.40 kB │ gzip:  0.27 kB
+dist/assets/index-QDGkDLLU.css  231.39 kB │ gzip: 30.72 kB
+dist/assets/index-DLzmJqjx.js   231.44 kB │ gzip: 70.00 kB
+✓ built in 822ms
+exit=0
