@@ -1,6 +1,6 @@
 # Feature contract F-09: Attachments
 
-Contract version 1.0, 27 November 2026. Contract only, for review before implementation. Tracks Issue #57 and implements FR-19.
+Contract version 1.1, 27 November 2026. Contract only, for review before implementation. Tracks Issue #57 and implements FR-19.
 
 Linked requirements: FR-19, BR-12, BR-22, BR-23, NFR-01, NFR-02, NFR-04, NFR-05, NFR-07, NFR-09 and NFR-10. Depends on F-02 (draft and ownership) and uses the F-04 visibility rules for reading. If a later feature (for example F-11) adds a request status in which the owner may edit, this contract must be revised before attachments can be changed in that status.
 
@@ -9,6 +9,7 @@ Linked requirements: FR-19, BR-12, BR-22, BR-23, NFR-01, NFR-02, NFR-04, NFR-05,
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 27 November 2026 | Initial F-09 contract proposed for review. Attachment content is stored in PostgreSQL instead of the object storage that System SDS 2.0 expected (reason in section 4). |
+| 1.1 | 29 November 2026 | Release integration (INT-01): a user who is now an administrator gets 404 when adding or removing an attachment of their own draft. Tested by TEST-INT-02. |
 
 ## 1. Feature design
 

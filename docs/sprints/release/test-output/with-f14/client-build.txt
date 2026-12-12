@@ -1,0 +1,15 @@
+$ npm run build   (in client, commit cd3da13b58686d44097825ebe4040e5c7ca60774, 2026-11-29 17:24:34 +0700)
+
+> purchaseflow-client@1.0.0 build
+> tsc && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 48 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.40 kB │ gzip:  0.27 kB
+dist/assets/index-QDGkDLLU.css  231.39 kB │ gzip: 30.72 kB
+dist/assets/index-CkikGRch.js   214.45 kB │ gzip: 66.53 kB
+✓ built in 494ms
+exit code: 0

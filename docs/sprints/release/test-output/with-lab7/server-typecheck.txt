@@ -1,0 +1,7 @@
+# commit 67fdfcaa8e8ee75c41dee1672e590a63fcbc67be, 2026-12-01 12:26:11 +0700
+# directory: server   command: npm run typecheck
+
+> purchaseflow-server@1.0.0 typecheck
+> tsc --noEmit
+
+exit code: 0

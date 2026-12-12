@@ -1,0 +1,19 @@
+# 2026-12-01 14:09:18 +0700 checks of the deployed service https://sad61263d-4d7hbszvwq-as.a.run.app without signing in (nothing is created or changed)
+# python3 deploy/smoke_test.py https://sad61263d-4d7hbszvwq-as.a.run.app  (EXPECTED_COMMIT = main merge commit, no login credentials)
+PASS /api/health
+PASS /api/ready
+PASS /
+PASS /api/auth/me is protected (401 without a session)
+PASS /api/version matches the released commit
+SKIP login: optional smoke credentials not configured
+exit code: 0
+GET /api/health -> {"status":"ok"} HTTP 200
+GET /api/ready -> {"status":"ready","db":"connected"} HTTP 200
+GET /api/version -> {"commit":"f51a15be42a90b651900e848bac151246ff614c5"} HTTP 200
+POST /api/requests/1/reopen without a session -> {"error":"Authentication required."} HTTP 401
+POST /api/requests/1/reopen from a foreign origin -> {"error":"Request origin not allowed."} HTTP 403
+GET /api/departments without a session -> HTTP 401
+GET /api/notifications without a session -> HTTP 401
+GET /api/reports/summary without a session -> HTTP 401
+page bundle: assets/index-CoisgH_Q.js
+bundle contains 'Reopen request': 1
