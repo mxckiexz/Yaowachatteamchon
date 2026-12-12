@@ -1,0 +1,52 @@
+# 1 December 2026. Local simulation of the release on a database made by the deployed code, as the migration job does it (prisma migrate deploy, then the seed with NODE_ENV=production). Passwords are random and not printed. Old columns of User, Session, PurchaseRequest and RequestHistory are compared.
+== 1. database of the deployed code 3ddcd75: migrations, production seed, data through its API
+2 migrations found in prisma/migrations
+All migrations have been successfully applied.
+Seeded demo accounts.
+ ✓ tests/zz-tmp/A.test.ts > A: the deployed code creates data through its API 865ms
+      Tests  1 passed (1)
+User 5 rows, md5 f422386f170e353ae2277477442b0464
+Session 3 rows, md5 d2ee068b7cc0417dce1f66e4c6ee1822
+PurchaseRequest 4 rows, md5 ae623cae7d937c6d1e3849f590b13ea3
+RequestHistory 9 rows, md5 76d0b1ef23fcd2fae67bac0396b43f34
+== 2. release 67fdfca: prisma migrate deploy, production seed with other passwords, then the seed once more
+9 migrations found in prisma/migrations
+Applying migration `20261127112744_add_attachment`
+Applying migration `20261127155142_add_comment`
+Applying migration `20261128100000_add_returned_history`
+Applying migration `20261128103000_add_notification`
+Applying migration `20261128120000_add_approval_steps`
+Applying migration `20261129120000_add_department`
+Applying migration `20261130100000_add_reopened_history`
+All migrations have been successfully applied.
+Seeded demo accounts.
+Seeded demo accounts.
+User 5 rows, md5 f422386f170e353ae2277477442b0464
+Session 3 rows, md5 d2ee068b7cc0417dce1f66e4c6ee1822
+PurchaseRequest 4 rows, md5 ae623cae7d937c6d1e3849f590b13ea3
+RequestHistory 9 rows, md5 76d0b1ef23fcd2fae67bac0396b43f34
+== 3. difference of the old columns (none is expected)
+no difference
+Department rows (code:isActive): GENERAL:true PROC:true IT:true
+Users without a department: 0
+== 4. schema drift
+No difference detected.
+
+== 5. deployed code on the new schema (the time between the migration job and the service update)
+ ✓ tests/zz-tmp/C.test.ts > C: the deployed code still works after the new migrations, before the service is updated 841ms
+      Tests  1 passed (1)
+== 6. release code on the same database, with the old passwords
+departments of old users: GENERAL (5 users)
+departments: GENERAL:5 IT:0 PROC:0
+old rejected request after reopen: DRAFT CREATED,SUBMITTED,REJECTED,REOPENED
+ ✓ tests/zz-tmp/B.test.ts > B: the release code works with the data of the deployed code 1164ms
+      Tests  1 passed (1)
+== 7. deployed code after the release code has written data (rollback case)
+rollback: list -> 200
+→ 276   const row = await getPrisma().purchaseRequest.findFirst(
+rollback: detail of the reopened request -> 500
+→ 292   const row = await getPrisma().purchaseRequest.findFirst(
+rollback: history of the reopened request -> 500
+rollback: detail of a request without new history values -> 200
+ ✓ tests/zz-tmp/D.test.ts > D: what the deployed code does with data written by the release code (a rollback) 310ms
+      Tests  1 passed (1)
