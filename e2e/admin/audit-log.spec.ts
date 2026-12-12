@@ -37,7 +37,7 @@ const fakeEvent = (id: number, over: Record<string, unknown> = {}) => ({
 });
 const json = (body: unknown, status = 200) => ({ status, contentType: "application/json", body: JSON.stringify(body) });
 
-test("TEST-429 / AC-429: the Audit log page has the specified filters and table, and the filters narrow the result", async ({ page, browser }) => {
+test("TEST-429a / AC-429: the Audit log page has the specified filters and table, and the filters narrow the result", async ({ page, browser }) => {
   const { actorId, delegationId } = await writeDelegationEvents(browser);
   await loginAs(page, ACCOUNTS.admin);
   await page.getByRole("link", { name: "Audit log" }).click();
@@ -89,7 +89,7 @@ test("TEST-429 / AC-429: the Audit log page has the specified filters and table,
   await expect(rows.first()).toContainText(/delegation cancelled/i);
 });
 
-test("TEST-429 / AC-429 (From-date regression for AC-428): the From and To date filters return results and never a 422", async ({ page, browser }) => {
+test("TEST-429b / AC-429 (From-date regression for AC-428): the From and To date filters return results and never a 422", async ({ page, browser }) => {
   const { delegationId } = await writeDelegationEvents(browser);
   await loginAs(page, ACCOUNTS.admin);
   await page.goto("/admin/audit-log");
@@ -127,7 +127,7 @@ test("TEST-429 / AC-429 (From-date regression for AC-428): the From and To date 
   await expect(page.getByRole("alert")).toBeVisible();
 });
 
-test("TEST-429 / AC-429: loading, empty, error with Retry, next page, Bangkok time and text-only context", async ({ page }) => {
+test("TEST-429c / AC-429: loading, empty, error with Retry, next page, Bangkok time and text-only context", async ({ page }) => {
   await loginAs(page, ACCOUNTS.admin);
 
   // Loading: the first answer is delayed
@@ -194,7 +194,7 @@ test("TEST-429 / AC-429: loading, empty, error with Retry, next page, Bangkok ti
   await expect(page.getByRole("button", { name: "Next page" })).toHaveCount(0);
 });
 
-test("TEST-430 / AC-430: the filters work with the keyboard only and focus stays on the button that was used", async ({ page, browser }) => {
+test("TEST-430a / AC-430: the filters work with the keyboard only and focus stays on the button that was used", async ({ page, browser }) => {
   await writeDelegationEvents(browser);
   await loginAs(page, ACCOUNTS.admin);
   await page.goto("/admin/audit-log");
@@ -243,7 +243,7 @@ test("TEST-430 / AC-430: the filters work with the keyboard only and focus stays
   await expect(page.getByLabel(/^Actor/)).toHaveValue("");
 });
 
-test("TEST-430 / AC-430: loading is announced, errors are alerts and focus stays on Retry", async ({ page }) => {
+test("TEST-430b / AC-430: loading is announced, errors are alerts and focus stays on Retry", async ({ page }) => {
   await loginAs(page, ACCOUNTS.admin);
   await page.goto("/admin/audit-log");
   await expect(page.locator("tbody tr").first()).toBeVisible();
