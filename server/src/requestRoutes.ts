@@ -260,7 +260,7 @@ function decisionHandler(decision: "APPROVED" | "REJECTED") {
         await tx.requestHistory.create({
           data: { requestId: id, actorId: userId, onBehalfOfId: delegateActingFor, action: step && targetStatus === "SUBMITTED" ? "STEP_APPROVED" : decision, fromStatus: "SUBMITTED", toStatus: targetStatus, comment: text || null },
         });
-        await writeAudit(tx, { action: step && targetStatus === "SUBMITTED" ? "STEP_APPROVED" : decision === "APPROVED" ? "REQUEST_APPROVED" : "REQUEST_REJECTED", actorId: userId, targetType: "request", targetId: id, context: { fromStatus: "SUBMITTED", toStatus: targetStatus } });
+        await writeAudit(tx, { action: step && targetStatus === "SUBMITTED" ? "STEP_APPROVED" : decision === "APPROVED" ? "REQUEST_APPROVED" : "REQUEST_REJECTED", actorId: userId, targetType: "request", targetId: id, context: { fromStatus: "SUBMITTED", toStatus: targetStatus, ...(delegateActingFor ? { onBehalfOfId: delegateActingFor } : {}) } });
         if (!step || targetStatus !== "SUBMITTED") await notifyRequester(tx, { requestId: id, requesterId: existing.requesterId, actorId: userId, type: decision });
       }
       return result.count;
@@ -382,7 +382,7 @@ requestRouter.post(
         await tx.requestHistory.create({
           data: { requestId: id, actorId: userId, onBehalfOfId: delegateActingFor, action: "RETURNED", fromStatus: "SUBMITTED", toStatus: "DRAFT", comment: reason },
         });
-        await writeAudit(tx, { action: "REQUEST_RETURNED", actorId: userId, targetType: "request", targetId: id, context: { fromStatus: "SUBMITTED", toStatus: "DRAFT" } });
+        await writeAudit(tx, { action: "REQUEST_RETURNED", actorId: userId, targetType: "request", targetId: id, context: { fromStatus: "SUBMITTED", toStatus: "DRAFT", ...(delegateActingFor ? { onBehalfOfId: delegateActingFor } : {}) } });
         await notifyRequester(tx, { requestId: id, requesterId: existing.requesterId, actorId: userId, type: "RETURNED" });
       }
       return result.count;
