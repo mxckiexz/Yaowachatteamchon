@@ -70,7 +70,7 @@ Server tests added on top of `staging` `c97c703`: `server/tests/f16/delegation.t
 
 ### F-16 Delegation (implementation in progress)
 
-The delegation schema, migrations, API routes, approval/return transaction checks, notifications, audit events and initial Approver UI are implemented on the feature branch. Initial targeted F-16 tests pass 3 of 3; raw output is stored in `test-output/f16-delegation.txt`. Full F-16 coverage (TEST-368 to TEST-388), browser evidence, migration-preservation evidence and final review remain pending.
+The delegation schema, migrations, API routes, approval/return transaction checks, notifications, audit events and initial Approver UI are implemented on the feature branch. Initial targeted F-16 tests pass 3 of 3; raw output is stored in `test-output/f16-delegation.txt`. Full F-16 DoD remains INCOMPLETE: API tests TEST-368 to TEST-383 exist and TEST-370 and the migration check have evidence (see the section above); TEST-384 to TEST-388, red output for the other F-16 tests, and final review remain pending.
 
 ## F-17 Reports and export
 
