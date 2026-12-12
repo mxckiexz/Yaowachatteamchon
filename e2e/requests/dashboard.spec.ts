@@ -66,6 +66,9 @@ test("TEST-144 / AC-112: card counts equal rows in each linked list for every ro
     await loginAs(page, account);
     await page.goto("/dashboard");
     const links = page.locator("section[aria-labelledby='dashboard-heading'] a[href*='status='], section[aria-labelledby='dashboard-heading'] a[href$='/reviews']");
+    // Counts show "…" until the dashboard API answers; wait for the real numbers.
+    await expect(links.first()).toBeVisible();
+    await expect(links.locator("p").filter({ hasText: "…" })).toHaveCount(0);
     const hrefs = await links.evaluateAll((els) => els.map((el) => ({ href: (el as HTMLAnchorElement).href, count: Number(el.querySelector("p")?.textContent) })));
     for (const item of hrefs) {
       await page.goto(item.href);
