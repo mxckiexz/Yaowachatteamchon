@@ -56,7 +56,7 @@ The local checks do not prove that the deployed service is healthy or that the r
 
 ## F-18 Audit log
 
-F-18 core implementation is in commit `8979841`, with review fixes in `5260c1d`. The additive `AuditEvent` migration, administrator API/UI, mandatory request and administrator event writes, no-op protections, typed-comment redaction and Clear filters fix are included. Server F-18 targeted tests: 7 passed; client tests: 17 passed; server/client type checks and builds passed. Delegation events remain pending until F-16 is merged, and the remaining AC-419 to AC-432 coverage, raw evidence, full-suite run and migration preservation evidence are not yet complete.
+F-18 core implementation is in commit `8979841`, with review fixes in `5260c1d`; delegation integration is in `4131629` and the delegated-return audit fix is in `d1bef5f`. The additive `AuditEvent` migration, administrator API/UI, mandatory request and administrator event writes, no-op protections, typed-comment redaction, Clear filters fix and F-16 delegation events are included. F-18 targeted server tests: 10 passed; client tests: 17 passed; server typecheck and client build passed. A full server run at `d1bef5f` produced 287 passed and 7 failed, all F-15 department tests whose fixed codes already existed in the reused database; see `test-output/f18-full-server-current-head.txt`. The reviewer independently reports 294 passed on a clean database. The F-18 Definition of Done remains open: full AC-419 to AC-432 coverage, browser/axe tests for AC-429 to AC-431, the deadlock test that fails with `FOR UPDATE`, migration-preservation evidence and a passing full-suite run on a clean database.
 
 ### F-16 Delegation (implementation in progress)
 
