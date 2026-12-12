@@ -1,0 +1,17 @@
+2026-12-12 b4f56ba+worktree
+
+> purchaseflow-server@1.0.0 prisma:seed
+> tsx --env-file-if-exists=.env prisma/seed.ts
+
+Seeded demo accounts.
+
+Running 6 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/admin/audit-log.spec.ts:40:5 › TEST-429 / AC-429: the Audit log page has the specified filters and table, and the filters narrow the result (2.1s)
+  ✓  2 [chromium] › e2e/admin/audit-log.spec.ts:92:5 › TEST-429 / AC-429 (From-date regression for AC-428): the From and To date filters return results and never a 422 (2.1s)
+  ✓  3 [chromium] › e2e/admin/audit-log.spec.ts:130:5 › TEST-429 / AC-429: loading, empty, error with Retry, next page, Bangkok time and text-only context (901ms)
+  ✓  4 [chromium] › e2e/admin/audit-log.spec.ts:197:5 › TEST-430 / AC-430: the filters work with the keyboard only and focus stays on the button that was used (2.0s)
+  ✓  5 [chromium] › e2e/admin/audit-log.spec.ts:246:5 › TEST-430 / AC-430: loading is announced, errors are alerts and focus stays on Retry (765ms)
+  ✓  6 [chromium] › e2e/admin/audit-log.spec.ts:283:5 › TEST-431 / AC-431: Audit log has no horizontal overflow and no serious or critical axe findings at 375, 768 and 1280 px (5.7s)
+
+  6 passed (15.4s)
