@@ -61,6 +61,7 @@ export interface HistoryEntry {
   comment: string | null;
   createdAt: string;
   actor: { id: number; name: string };
+  onBehalfOf?: { id: number; name: string } | null;
 }
 export interface RequestDetail {
   id: number;
@@ -82,6 +83,7 @@ export interface RequestDetail {
   history?: HistoryEntry[];
   approvalSteps?: ApprovalStep[];
   requiredApprovalSteps?: number; // F-14: sent only with the detail of a draft
+  actingFor?: { id: number; name: string } | null;
 }
 export interface ApprovalStep {
   id: number;
@@ -90,6 +92,7 @@ export interface ApprovalStep {
   status: "PLANNED" | "WAITING" | "CURRENT" | "APPROVED" | "REJECTED";
   decidedAt: string | null;
   decisionComment: string | null;
+  decidedByDelegate?: { id: number; name: string } | null;
 }
 export interface RequestSummary {
   id: number;
@@ -157,7 +160,7 @@ export const listAdminDepartments = () => api<{ departments: Department[] }>("/a
 export const createDepartment = (body: { code: string; name: string }) => api<{ department: Department }>("/admin/departments", { method: "POST", body });
 export const updateDepartment = (id: number, body: Partial<Pick<Department, "code" | "name" | "isActive">>) => api<{ department: Department }>(`/admin/departments/${id}`, { method: "PATCH", body });
 
-export type AuditAction = "REQUEST_SUBMITTED" | "REQUEST_APPROVED" | "REQUEST_REJECTED" | "REQUEST_RETURNED" | "REQUEST_REOPENED" | "REQUEST_CANCELLED" | "STEP_APPROVED" | "USER_CHANGED" | "DEPARTMENT_CREATED" | "DEPARTMENT_CHANGED";
+export type AuditAction = "REQUEST_SUBMITTED" | "REQUEST_APPROVED" | "REQUEST_REJECTED" | "REQUEST_RETURNED" | "REQUEST_REOPENED" | "REQUEST_CANCELLED" | "STEP_APPROVED" | "USER_CHANGED" | "DEPARTMENT_CREATED" | "DEPARTMENT_CHANGED" | "DELEGATION_CREATED" | "DELEGATION_CANCELLED";
 export interface AuditEvent { id: number; action: AuditAction; actor: { id: number; name: string; role: Role } | null; targetType: string; targetId: number | null; context: Record<string, unknown>; createdAt: string }
 export const listAuditEvents = (params: URLSearchParams = new URLSearchParams()) => api<{ events: AuditEvent[]; page: { limit: number; nextCursor: string | null } }>(`/admin/audit-log${params.toString() ? `?${params.toString()}` : ""}`);
 
@@ -191,6 +194,20 @@ export interface DashboardResponse {
 export const getDashboard = () => api<DashboardResponse>("/dashboard");
 export const getApprovalSteps = (requestId: number) => api<{ steps: ApprovalStep[] }>(`/requests/${requestId}/approval-steps`);
 export const setApprovalSteps = (requestId: number, approverIds: number[]) => api<{ steps: ApprovalStep[] }>(`/requests/${requestId}/approval-steps`, { method: "PUT", body: { approverIds } });
+
+export interface Delegation {
+  id: number;
+  delegator: { id: number; name: string };
+  delegate: { id: number; name: string };
+  startDate: string;
+  endDate: string;
+  status: "SCHEDULED" | "ACTIVE" | "ENDED" | "CANCELLED";
+  cancelledAt: string | null;
+}
+export const listDelegationCandidates = () => api<{ candidates: { id: number; name: string; email: string }[] }>("/delegations/candidates");
+export const listDelegations = () => api<{ given: Delegation[]; received: Delegation[] }>("/delegations");
+export const createDelegation = (body: { delegateId: number; startDate: string; endDate: string }) => api<{ delegation: Delegation }>("/delegations", { method: "POST", body });
+export const cancelDelegation = (id: number) => api<{ delegation: Delegation }>(`/delegations/${id}/cancel`, { method: "POST", body: {} });
 
 // F-10: comments are only listed and added. "Comment" is already a DOM type, hence the longer name.
 export interface RequestComment {

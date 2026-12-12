@@ -58,6 +58,10 @@ The local checks do not prove that the deployed service is healthy or that the r
 
 F-18 core implementation is in commit `8979841`, with review fixes in `5260c1d`. The additive `AuditEvent` migration, administrator API/UI, mandatory request and administrator event writes, no-op protections, typed-comment redaction and Clear filters fix are included. Server F-18 targeted tests: 7 passed; client tests: 17 passed; server/client type checks and builds passed. Delegation events remain pending until F-16 is merged, and the remaining AC-419 to AC-432 coverage, raw evidence, full-suite run and migration preservation evidence are not yet complete.
 
+### F-16 Delegation (implementation in progress)
+
+The delegation schema, migrations, API routes, approval/return transaction checks, notifications, audit events and initial Approver UI are implemented on the feature branch. Initial targeted F-16 tests pass 3 of 3; raw output is stored in `test-output/f16-delegation.txt`. Full F-16 coverage (TEST-368 to TEST-388), browser evidence, migration-preservation evidence and final review remain pending.
+
 ## F-17 Reports and export
 
 Implementation commit: `fde6754`. Contract: `F-17-reports-and-export.md` v1.1. Run date: 29 November 2026, on a local PostgreSQL database.

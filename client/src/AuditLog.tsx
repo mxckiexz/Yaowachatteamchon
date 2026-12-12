@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError, listAuditEvents, type AuditAction, type AuditEvent } from "./api";
 
-const ACTIONS: AuditAction[] = ["REQUEST_SUBMITTED", "REQUEST_APPROVED", "REQUEST_REJECTED", "REQUEST_RETURNED", "REQUEST_REOPENED", "REQUEST_CANCELLED", "STEP_APPROVED", "USER_CHANGED", "DEPARTMENT_CREATED", "DEPARTMENT_CHANGED"];
+const ACTIONS: AuditAction[] = ["REQUEST_SUBMITTED", "REQUEST_APPROVED", "REQUEST_REJECTED", "REQUEST_RETURNED", "REQUEST_REOPENED", "REQUEST_CANCELLED", "STEP_APPROVED", "USER_CHANGED", "DEPARTMENT_CREATED", "DEPARTMENT_CHANGED", "DELEGATION_CREATED", "DELEGATION_CANCELLED"];
 const label = (action: string) => action.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 export default function AuditLog() {

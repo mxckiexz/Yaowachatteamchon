@@ -3,8 +3,8 @@ import { satangToBaht } from "./money.js";
 
 export type RequestWithRelations = PurchaseRequest & {
   requester: Pick<User, "id" | "name">;
-  history?: (RequestHistory & { actor: Pick<User, "id" | "name"> })[];
-  approvalSteps?: (ApprovalStep & { approver: Pick<User, "id" | "name"> })[];
+  history?: (RequestHistory & { actor: Pick<User, "id" | "name">; onBehalfOf?: Pick<User, "id" | "name"> | null })[];
+  approvalSteps?: (ApprovalStep & { approver: Pick<User, "id" | "name">; decidedByDelegate?: Pick<User, "id" | "name"> | null })[];
 };
 
 export const REQUEST_INCLUDE = {
@@ -12,14 +12,14 @@ export const REQUEST_INCLUDE = {
 };
 
 export const HISTORY_INCLUDE = {
-  history: { include: { actor: { select: { id: true, name: true } } }, orderBy: [{ createdAt: "asc" as const }, { id: "asc" as const }] },
+  history: { include: { actor: { select: { id: true, name: true } }, onBehalfOf: { select: { id: true, name: true } } }, orderBy: [{ createdAt: "asc" as const }, { id: "asc" as const }] },
 };
 
 export const APPROVAL_STEPS_INCLUDE = {
-  approvalSteps: { include: { approver: { select: { id: true, name: true } } }, orderBy: { stepNumber: "asc" as const } },
+  approvalSteps: { include: { approver: { select: { id: true, name: true } }, decidedByDelegate: { select: { id: true, name: true } } }, orderBy: { stepNumber: "asc" as const } },
 };
 
-export function serializeHistory(h: RequestHistory & { actor: Pick<User, "id" | "name"> }) {
+export function serializeHistory(h: RequestHistory & { actor: Pick<User, "id" | "name">; onBehalfOf?: Pick<User, "id" | "name"> | null }) {
   return {
     id: h.id,
     action: h.action,
@@ -28,6 +28,7 @@ export function serializeHistory(h: RequestHistory & { actor: Pick<User, "id" | 
     comment: h.comment,
     createdAt: h.createdAt,
     actor: h.actor,
+    ...(h.onBehalfOf ? { onBehalfOf: h.onBehalfOf } : {}),
   };
 }
 
@@ -51,6 +52,6 @@ export function serializeRequest(r: RequestWithRelations) {
     submittedAt: r.submittedAt,
     decidedAt: r.decidedAt,
     ...(r.history ? { history: r.history.map(serializeHistory) } : {}),
-    ...(r.approvalSteps ? { approvalSteps: r.approvalSteps.map((s) => ({ id: s.id, stepNumber: s.stepNumber, approver: s.approver, status: s.status, decidedAt: s.decidedAt, decisionComment: s.decisionComment })) } : {}),
+    ...(r.approvalSteps ? { approvalSteps: r.approvalSteps.map((s) => ({ id: s.id, stepNumber: s.stepNumber, approver: s.approver, status: s.status, decidedAt: s.decidedAt, decisionComment: s.decisionComment, ...(s.decidedByDelegate ? { decidedByDelegate: s.decidedByDelegate } : {}) })) } : {}),
   };
 }

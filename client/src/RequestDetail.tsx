@@ -61,7 +61,7 @@ export default function RequestDetail() {
   const canReopen = isOwner && user.role !== "ADMIN" && request.status === "REJECTED";
   const currentStep = request.approvalSteps?.find((step) => step.status === "CURRENT");
   const hasApprovalChain = (request.approvalSteps?.length ?? 0) > 0;
-  const isCurrentApprover = !hasApprovalChain || currentStep?.approver.id === user.id;
+  const isCurrentApprover = !hasApprovalChain || currentStep?.approver.id === user.id || Boolean(request.actingFor);
   const canDecide = user.role === "APPROVER" && request.status === "SUBMITTED" && !isOwner && isCurrentApprover;
   const canReturn = user.role === "APPROVER" && request.status === "SUBMITTED" && !isOwner && isCurrentApprover;
   // F-14: counts the saved steps, not changes in the editor that are not saved.
@@ -132,6 +132,7 @@ export default function RequestDetail() {
       {canEdit && <SubmitPanel request={request} onDone={reload} />}
       {canCancel && <CancelPanel request={request} onDone={reload} />}
       {canDecide && <DecisionPanel request={request} onDone={reload} />}
+      {request.actingFor && canDecide && <p className="text-muted">You are acting for {request.actingFor.name}.</p>}
       {canReturn && <ReturnPanel request={request} onReturned={() => navigate("/reviews", { state: { returnedRequestNumber: request.requestNumber } })} />}
 
       {user.role === "ADMIN" && request.status === "DRAFT" && (
@@ -187,7 +188,7 @@ export default function RequestDetail() {
       {request.approvalSteps && request.approvalSteps.length > 0 && <section className="border rounded p-3 mb-3" aria-label="Approval steps">
         <h2 className="h6">Approval steps</h2>
         <p className="mb-2">Step {Math.min(request.approvalSteps.filter((step) => step.status === "APPROVED").length + 1, request.approvalSteps.length)} of {request.approvalSteps.length}</p>
-        <ol className="mb-0">{request.approvalSteps.map((step) => <li key={step.id}><strong>Step {step.stepNumber} of {request.approvalSteps!.length}:</strong> {step.approver.name} — <span className="badge text-bg-secondary">{STEP_STATUS[step.status]}</span>{step.decidedAt && <> <span className="text-muted">{formatDateTime(step.decidedAt)}</span></>}{step.decisionComment && <> — {step.decisionComment}</>}</li>)}</ol>
+        <ol className="mb-0">{request.approvalSteps.map((step) => <li key={step.id}><strong>Step {step.stepNumber} of {request.approvalSteps!.length}:</strong> {step.approver.name} — <span className="badge text-bg-secondary">{STEP_STATUS[step.status]}</span>{step.decidedAt && <> <span className="text-muted">{formatDateTime(step.decidedAt)}</span></>}{step.decidedByDelegate && <> (acted by delegate {step.decidedByDelegate.name})</>}{step.decisionComment && <> — {step.decisionComment}</>}</li>)}</ol>
       </section>}
 
       <Attachments requestId={request.id} canChange={canEdit} />
@@ -196,7 +197,7 @@ export default function RequestDetail() {
       <ol className="list-unstyled" data-testid="history">
         {(request.history ?? []).map((h) => (
           <li key={h.id} className="mb-1">
-            <strong>{ACTION_TEXT[h.action] ?? h.action}</strong> by {h.actor.name}, {formatDateTime(h.createdAt)}
+            <strong>{ACTION_TEXT[h.action] ?? h.action}</strong> by {h.actor.name}{h.onBehalfOf && <> for {h.onBehalfOf.name}</>}, {formatDateTime(h.createdAt)}
             {h.comment && <> ({h.comment})</>}
           </li>
         ))}

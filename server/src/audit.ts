@@ -1,6 +1,6 @@
 import type { AuditAction, Prisma } from "@prisma/client";
 
-export type AuditTarget = "request" | "user" | "department";
+export type AuditTarget = "request" | "user" | "department" | "delegation";
 
 export async function writeAudit(
   tx: Prisma.TransactionClient,

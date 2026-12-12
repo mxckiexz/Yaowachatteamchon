@@ -6,7 +6,7 @@ import { getPrisma } from "./prisma.js";
 
 export const auditRouter = Router();
 const actions = Object.values(AuditAction);
-const targetTypes = ["request", "user", "department"] as const;
+const targetTypes = ["request", "user", "department", "delegation"] as const;
 
 function error(fields: Record<string, string>) {
   return { error: "Please correct the highlighted fields.", code: "VALIDATION_ERROR", fields };
