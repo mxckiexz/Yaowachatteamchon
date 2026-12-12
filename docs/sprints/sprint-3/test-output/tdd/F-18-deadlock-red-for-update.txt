@@ -1,0 +1,45 @@
+Command: npx vitest run tests/f18/audit-dod.test.ts -t deadlock   (src/adminRoutes.ts line 71 changed to FOR UPDATE)
+Commit: c97c703 (working tree: one line changed on purpose)
+Date: 12 December 2026 22:27 (Asia/Bangkok)
+Operating system: macOS 26.6
+
+ RUN  v2.1.9 /Users/aphisamai/Downloads/buyflow-dod/server
+stderr | tests/f18/audit-dod.test.ts > F-18 audit log: Definition of Done (API) > TEST-419 / AC-419: two administrators who change each other's account at the same time never deadlock
+PrismaClientKnownRequestError: 
+Invalid `prisma.$queryRaw()` invocation:
+Raw query failed. Code: `40P01`. Message: `ERROR: deadlock detected
+DETAIL: Process 19832 waits for ShareLock on transaction 266576; blocked by process 19833.
+Process 19833 waits for ShareLock on transaction 266577; blocked by process 19832.
+HINT: See server log for query details.`
+    at $n.handleRequestError (/Users/aphisamai/Downloads/buyflow-dod/server/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/aphisamai/Downloads/buyflow-dod/server/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/aphisamai/Downloads/buyflow-dod/server/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/aphisamai/Downloads/buyflow-dod/server/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at /Users/aphisamai/Downloads/buyflow-dod/server/src/adminRoutes.ts:83:9
+    at Proxy._transactionWithCallback (/Users/aphisamai/Downloads/buyflow-dod/server/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at /Users/aphisamai/Downloads/buyflow-dod/server/src/adminRoutes.ts:70:20 {
+  code: 'P2010',
+  clientVersion: '5.22.0',
+  meta: {
+    code: '40P01',
+    message: 'ERROR: deadlock detected\n' +
+      'DETAIL: Process 19832 waits for ShareLock on transaction 266576; blocked by process 19833.\n' +
+      'Process 19833 waits for ShareLock on transaction 266577; blocked by process 19832.\n' +
+      'HINT: See server log for query details.'
+  }
+}
+stderr | tests/f18/audit-dod.test.ts > F-18 audit log: Definition of Done (API) > TEST-419 / AC-419: two administrators who change each other's account at the same time never deadlock
+PrismaClientKnownRequestError: 
+Invalid `prisma.$queryRaw()` invocation:
+Raw query failed. Code: `40P01`. Message: `ERROR: deadlock detected
+DETAIL: Process 19832 waits for ShareLock on transaction 266578; blocked by process 19833.
+Process 19833 waits for ShareLock on transaction 266579; blocked by process 19832.
+HINT: See server log for query details.`
+    at $n.handleRequestError (/Users/aphisamai/Downloads/buyflow-dod/server/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/aphisamai/Downloads/buyflow-dod/server/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/aphisamai/Downloads/buyflow-dod/server/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/aphisamai/Downloads/buyflow-dod/server/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at /Users/aphisamai/Downloads/buyflow-dod/server/src/adminRoutes.ts:83:9
+    at Proxy._transactionWithCallback (/Users/aphisamai/Downloads/buyflow-dod/server/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at /Users/aphisamai/Downloads/buyflow-dod/server/src/adminRoutes.ts:70:20 {
+  code: 'P2010',

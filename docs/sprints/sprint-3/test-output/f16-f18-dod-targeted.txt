@@ -1,0 +1,17 @@
+Command: npx vitest run tests/f16 tests/f18
+Commit: c97c703 (working tree: with the from-date fix)
+Date: 12 December 2026 22:27 (Asia/Bangkok)
+Operating system: macOS 26.6
+
+ ✓ tests/f16/delegation.test.ts (16 tests) 14319ms
+   ✓ F-16 delegation > TEST-374 / AC-343: a delegate approves an intermediate step, a final step, rejects and returns, with the same lifecycle results; the delegator also acts 365ms
+   ✓ F-16 delegation > TEST-379 / AC-348: assigned approver against delegate, a cancel against a decision, and a chain that moves during a call 5036ms
+   ✓ F-16 delegation > TEST-383 / AC-352: a delegate's role and state can change; an assigned approver stays protected 516ms
+ ✓ tests/f18/audit-dod.test.ts (10 tests) 5677ms
+ ✓ tests/f18/delegationAudit.test.ts (3 tests) 3883ms
+ ✓ tests/f18/audit.test.ts (7 tests) 3770ms
+   ✓ F-18 audit log > TEST-422: a typed decision comment is never copied into the audit context 500ms
+ Test Files  4 passed (4)
+      Tests  36 passed (36)
+   Start at  22:27:41
+   Duration  29.65s (transform 244ms, setup 0ms, collect 960ms, tests 27.65s, environment 1ms, prepare 221ms)

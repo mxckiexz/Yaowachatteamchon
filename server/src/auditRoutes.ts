@@ -14,8 +14,11 @@ function error(fields: Record<string, string>) {
 
 function dateBoundary(value: string, end: boolean): Date | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  const date = new Date(`${value}T${end ? "23:59:59.999" : "00:00:00.000"}+07:00`);
-  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value ? null : date;
+  // The day must be a real calendar day; this is checked on the day itself, not on the Bangkok boundary instant
+  // (the start of a Bangkok day is the previous day in UTC).
+  const day = new Date(`${value}T00:00:00.000Z`);
+  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== value) return null;
+  return new Date(`${value}T${end ? "23:59:59.999" : "00:00:00.000"}+07:00`);
 }
 
 function decodeCursor(value: unknown): { createdAt: Date; id: number } | null {
