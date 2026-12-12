@@ -1,0 +1,48 @@
+# commit 67fdfcaa8e8ee75c41dee1672e590a63fcbc67be, 2026-12-01 12:24:10 +0700
+# directory: client   command: npx vitest run --reporter=verbose
+
+ RUN  v2.1.9 /Users/aphisamai/Downloads/buyflow-release/client
+
+ ✓ tests/q/format.test.ts > client helpers (unit) > TEST-92 / AC-57: formatBaht always shows two decimals and a thousands separator
+ ✓ tests/q/format.test.ts > client helpers (unit) > TEST-92 / AC-57: the estimate is quantity times price, and 0 when a value is empty or not a number
+stderr | tests/f01/Login.test.tsx > F-01 login screen (component) > CT-01 / AC-10: shows the server error and keeps the e-mail when login fails
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | tests/requests/uat-defects.test.tsx > Lab 6 UAT defects (component) > CT-L6-01 / DEF-03 (#69): an administrator who owns a draft sees it read-only, with no edit form and no Submit button
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | tests/requests/screens.test.tsx > request screens (component) > CT-04 / AC-23: the form shows an estimated total and the server's messages beside the fields
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | tests/dashboard.test.tsx > F-08 dashboard > CT-08 / AC-107: requester sees five labelled cards and exact filtered links
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ tests/requests/uat-defects.test.tsx > Lab 6 UAT defects (component) > CT-L6-01 / DEF-03 (#69): an administrator who owns a draft sees it read-only, with no edit form and no Submit button
+ ✓ tests/dashboard.test.tsx > F-08 dashboard > CT-08 / AC-107: requester sees five labelled cards and exact filtered links
+ ✓ tests/requests/uat-defects.test.tsx > Lab 6 UAT defects (component) > CT-L6-02 / DEF-01 (#67): the request heading may break a long unbroken item name, so it cannot widen the page
+ ✓ tests/requests/uat-defects.test.tsx > Lab 6 UAT defects (component) > CT-INT-01 / DEF-03 (#69): an administrator who owns a draft is not offered Cancel
+ ✓ tests/dashboard.test.tsx > F-08 dashboard > CT-09 / AC-102, AC-107: approver sees own cards and waiting-for-review card
+ ✓ tests/dashboard.test.tsx > F-08 dashboard > CT-10 / AC-103: administrator cards link to all requests
+ ✓ tests/f01/Login.test.tsx > F-01 login screen (component) > CT-01 / AC-10: shows the server error and keeps the e-mail when login fails
+ ✓ tests/requests/screens.test.tsx > request screens (component) > CT-04 / AC-23: the form shows an estimated total and the server's messages beside the fields
+ ✓ tests/requests/screens.test.tsx > request screens (component) > CT-05 / AC-32: decision buttons appear only to an approver who is not the requester of a SUBMITTED request
+ ✓ tests/requests/screens.test.tsx > request screens (component) > CT-06 / AC-32: an approver sees the decision buttons; the requester's own approver account does not
+ ✓ tests/f01/Login.test.tsx > F-01 login screen (component) > CT-02 / AC-10: a successful login opens the app shell with the user's name and role
+ ✓ tests/f01/Login.test.tsx > F-01 login screen (component) > CT-03 / AC-10: an anonymous visitor to a protected route is sent to the login screen
+ ✓ tests/requests/screens.test.tsx > request screens (component) > CT-07 / AC-32: a rejection asks for a reason and shows the server's refusal
+ ✓ tests/requests/screens.test.tsx > request screens (component) > CT-08 / AC-32: a decided request has no decision buttons and shows the rejection reason
+ ✓ tests/requests/screens.test.tsx > request screens (component) > CT-09 / AC-23: the owner of a draft edits it, and an incomplete submit shows the server's missing fields
+ ✓ tests/requests/screens.test.tsx > request screens (component) > CT-10: list screens show an empty state and an error state with Retry
+ ✓ tests/requests/screens.test.tsx > request screens (component) > CT-11 / AC-32: a requester who opens /reviews, and an administrator who opens /requests, are sent to their own first screen
+ ✓ tests/requests/screens.test.tsx > request screens (component) > CT-12 / AC-44: the administrator's own row is locked and another user can be deactivated
+
+ Test Files  5 passed (5)
+      Tests  20 passed (20)
+   Start at  12:24:12
+   Duration  1.25s (transform 184ms, setup 427ms, collect 848ms, tests 814ms, environment 2.07s, prepare 334ms)
+
+exit code: 0

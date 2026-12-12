@@ -1,0 +1,13 @@
+
+> purchaseflow-client@1.0.0 build
+> tsc && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 48 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.40 kB │ gzip:  0.27 kB
+dist/assets/index-QDGkDLLU.css  231.39 kB │ gzip: 30.72 kB
+dist/assets/index-qtwZ-3Zi.js   214.06 kB │ gzip: 66.36 kB
+✓ built in 738ms

@@ -1,0 +1,9 @@
+# lines of the deploy log of run 46588923126
+Verify image, migrate and deploy	2026-12-01T06:20:00.5284028Z Execution [sad61263d-migrate-pj7pn] has successfully completed.
+Verify image, migrate and deploy	2026-12-01T06:20:19.2326322Z Service [sad61263d] revision [sad61263d-00008-kqw] has been deployed and is serving 100 percent of traffic.
+Smoke test public URL	2026-12-01T06:20:26.7571775Z PASS /api/health
+Smoke test public URL	2026-12-01T06:20:26.7572092Z PASS /api/ready
+Smoke test public URL	2026-12-01T06:20:26.7572275Z PASS /
+Smoke test public URL	2026-12-01T06:20:26.7572543Z PASS /api/auth/me is protected (401 without a session)
+Smoke test public URL	2026-12-01T06:20:26.7572847Z PASS /api/version matches the released commit
+Smoke test public URL	2026-12-01T06:20:26.7573132Z SKIP login: optional smoke credentials not configured

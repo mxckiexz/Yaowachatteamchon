@@ -1,8 +1,8 @@
 # Lab 7 results: reopen rejected requests
 
-Status on 1 December 2026: **implemented in Pull Request #93; reviewed once with changes requested and no
-blocking code finding; not approved, not merged and not deployed.** CI (`test-and-docker`) passed on the reviewed
-commit `97c15fd`; it does not run Playwright. The maintained scope is **NOT READY**. Parts C and D of the worksheet are not written here.
+Status on 1 December 2026: **released to `main` and deployed** (`f51a15b`, Cloud Run revision
+`sad61263d-00008-kqw`). The reopen path and a preserved access rule were checked on the deployed service; nothing
+done with the administrator account was checked there. Release readiness is stated in `readiness.md`.
 
 Two worksheet conditions are not met:
 
@@ -20,7 +20,8 @@ Two worksheet conditions are not met:
 | Tests added, red on `b52bd4e` | `2ade7cd` | 30 November 00:13 |
 | TEST-46 revised, red on the unchanged code | `43220e9` | 30 November |
 | Implementation, green | `5a8969d` | 30 November |
-| Accepted `main` release and deployed revision | none yet | |
+| Release candidate into `main`, Pull Request #94, approved and merged | `f51a15be42a90b651900e848bac151246ff614c5` | 1 December 13:14 |
+| Deployed revision, deploy run 46588923126 | `sad61263d-00008-kqw` | 1 December, run finished 13:20 |
 
 The deployed application when the work started was `main` `3ddcd75`. It is not the same code as the
 pre-change commit: `staging` has Sprint 2 and Sprint 3 work, and it does not have the Lab 6 UAT fix
@@ -81,8 +82,7 @@ result is a local run only.
 
 One old expected result changed: TEST-46 now lists `REJECTED` to `DRAFT` as an allowed transition (F-03
 contract 2.3). No test was removed or skipped. F-03 contract 2.3 was written after the Pull Request #91
-approval. The review of Pull Request #93 asks for it to be reviewed explicitly; an approval that names it is not
-recorded yet.
+approval. It was approved by name in the review of Pull Request #93 on 1 December 2026.
 
 ## The tests detect a missing guard
 
@@ -121,26 +121,55 @@ Taken by a temporary browser script at `5a8969d` on a local test database with s
 Pull Request #93, review by `Thanwarat1303` on 30 November 2026 at 11:27 (+07:00), on commit `97c15fd`. Result:
 **changes requested**. The reviewer found the implementation consistent with the contract and had no blocking
 code finding, and asked for four points to be recorded before the merge or the closing of Issue #89. A reply was
-posted in the Pull Request on 30 November at 17:27.
+posted in the Pull Request on 30 November at 17:27. On 1 December at 12:18 the reviewer **approved** commit
+`d06f0fa`, naming F-03 contract 2.3 with the TEST-46 transitions `REJECTED` to `DRAFT` (Lab 7) and `SUBMITTED` to
+`DRAFT` (F-11), and merged the Pull Request at 12:19. The approval keeps these release conditions: keep the Lab 6
+fix `ce99e7b`; add the delegate reset and its test if F-16 is merged later; keep the missing instructor or TA
+approval documented; do not close Issue #89 or claim completion before the deployment and Parts C and D.
 
 | Point of the review | State on 1 December 2026 |
 |---|---|
 | 1. No instructor or TA approval before implementation was found. The partner review of Pull Request #91 is not that approval. | Recorded. No such approval has been found. |
-| 2. F-03 contract 2.3 was revised after Pull Request #91 and must be reviewed explicitly and recorded. | **Open.** The behaviour `REJECTED` to `DRAFT` is in F-03 2.2, which was merged with Pull Request #91. Version 2.3 changes the expected result of TEST-46: it now lists `REJECTED` to `DRAFT` and `SUBMITTED` to `DRAFT` (F-11). An approval that names version 2.3 has been asked for. |
-| 3. `staging` does not have the Lab 6 fix `ce99e7b`; the release branch must keep that fix from `main`. | Recorded. To be checked on the release branch before it is merged into `main`. |
+| 2. F-03 contract 2.3 was revised after Pull Request #91 and must be reviewed explicitly and recorded. | **Closed.** Approved by name on 1 December 2026. The behaviour `REJECTED` to `DRAFT` was already in F-03 2.2 (Pull Request #91); 2.3 changes the expected result of TEST-46. |
+| 3. `staging` does not have the Lab 6 fix `ce99e7b`; the release branch must keep that fix from `main`. | Checked in release candidate `67fdfca`: `ce99e7b` is an ancestor, and its server, client and browser tests passed there. Not yet merged into `main`. |
 | 4. If F-16 is merged later, a reopen must also clear `decidedByDelegateId`. | Recorded. F-16 is not merged. The Pull Request that is merged second adds the step and a test for it. |
+
+## Release and deployment
+
+Pull Request #94 merged release candidate `07300e4` into `main`; the code of `main` `f51a15b` is the same tree. The
+release also contains Sprint 2, F-13, F-14, F-15 and F-17, which are not part of this maintenance change. The
+candidate record, the upgrade simulation, the rollback warning and the accepted limitations are in
+`../../sprints/release/release-sprint-2-sprint-3.md`.
+
+In deploy run 46588923126 the test job passed (server 291, client 20), the migration job
+`sad61263d-migrate-pj7pn` completed, revision `sad61263d-00008-kqw` received 100 percent of the traffic and the
+smoke test passed. Its login step was skipped, because no smoke account is configured. CI does not run
+Playwright.
+
+## Checks on the deployed service
+
+`deploy/README.md` has the table of PROD-01 to PROD-13 with screenshots. All passed. On the deployed service the
+owner reopened a rejected request, the approver could not see it while it was a draft, the owner corrected and
+submitted it again, the approver approved it, the history kept the rejection, and another requester could not
+open it. Requests made before the deployment were still there. Aphisaimai signed in and switched accounts; an AI
+assistant clicked through the pages and took the screenshots at that request.
+
+Not checked on the deployed service: anything with the administrator account, because the password of
+`admin@purchaseflow.test` is not available to the team member who ran the checks. The refusal of a reopen by an
+administrator is covered by the local test L7-TEST-02.
 
 ## Remaining work
 
 | Item | Owner |
 |---|---|
 | Instructor or TA approval, or a written statement that it is missing | team |
-| Partner approval that names F-03 contract 2.3, a passing CI run and merge of Pull Request #93 into `staging` | team |
-| Reviewed release to `main` that keeps the Lab 6 fix, GCP deployment, checks of the changed and preserved behaviour | team |
-| Part C metrics, Part D readiness and retrospective, contributions, AI-use declaration, submission PDF | team |
-| When F-16 is implemented, a reopen must also clear `decidedByDelegateId` (F-16 contract) | whoever implements the second of the two |
+| Recover access to the administrator account and check the administrator paths on the deployed service | team |
+| Close Issue #89 after Parts C and D are accepted | team |
+| Merge `main` back into `staging` | team |
+| When F-16 is merged, a reopen must also clear `decidedByDelegateId`, with a test (F-16 contract) | the author of the F-16 implementation |
 
 ## Known limitations
 
 - The reopen action has no confirmation step; the contract does not ask for one.
-- No post-deployment check exists because nothing is deployed.
+- The checks on the deployed service were done once, by hand through a browser, with synthetic data.
+- After the first reopen on the deployed service, the old code cannot read that history, so a problem is fixed forward and not rolled back.

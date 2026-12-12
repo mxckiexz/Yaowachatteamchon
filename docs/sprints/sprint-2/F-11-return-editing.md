@@ -1,6 +1,6 @@
 # Feature contract F-11: Return for editing
 
-Contract version 1.4, 29 November 2026. Contract only; implementation follows after review. Tracks Issue #64 and implements FR-21.
+Contract version 1.5, 1 December 2026. Contract only; implementation follows after review. Tracks Issue #64 and implements FR-21.
 
 Linked requirements: FR-21, BR-11, BR-12, BR-17, BR-21, BR-26, NFR-01, NFR-02, NFR-04, NFR-05, NFR-06, NFR-07, NFR-09 and NFR-10. Depends on F-02 (owner edit and resubmit), F-03 (approver decision permissions), F-04 (visibility/history), F-06 (cancelled requests cannot be returned), and F-09 (owner can change attachments on a returned draft). F-13 revises BR-26/AC-164 for configured requests: only the current assigned approver may return; unconfigured requests retain the existing any-approver rule.
 
@@ -13,6 +13,7 @@ Linked requirements: FR-21, BR-11, BR-12, BR-17, BR-21, BR-26, NFR-01, NFR-02, N
 | 1.2 | 28 November 2026 | F-13 revision: configured requests may be returned only by the current assigned approver. |
 | 1.3 | 29 November 2026 | Lab 7 keeps return behavior distinct from reopening: a rejected request is reopened by its owner, and approver visibility follows BR-12 while it is a draft. |
 | 1.4 | 29 November 2026 | F-16 revision of BR-26 and AC-164: on a configured request, an allowed delegate of the current assigned approver may also return it (BR-43, BR-44). |
+| 1.5 | 1 December 2026 | Release integration (INT-02): the return reason needs five visible characters; invisible format characters are removed at both ends, as in DEF-02. Tested by TEST-INT-04. This entry was numbered 1.3 (29 November 2026) on the release branch before `staging` was merged into it. |
 
 ## 1. Feature design
 
