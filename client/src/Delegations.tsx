@@ -57,8 +57,9 @@ export default function Delegations() {
       await load();
       setMessage("Delegation created.");
     } catch (e) {
-      if (e instanceof ApiError && e.fields && Object.keys(e.fields).length) {
-        setFieldErrors({ delegateId: e.fields.delegateId, startDate: e.fields.startDate, endDate: e.fields.endDate });
+      const known = e instanceof ApiError && e.fields ? { delegateId: e.fields.delegateId, startDate: e.fields.startDate, endDate: e.fields.endDate } : {};
+      if (Object.values(known).some(Boolean)) {
+        setFieldErrors(known);
       } else {
         setError(e instanceof ApiError ? e.message : "Could not create the delegation.");
       }
