@@ -1,0 +1,107 @@
+Command: npx playwright test e2e/admin/audit-log.spec.ts --trace off
+Commit: c898c9c plus renamed test titles (TEST-429a..c, TEST-430a..b)
+Date: 2026-12-12T18:18:59+00:00
+OS: Linux 6.18.44-fc-v1607
+
+> purchaseflow-server@1.0.0 prisma:seed
+> tsx --env-file-if-exists=.env prisma/seed.ts
+
+Seeded demo accounts.
+
+Running 6 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/admin/audit-log.spec.ts:40:5 › TEST-429a / AC-429: the Audit log page has the specified filters and table, and the filters narrow the result (2.3s)
+  ✓  2 [chromium] › e2e/admin/audit-log.spec.ts:92:5 › TEST-429b / AC-429 (From-date regression for AC-428): the From and To date filters return results and never a 422 (2.0s)
+  ✓  3 [chromium] › e2e/admin/audit-log.spec.ts:130:5 › TEST-429c / AC-429: loading, empty, error with Retry, next page, Bangkok time and text-only context (879ms)
+  ✓  4 [chromium] › e2e/admin/audit-log.spec.ts:197:5 › TEST-430a / AC-430: the filters work with the keyboard only and focus stays on the button that was used (1.9s)
+  ✓  5 [chromium] › e2e/admin/audit-log.spec.ts:246:5 › TEST-430b / AC-430: loading is announced, errors are alerts and focus stays on Retry (716ms)
+  ✘  6 [chromium] › e2e/admin/audit-log.spec.ts:283:5 › TEST-431 / AC-431: Audit log has no horizontal overflow and no serious or critical axe findings at 375, 768 and 1280 px (2.1s)
+
+
+  1) [chromium] › e2e/admin/audit-log.spec.ts:283:5 › TEST-431 / AC-431: Audit log has no horizontal overflow and no serious or critical axe findings at 375, 768 and 1280 px 
+
+    Error: axe at 375px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 50
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure elements that have scrollable content are accessible by keyboard",
+    +     "help": "Scrollable region must have keyboard access",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/scrollable-region-focusable?application=playwright",
+    +     "id": "scrollable-region-focusable",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element should have focusable content",
+    +             "relatedNodes": Array [],
+    +           },
+    +           Object {
+    +             "data": null,
+    +             "id": "focusable-element",
+    +             "impact": "serious",
+    +             "message": "Element should be focusable",
+    +             "relatedNodes": Array [],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element should have focusable content
+    +   Element should be focusable",
+    +         "html": "<div class=\"table-responsive\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           ".table-responsive",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag211",
+    +       "wcag213",
+    +       "TTv5",
+    +       "TT4.a",
+    +       "EN-301-549",
+    +       "EN-9.2.1.1",
+    +       "EN-9.2.1.3",
+    +     ],
+    +   },
+    + ]
+
+      295 |     expect(dimensions.scrollWidth, `Audit log overflows at ${width}px`).toBeLessThanOrEqual(dimensions.innerWidth);
+      296 |     const axe = await new AxeBuilder({ page }).analyze();
+    > 297 |     expect(axe.violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")), `axe at ${width}px`).toEqual([]);
+          |                                                                                                                 ^
+      298 |
+      299 |     // Long unbroken context and an error state also stay inside the page
+      300 |     await page.route(AUDIT_API, (route) => route.fulfill(json({ events: [fakeEvent(5, { context: { note: longContext } })], page: { limit: 50, nextCursor: "c" } })));
+        at /home/user/Yaowachatteamchon/e2e/admin/audit-log.spec.ts:297:113
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/admin-audit-log-TEST-431-A-53591-ings-at-375-768-and-1280-px-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/admin-audit-log-TEST-431-A-53591-ings-at-375-768-and-1280-px-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/admin-audit-log-TEST-431-A-53591-ings-at-375-768-and-1280-px-chromium/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/admin-audit-log-TEST-431-A-53591-ings-at-375-768-and-1280-px-chromium/error-context.md
+
+  1 failed
+    [chromium] › e2e/admin/audit-log.spec.ts:283:5 › TEST-431 / AC-431: Audit log has no horizontal overflow and no serious or critical axe findings at 375, 768 and 1280 px 
+  5 passed (11.9s)

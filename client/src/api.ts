@@ -204,7 +204,7 @@ export interface Delegation {
   status: "SCHEDULED" | "ACTIVE" | "ENDED" | "CANCELLED";
   cancelledAt: string | null;
 }
-export const listDelegationCandidates = () => api<{ candidates: { id: number; name: string; email: string }[] }>("/delegations/candidates");
+export const listDelegationCandidates = () => api<{ approvers: { id: number; name: string }[] }>("/delegations/candidates");
 export const listDelegations = () => api<{ given: Delegation[]; received: Delegation[] }>("/delegations");
 export const createDelegation = (body: { delegateId: number; startDate: string; endDate: string }) => api<{ delegation: Delegation }>("/delegations", { method: "POST", body });
 export const cancelDelegation = (id: number) => api<{ delegation: Delegation }>(`/delegations/${id}/cancel`, { method: "POST", body: {} });

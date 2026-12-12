@@ -1,0 +1,143 @@
+2026-12-12T17:51:11+00:00
+39fc2bf
+
+> purchaseflow-server@1.0.0 prisma:seed
+> tsx --env-file-if-exists=.env prisma/seed.ts
+
+Seeded demo accounts.
+
+Running 6 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/admin/audit-log.spec.ts:40:5 › TEST-429 / AC-429: the Audit log page has the specified filters and table, and the filters narrow the result (2.3s)
+  ✓  2 [chromium] › e2e/admin/audit-log.spec.ts:92:5 › TEST-429 / AC-429 (From-date regression for AC-428): the From and To date filters return results and never a 422 (2.1s)
+  ✓  3 [chromium] › e2e/admin/audit-log.spec.ts:130:5 › TEST-429 / AC-429: loading, empty, error with Retry, next page, Bangkok time and text-only context (901ms)
+  ✓  4 [chromium] › e2e/admin/audit-log.spec.ts:197:5 › TEST-430 / AC-430: the filters work with the keyboard only and focus stays on the button that was used (2.1s)
+  ✘  5 [chromium] › e2e/admin/audit-log.spec.ts:246:5 › TEST-430 / AC-430: loading is announced, errors are alerts and focus stays on Retry (5.6s)
+  ✘  6 [chromium] › e2e/admin/audit-log.spec.ts:283:5 › TEST-431 / AC-431: Audit log has no horizontal overflow and no serious or critical axe findings at 375, 768 and 1280 px (3.0s)
+
+
+  1) [chromium] › e2e/admin/audit-log.spec.ts:246:5 › TEST-430 / AC-430: loading is announced, errors are alerts and focus stays on Retry 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('status')
+    Expected pattern: /loading/i
+    Received string:  "Loaded 50 audit events."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <p role="status" aria-live="polite" class="visually-hidden">Loaded 50 audit events.</p>
+           - unexpected value "Loaded 50 audit events."
+
+
+      255 |   await page.getByRole("button", { name: "Apply filters" }).focus();
+      256 |   await page.keyboard.press("Enter");
+    > 257 |   await expect(page.getByRole("status")).toContainText(/loading/i);
+          |                                          ^
+      258 |   release();
+      259 |   await expect(page.getByRole("status")).toContainText(/audit event/i);
+      260 |   await page.unroute(AUDIT_API);
+        at /home/user/Yaowachatteamchon/e2e/admin/audit-log.spec.ts:257:42
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/admin-audit-log-TEST-430-A-37c5a-ts-and-focus-stays-on-Retry-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/admin-audit-log-TEST-430-A-37c5a-ts-and-focus-stays-on-Retry-chromium/error-context.md
+
+  2) [chromium] › e2e/admin/audit-log.spec.ts:283:5 › TEST-431 / AC-431: Audit log has no horizontal overflow and no serious or critical axe findings at 375, 768 and 1280 px 
+
+    Error: axe (error state) at 375px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 56
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+    +     "help": "Elements must meet minimum color contrast ratio thresholds",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=playwright",
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": Object {
+    +               "bgColor": "#f8d7da",
+    +               "contrastRatio": 3.39,
+    +               "expectedContrastRatio": "4.5:1",
+    +               "fgColor": "#dc3545",
+    +               "fontSize": "10.5pt (14px)",
+    +               "fontWeight": "normal",
+    +               "messageKey": null,
+    +             },
+    +             "id": "color-contrast",
+    +             "impact": "serious",
+    +             "message": "Element has insufficient color contrast of 3.39 (foreground color: #dc3545, background color: #f8d7da, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<div class=\"alert alert-danger\" role=\"alert\">The audit log is unavailable. <button class=\"btn btn-sm btn-outline-danger ms-2\">Retry</button></div>",
+    +                 "target": Array [
+    +                   ".alert",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.39 (foreground color: #dc3545, background color: #f8d7da, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "html": "<button class=\"btn btn-sm btn-outline-danger ms-2\">Retry</button>",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           ".btn-outline-danger",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.color",
+    +       "wcag2aa",
+    +       "wcag143",
+    +       "TTv5",
+    +       "TT13.c",
+    +       "EN-301-549",
+    +       "EN-9.1.4.3",
+    +       "ACT",
+    +     ],
+    +   },
+    + ]
+
+      309 |     await expect(page.getByRole("alert")).toBeVisible();
+      310 |     const errored = await new AxeBuilder({ page }).analyze();
+    > 311 |     expect(errored.violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")), `axe (error state) at ${width}px`).toEqual([]);
+          |                                                                                                                                   ^
+      312 |     await page.unroute(AUDIT_API);
+      313 |   }
+      314 | });
+        at /home/user/Yaowachatteamchon/e2e/admin/audit-log.spec.ts:311:131
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/admin-audit-log-TEST-431-A-53591-ings-at-375-768-and-1280-px-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/admin-audit-log-TEST-431-A-53591-ings-at-375-768-and-1280-px-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/admin-audit-log-TEST-431-A-53591-ings-at-375-768-and-1280-px-chromium/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/admin-audit-log-TEST-431-A-53591-ings-at-375-768-and-1280-px-chromium/error-context.md
+
+  2 failed
+    [chromium] › e2e/admin/audit-log.spec.ts:246:5 › TEST-430 / AC-430: loading is announced, errors are alerts and focus stays on Retry 
+    [chromium] › e2e/admin/audit-log.spec.ts:283:5 › TEST-431 / AC-431: Audit log has no horizontal overflow and no serious or critical axe findings at 375, 768 and 1280 px 
+  4 passed (18.4s)

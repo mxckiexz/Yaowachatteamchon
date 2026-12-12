@@ -19,7 +19,7 @@ export default function AuditLog() {
   const retryRef = useRef<HTMLButtonElement>(null);
 
   const load = async (nextCursor?: string | null, filters = { action, actorId, targetType, from, to }) => {
-    setLoading(true); setError("");
+    setLoading(true); setMessage("Loading audit log...");
     const params = new URLSearchParams();
     if (filters.action) params.set("action", filters.action);
     if (filters.actorId) params.set("actorId", filters.actorId);
@@ -30,9 +30,11 @@ export default function AuditLog() {
     try {
       const result = await listAuditEvents(params);
       setEvents(nextCursor ? [...events, ...result.events] : result.events);
+      setError("");
       setCursor(result.page.nextCursor);
       setMessage(result.events.length ? `Loaded ${nextCursor ? events.length + result.events.length : result.events.length} audit events.` : "No audit events match these filters.");
     } catch (e) {
+      setMessage("");
       setError(e instanceof ApiError ? e.message : "Unable to load the audit log.");
     } finally { setLoading(false); }
   };
@@ -48,8 +50,8 @@ export default function AuditLog() {
       <div className="col-md-2"><label className="form-label" htmlFor="audit-to">To</label><input id="audit-to" className="form-control" type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
       <div className="col-md-3 d-flex align-items-end gap-2"><button ref={applyRef} className="btn btn-primary" type="submit">Apply filters</button><button className="btn btn-outline-secondary" type="button" onClick={() => { setAction(""); setActorId(""); setTargetType(""); setFrom(""); setTo(""); void load(null, { action: "", actorId: "", targetType: "", from: "", to: "" }); }}>Clear filters</button></div>
     </form>
-    <p className="visually-hidden" role="status" aria-live="polite">{message}</p>
-    {error && <div className="alert alert-danger" role="alert">{error} <button ref={retryRef} className="btn btn-sm btn-outline-danger ms-2" onClick={() => { void load(); retryRef.current?.focus(); }}>Retry</button></div>}
-    {loading ? <p>Loading audit log...</p> : !error && events.length === 0 ? <p>No audit events match these filters.</p> : !error && <div className="table-responsive"><table className="table"><caption>Audit events</caption><thead><tr><th>Action</th><th>Actor</th><th>Target</th><th>Context</th><th>Time</th></tr></thead><tbody>{events.map((event) => <tr key={event.id}><td>{label(event.action)}</td><td>{event.actor?.name ?? "System"}</td><td>{event.targetType}{event.targetId ? ` #${event.targetId}` : ""}</td><td><code>{JSON.stringify(event.context)}</code></td><td>{new Date(event.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Bangkok" })}</td></tr>)}</tbody></table>{cursor && <button className="btn btn-outline-primary" onClick={() => void load(cursor)}>Next page</button>}</div>}
+    <p className={loading ? "" : "visually-hidden"} role="status" aria-live="polite">{message}</p>
+    {error && <div className="alert alert-danger" role="alert">{error} <button ref={retryRef} className="btn btn-sm btn-danger ms-2" onClick={() => { void load(); retryRef.current?.focus(); }}>Retry</button></div>}
+    {loading ? null : !error && events.length === 0 ? <p>No audit events match these filters.</p> : !error && <div className="table-responsive" role="region" aria-label="Audit events" tabIndex={0}><table className="table"><caption>Audit events</caption><thead><tr><th>Action</th><th>Actor</th><th>Target</th><th>Context</th><th>Time</th></tr></thead><tbody>{events.map((event) => <tr key={event.id}><td>{label(event.action)}</td><td>{event.actor?.name ?? "System"}</td><td>{event.targetType}{event.targetId ? ` #${event.targetId}` : ""}</td><td><code>{JSON.stringify(event.context)}</code></td><td>{new Date(event.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Bangkok" })}</td></tr>)}</tbody></table>{cursor && <button className="btn btn-outline-primary" onClick={() => void load(cursor)}>Next page</button>}</div>}
   </main>;
 }

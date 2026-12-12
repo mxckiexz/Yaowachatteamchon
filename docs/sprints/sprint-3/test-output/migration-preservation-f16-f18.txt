@@ -1,0 +1,42 @@
+Command: su postgres -c 'MIG_PG_SOCKET=/var/run/postgresql bash scripts/check-migration-preservation.sh'
+Commit: 7bb25a76a252b307fbd921fe0a18ebc79a27dbbc (script as committed)
+Date: 2026-12-12T18:14:02+00:00
+OS: Linux vm 6.18.44-fc-v1607 #1 SMP PREEMPT_DYNAMIC @0 x86_64 x86_64 x86_64 GNU/Linux
+
+1. Apply the migrations up to 20261130100000_add_reopened_history
+      
+All migrations have been successfully applied.
+2. Store rows in the old shape (every table that exists before the F-18/F-16 migrations)
+Department|2|00bdf61d9430b417bf7feed1abb6feed
+User|3|fa017691d5d54760366461a05d888ac7
+PurchaseRequest|2|3c36dce3df263ec7509eddcbce42bb4e
+RequestHistory|2|e1da8b07ac5f7b4e2fb68d2fb356f90c
+ApprovalStep|4|a1d02f3640474a909eabdd2c1b209ee7
+Attachment|1|3af099c4d67091a50b2a411a86ddec9a
+Comment|1|e20de94331664b3f2d4c73bdd0a33c89
+Notification|1|8733a1d43f4c95fd0c1f74180e12c3db
+3. Apply all remaining migrations with the real migration folder
+Applying migration `20261210130000_add_audit_event`
+Applying migration `20261211100000_add_delegation`
+Applying migration `20261211103000_add_delegation_audit_actions`
+The following migration(s) have been applied:
+All migrations have been successfully applied.
+4. Compare the rows (count and checksum per table)
+rows preserved: same count and checksum (all pre-existing columns) in every table
+4b. New columns on the existing rows are NULL (nothing was backfilled)
+ApprovalStep rows with decidedByDelegateId not null: 0
+RequestHistory rows with onBehalfOfId not null: 0
+5. New objects
+table AuditEvent: 1
+table Delegation: 1
+AuditEvent index: AuditEvent_action_idx
+AuditEvent index: AuditEvent_actorId_idx
+AuditEvent index: AuditEvent_createdAt_idx
+AuditEvent index: AuditEvent_pkey
+AuditEvent index: AuditEvent_targetType_targetId_idx
+column ApprovalStep.decidedByDelegateId nullable=YES
+column RequestHistory.onBehalfOfId nullable=YES
+AuditEvent actor FK delete rule: RESTRICT
+6. An event and a delegation can be written after the migration
+AuditEvent rows: 1
+RESULT: ok

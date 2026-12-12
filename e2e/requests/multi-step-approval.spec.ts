@@ -36,6 +36,8 @@ test("TEST-249 / AC-218: approval chain controls are keyboard reachable and anno
   await editor.getByRole("button", { name: "Save approval chain" }).focus();
   await admin.keyboard.press("Enter");
   await expect(editor.getByRole("status")).toContainText("Approval chain saved");
+  // Save returns focus to itself only after the reload finishes; wait for that before Clear.
+  await expect(editor.getByRole("button", { name: "Save approval chain" })).toBeFocused();
   await editor.getByRole("button", { name: "Clear" }).focus();
   await admin.keyboard.press("Enter");
   await expect(editor.getByRole("button", { name: "Add approver" })).toBeFocused();
