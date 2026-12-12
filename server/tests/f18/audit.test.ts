@@ -32,7 +32,7 @@ afterAll(async () => {
 });
 
 describe("F-18 audit log", () => {
-  it("TEST-419 / AC-419: a submitted request creates exactly one audit event", async () => {
+  it("TEST-419c / AC-419: a submitted request creates exactly one audit event", async () => {
     const draft = await createDraft(owner, { itemName: "F18 audit request" });
     const before = await getPrisma().auditEvent.count({ where: { targetType: "request", targetId: draft.id } });
     const response = await submit(owner, draft.id);
@@ -42,7 +42,7 @@ describe("F-18 audit log", () => {
     expect(rows.at(-1)?.action).toBe("REQUEST_SUBMITTED");
   });
 
-  it("TEST-420 / AC-420: invalid and unauthorized calls create no event", async () => {
+  it("TEST-420a / AC-420: invalid and unauthorized calls create no event", async () => {
     const before = await getPrisma().auditEvent.count();
     expect((await request(app).get("/api/admin/audit-log")).status).toBe(401);
     expect((await owner.get("/api/admin/audit-log")).status).toBe(403);
@@ -50,7 +50,7 @@ describe("F-18 audit log", () => {
     expect(await getPrisma().auditEvent.count()).toBe(before);
   });
 
-  it("TEST-421/422 / AC-421/422: events have safe fields and no credentials", async () => {
+  it("TEST-421a/422a / AC-421/422: events have safe fields and no credentials", async () => {
     const response = await admin.get("/api/admin/audit-log");
     expect(response.status).toBe(200);
     for (const event of response.body.events) {
@@ -59,7 +59,7 @@ describe("F-18 audit log", () => {
     }
   });
 
-  it("TEST-422: a typed decision comment is never copied into the audit context", async () => {
+  it("TEST-422b / AC-422: a typed decision comment is never copied into the audit context", async () => {
     const approver = await loginAgent(APPROVER);
     const draft = await createDraft(owner, { itemName: "F18 comment audit" });
     expect((await submit(owner, draft.id)).status).toBe(200);
@@ -71,7 +71,7 @@ describe("F-18 audit log", () => {
     expect(JSON.stringify(rows)).not.toContain("0812345678");
   });
 
-  it("TEST-421b: no-op user and department changes do not create audit events", async () => {
+  it("TEST-421b / AC-421: no-op user and department changes do not create audit events", async () => {
     const userBefore = await getPrisma().auditEvent.count({ where: { targetType: "user", targetId: ownerId } });
     const userResponse = await admin.patch(`/api/admin/users/${ownerId}`).set("Origin", ORIGIN).send({ role: "REQUESTER" });
     expect(userResponse.status).toBe(200);
@@ -86,7 +86,7 @@ describe("F-18 audit log", () => {
     expect(await getPrisma().auditEvent.count({ where: { targetType: "department", targetId: department.id } })).toBe(departmentBefore);
   });
 
-  it("TEST-425/426/427/428 / AC-425/426/427/428: admin access, order and filters work", async () => {
+  it("TEST-425a/426a/427a/428a / AC-425/426/427/428: admin access, order and filters work", async () => {
     const response = await admin.get("/api/admin/audit-log?limit=1&action=REQUEST_SUBMITTED");
     expect(response.status).toBe(200);
     expect(response.body.page.limit).toBe(1);
@@ -94,7 +94,7 @@ describe("F-18 audit log", () => {
     if (response.body.events.length) expect(response.body.events[0].actor.id).toBe(ownerId);
   });
 
-  it("TEST-423 / AC-423: the application exposes no audit update or delete route", async () => {
+  it("TEST-423a / AC-423: the application exposes no audit update or delete route", async () => {
     const response = await admin.delete("/api/admin/audit-log/1").set("Origin", ORIGIN);
     expect([404, 405]).toContain(response.status);
   });

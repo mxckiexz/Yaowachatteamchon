@@ -5,7 +5,7 @@ import { getPrisma } from "../../src/prisma.js";
 import { ORIGIN, cleanupUsers, createUser, loginAgent } from "../helpers/fixtures.js";
 import { approve, cancel, createDraft, reject, submit } from "../helpers/requests.js";
 
-// F-18 Definition of Done: TEST-419 to TEST-428 (API level). Temporary accounts only; the demo accounts are never changed.
+// F-18 Definition of Done: TEST-419 to TEST-428 (API level). TEST-419 of the contract is made of 419a (one event per action) and 419b (concurrent administrators, must fail with the old FOR UPDATE lock). The same ID with a letter suffix in audit.test.ts (419c, 420a, 421a/422a, 422b, 423a, 425a to 428a) is a smaller earlier check of the same AC. Temporary accounts only; the demo accounts are never changed.
 const OWNER = "f18dod-owner@test.local";
 const APPROVER_A = "f18dod-approver-a@test.local";
 const APPROVER_B = "f18dod-approver-b@test.local";
@@ -56,7 +56,7 @@ const sendBack = (agent: Agent, requestId: number) => agent.post(`/api/requests/
 const reopen = (agent: Agent, requestId: number) => agent.post(`/api/requests/${requestId}/reopen`).set("Origin", ORIGIN).send({});
 
 describe("F-18 audit log: Definition of Done (API)", () => {
-  it("TEST-419 / AC-419: every mandatory action writes exactly one event, with the actor and target", async () => {
+  it("TEST-419a / AC-419: every mandatory action writes exactly one event, with the actor and target", async () => {
     // Without a chain: submit, approve, reject, reopen, return, cancel.
     const one = await createDraft(owner, { itemName: "F18D approve" });
     await exactlyOne("request", one.id, "REQUEST_SUBMITTED", ids.owner, () => submit(owner, one.id));
@@ -95,7 +95,7 @@ describe("F-18 audit log: Definition of Done (API)", () => {
     await exactlyOne("department", departmentId, "DEPARTMENT_CHANGED", ids.adminA, () => adminA.patch(`/api/admin/departments/${departmentId}`).set("Origin", ORIGIN).send({ name: "F18D department renamed" }));
   });
 
-  it("TEST-419 / AC-419: two administrators who change each other's account at the same time never deadlock", async () => {
+  it("TEST-419b / AC-419: two administrators who change each other's account at the same time never deadlock", async () => {
     const departments = await adminA.get("/api/admin/departments");
     const active = departments.body.departments.filter((d: any) => d.isActive);
     expect(active.length, "two active departments exist").toBeGreaterThanOrEqual(2);
