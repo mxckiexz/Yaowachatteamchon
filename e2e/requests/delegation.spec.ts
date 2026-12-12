@@ -12,6 +12,9 @@ const capture = async (page: Page, name: string) => {
   await page.screenshot({ path: path.join(EVIDENCE, name), fullPage: true });
 };
 const json = (body: unknown, status = 200) => ({ status, contentType: "application/json", body: JSON.stringify(body) });
+// Cancelled delegations stay in the list (they are never deleted), so rows of earlier runs are matched out by status.
+const LIVE_MALEE = /Malee.*(Active|Scheduled)/;
+const LIVE_SOMCHAI = /Somchai.*(Active|Scheduled)/;
 const DELEGATIONS_API = /\/api\/delegations(\?.*)?$/;
 
 async function fillForm(page: Page, delegateId: number, start: string, end: string) {
@@ -53,7 +56,7 @@ test("TEST-384 / AC-353: an approver creates, sees and cancels a delegation; the
     await fillForm(page, maleeId, start, end);
     await page.getByRole("button", { name: "Delegate", exact: true }).click();
     await expect(page.getByRole("status")).toHaveText("Delegation created.");
-    const given = page.getByRole("row", { name: /Malee/ });
+    const given = page.getByRole("row", { name: LIVE_MALEE });
     await expect(given).toHaveCount(1);
     await expect(given).toContainText(start);
     await expect(given).toContainText(end);
@@ -65,7 +68,7 @@ test("TEST-384 / AC-353: an approver creates, sees and cancels a delegation; the
     try {
       await delegate.page.goto("/delegations");
       await expect(delegate.page.getByRole("heading", { name: "Delegated to you" })).toBeVisible();
-      const received = delegate.page.getByRole("row", { name: new RegExp(`Somchai.*${start}`) });
+      const received = delegate.page.getByRole("row", { name: new RegExp(`Somchai.*${start}.*Active`) });
       await expect(received).toHaveCount(1);
       await expect(received).toContainText("Active");
       await expect(received.getByRole("button")).toHaveCount(0);
@@ -90,8 +93,8 @@ test("TEST-384 / AC-353: an approver creates, sees and cancels a delegation; the
     await given.getByRole("button", { name: "Cancel" }).click();
     await page.getByRole("button", { name: "Confirm cancel" }).click();
     await expect(page.getByRole("status")).toHaveText("Delegation cancelled.");
-    await expect(page.getByRole("row", { name: /Malee/ })).toContainText("Cancelled");
-    await expect(page.getByRole("row", { name: /Malee/ }).getByRole("button", { name: "Cancel" })).toHaveCount(0);
+    await expect(page.getByRole("row", { name: /Malee/ }).first()).toContainText("Cancelled");
+    await expect(page.getByRole("row", { name: /Malee/ }).first().getByRole("button", { name: "Cancel" })).toHaveCount(0);
     expect((await listGiven(page)).filter((d) => d.status === "ACTIVE" || d.status === "SCHEDULED")).toHaveLength(0);
   } finally {
     await clearGiven(page);
@@ -142,7 +145,7 @@ test("TEST-385 / AC-354: loading, empty, load error with Retry, field errors, ac
     await fillForm(page, maleeId, bangkokDay(-1), bangkokDay(1));
     await page.getByRole("button", { name: "Delegate", exact: true }).click();
     await expect(page.getByLabel("Start date")).toHaveAttribute("aria-invalid", "true");
-    await expect(page.locator("tbody tr")).toHaveCount(0);
+    await expect(page.getByRole("row", { name: LIVE_MALEE })).toHaveCount(0);
 
     // Double click: one request only, and the button is disabled while it is sent
     let posts = 0;
@@ -159,7 +162,7 @@ test("TEST-385 / AC-354: loading, empty, load error with Retry, field errors, ac
     await expect(page.getByRole("status")).toHaveText("Delegation created.");
     expect(posts).toBe(1);
     await page.unroute(DELEGATIONS_API);
-    await expect(page.getByRole("row", { name: /Malee/ })).toHaveCount(1);
+    await expect(page.getByRole("row", { name: LIVE_MALEE })).toHaveCount(1);
 
     // Overlap: 409 shown in an alert, nothing typed is lost
     await fillForm(page, maleeId, bangkokDay(1), bangkokDay(4));
@@ -167,14 +170,14 @@ test("TEST-385 / AC-354: loading, empty, load error with Retry, field errors, ac
     await expect(page.getByRole("alert")).toContainText(/overlap/i);
     await expect(page.getByLabel("Start date")).toHaveValue(bangkokDay(1));
     await expect(page.getByLabel("End date")).toHaveValue(bangkokDay(4));
-    await expect(page.getByRole("row", { name: /Malee/ })).toHaveCount(1);
+    await expect(page.getByRole("row", { name: LIVE_MALEE })).toHaveCount(1);
 
     // Action error on cancel: an alert, the row is kept
     await page.route(/\/api\/delegations\/\d+\/cancel$/, (route) => route.fulfill(json({ error: "Could not cancel the delegation." }, 500)));
-    await page.getByRole("row", { name: /Malee/ }).getByRole("button", { name: "Cancel" }).click();
+    await page.getByRole("row", { name: LIVE_MALEE }).getByRole("button", { name: "Cancel" }).click();
     await page.getByRole("button", { name: "Confirm cancel" }).click();
     await expect(page.getByRole("alert")).toHaveText(/Could not cancel the delegation\./);
-    await expect(page.getByRole("row", { name: /Malee/ })).toContainText("Active");
+    await expect(page.getByRole("row", { name: LIVE_MALEE })).toContainText("Active");
     await capture(page, "delegations-action-error.png");
   } finally {
     await clearGiven(page);
@@ -252,7 +255,7 @@ test("TEST-387 / AC-356: create, cancel, keep and a delegate's approval work wit
     await expect(status).toHaveText("Delegation created.");
 
     // Cancel, then Keep delegation: focus returns to Cancel
-    const row = page.getByRole("row", { name: /Malee/ });
+    const row = page.getByRole("row", { name: LIVE_MALEE });
     const cancel = row.getByRole("button", { name: "Cancel" });
     await cancel.focus();
     await page.keyboard.press("Enter");
@@ -283,7 +286,7 @@ test("TEST-387 / AC-356: create, cancel, keep and a delegate's approval work wit
 
     // Cancel and confirm: status announced, focus on the "Delegated by you" heading
     await page.goto("/delegations");
-    const cancelAgain = page.getByRole("row", { name: /Malee/ }).getByRole("button", { name: "Cancel" });
+    const cancelAgain = page.getByRole("row", { name: LIVE_MALEE }).getByRole("button", { name: "Cancel" });
     await cancelAgain.focus();
     await page.keyboard.press("Enter");
     const confirmCancel = page.getByRole("button", { name: "Confirm cancel" });
@@ -310,7 +313,7 @@ test("TEST-388 / AC-357: the delegation pages have no horizontal overflow and no
       // Delegator: rows plus an action error (overlap) on screen
       await somchai.page.setViewportSize({ width, height: 800 });
       await somchai.page.goto("/delegations");
-      await expect(somchai.page.getByRole("row", { name: /Malee/ })).toHaveCount(1);
+      await expect(somchai.page.getByRole("row", { name: LIVE_MALEE })).toHaveCount(1);
       await fillForm(somchai.page, maleeId, bangkokDay(1), bangkokDay(3));
       await somchai.page.getByRole("button", { name: "Delegate", exact: true }).click();
       await expect(somchai.page.getByRole("alert")).toBeVisible();
@@ -322,7 +325,7 @@ test("TEST-388 / AC-357: the delegation pages have no horizontal overflow and no
       // Delegate: "Delegated to you" row and the acting-for text on the request
       await delegate.page.setViewportSize({ width, height: 800 });
       await delegate.page.goto("/delegations");
-      await expect(delegate.page.getByRole("row", { name: /Somchai/ })).toHaveCount(1);
+      await expect(delegate.page.getByRole("row", { name: LIVE_SOMCHAI })).toHaveCount(1);
       size = await overflow(delegate.page);
       expect(size.scrollWidth, `Delegations (received) overflows at ${width}px`).toBeLessThanOrEqual(size.innerWidth);
       expect(blocking((await new AxeBuilder({ page: delegate.page }).analyze()).violations), `axe, delegate at ${width}px`).toEqual([]);
