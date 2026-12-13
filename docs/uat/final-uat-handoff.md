@@ -23,7 +23,7 @@ The product team's own walkthrough of these steps on a local build is recorded i
 | Team | Yaowachatteamchon |
 | Product | PurchaseFlow equipment purchase approval system |
 | Repository | https://github.com/mxckiexz/Yaowachatteamchon |
-| Release tag | No tag yet. Use the release commit |
+| Release tag | `final-release` |
 | Release commit | `5b161870a996739c250c68193eb0954290d2f6a3` |
 | Deployed commit | `5b161870a996739c250c68193eb0954290d2f6a3` (checked 13 December 2026, 12:09 UTC). Check `/api/version` again on the day of testing |
 | Cloud Run revision | `sad61263d-00010-cgz` |

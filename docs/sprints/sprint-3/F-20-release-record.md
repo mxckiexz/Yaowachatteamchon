@@ -1,6 +1,6 @@
 # F-20 release record
 
-Status: **released and deployed on 13 December 2026, acceptance not complete**. Open: checks with a signed-in user on the deployed service, partner UAT, release tag, the written acceptance of Thanwarat, and the matching PDF and video. A field that has not happened says so. This is the TEST-417 artifact for AC-417.
+Status: **released and deployed on 13 December 2026, acceptance not complete**. Open: checks with a signed-in user on the deployed service, partner UAT, the written acceptance of Thanwarat, and the matching PDF and video. A field that has not happened says so. This is the TEST-417 artifact for AC-417.
 
 ## 1. Release identity
 
@@ -9,7 +9,7 @@ Status: **released and deployed on 13 December 2026, acceptance not complete**. 
 | Release candidate | `staging` at `5b1984e250fde28334e05607bba894a2822f12c0` (after PR #115 and PR #113). Later commits on `staging` that only record evidence change documents under `docs/`; `git diff 5b1984e origin/staging -- server client` must be empty. One test-only commit, `fa8cf56` (TEST-430a), changes `e2e/admin/audit-log.spec.ts`; `git diff fa8cf56 origin/staging -- e2e` must be empty |
 | Release pull request (`staging` into `main`) | PR #114, opened 13 December 2026, approved by Thanwarat1303 at 11:59 UTC and merged by Thanwarat1303 at 12:03:23 UTC |
 | Release commit on `main` | `5b161870a996739c250c68193eb0954290d2f6a3`. Its tree is identical to `staging` `40df471` |
-| Release tag | Not yet. |
+| Release tag | `final-release` (annotated), on the release commit, pushed 13 December 2026 after the deployment |
 | Public URL | https://sad61263d-4d7hbszvwq-as.a.run.app |
 | Cloud Run revision serving the release | `sad61263d-00010-cgz`, 100 percent of traffic |
 | `/api/version` on the deployed service | `5b161870a996739c250c68193eb0954290d2f6a3`, checked 13 December 2026, 12:09 UTC |
@@ -47,7 +47,7 @@ Raw output: `test-output/f20/release-5b16187/`.
 | AC-414 / TEST-414 | **Passed on the deployed service**: `/api/version` returns the full SHA of the release commit, and `deploy/smoke_test.py` with `EXPECTED_COMMIT` passed. | same file |
 | AC-415 / TEST-415 | **Partly passed on the deployed service**: `/api/auth/me` and six other protected routes return 401 without a session. Sign-in, `/api/auth/me` and logout passed in the local rehearsal only; on the deployed service they are pending. | same file |
 | AC-416 / TEST-416 | **Pending**: the release is deployed and the handoff is ready; the partner team has not returned a result. | `docs/uat/final-uat-handoff.md`, `docs/uat/partner-handoff/` |
-| AC-417 / TEST-417 | **Partly done**: sections 1 and 2 have the release data. The tag, the partner UAT and the acceptance of Thanwarat are open. | this file |
+| AC-417 / TEST-417 | **Partly done**: sections 1 and 2 have the release data. The partner UAT and the acceptance of Thanwarat are open. | this file |
 | AC-418 / TEST-418 | **Pending**: the final PDF and video must name the release commit of section 1. | `docs/final/` |
 
 ### Full local run on the candidate `5b1984e` (macOS, new empty database, 13 December 2026)
@@ -113,7 +113,7 @@ The release goes ahead only if both team members accept the items below in writi
 | F-15 Departments | TEST-389, TEST-396, TEST-397 and parts of TEST-399 to TEST-403 need more cases; the existing-data migration evidence is a snapshot on an already migrated database; the fixed-code department test fails on a reused database (Low). | `results.md`, F-15 |
 | F-16 Delegation | Red output exists only for some F-16 tests; the TEST-379 mutation check was not done. | `results.md`, F-16 and F-18 Definition of Done |
 | F-19 Accessibility and responsive hardening | AC-409 asks for the full suite on the release commit; at `fa8cf56` (application code of `5b1984e`) it passed 91 of 91 on macOS and on Linux; it has not been run on the release commit on `main`. Moderate and minor axe findings are recorded, not fixed (`landmark-one-main`, `region`, `empty-table-header`). | `F-19-ac409-limitations.md` |
-| F-20 Deployment and release verification | AC-411 is checked on a local container only; AC-412, AC-415 and AC-416 to AC-418 need the signed-in checks, the partner UAT, the tag, and the PDF and video. | this file |
+| F-20 Deployment and release verification | AC-411 is checked on a local container only; AC-412, AC-415 and AC-416 to AC-418 need the signed-in checks, the partner UAT, and the PDF and video. | this file |
 | Production administrator functions | Sign-in works on `b909a19` (section 6), but approval chains, users, departments and the audit log have not been checked on the deployed service. They are checked after the release. The application has no password reset. | this file, section 6 |
 
 ### 7.2 Dependency security before the release
