@@ -204,8 +204,12 @@ test("TEST-430a / AC-430: the filters work with the keyboard only and focus stay
   // Reading order of the controls
   const action = page.getByLabel("Action", { exact: true });
   await action.focus();
-  await page.keyboard.press("ArrowDown"); // chooses the first action in the list
-  await expect(action).not.toHaveValue("");
+  await expect(action).toHaveValue("");
+  // Typing the first letter of an option chooses it in a closed select on Linux and on macOS.
+  // ArrowDown does so on Linux only: on macOS it opens the native menu.
+  await page.keyboard.press("u");
+  await expect(action).toHaveValue("USER_CHANGED");
+  await expect(action).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByLabel(/^Actor/)).toBeFocused();
   await page.keyboard.press("Tab");
