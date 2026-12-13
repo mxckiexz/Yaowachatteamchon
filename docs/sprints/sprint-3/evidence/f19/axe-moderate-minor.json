@@ -53,7 +53,7 @@
       "rule": "region",
       "impact": "moderate",
       "help": "All page content should be contained by landmarks",
-      "nodes": 24,
+      "nodes": 16,
       "firstTarget": "h1"
     },
     {
@@ -80,7 +80,7 @@
       "rule": "region",
       "impact": "moderate",
       "help": "All page content should be contained by landmarks",
-      "nodes": 24,
+      "nodes": 16,
       "firstTarget": "h1"
     },
     {
@@ -125,7 +125,7 @@
       "rule": "region",
       "impact": "moderate",
       "help": "All page content should be contained by landmarks",
-      "nodes": 24,
+      "nodes": 16,
       "firstTarget": "h1"
     },
     {
@@ -152,7 +152,7 @@
       "rule": "region",
       "impact": "moderate",
       "help": "All page content should be contained by landmarks",
-      "nodes": 24,
+      "nodes": 16,
       "firstTarget": "h1"
     },
     {
@@ -197,7 +197,7 @@
       "rule": "region",
       "impact": "moderate",
       "help": "All page content should be contained by landmarks",
-      "nodes": 24,
+      "nodes": 16,
       "firstTarget": "h1"
     },
     {
@@ -224,7 +224,7 @@
       "rule": "region",
       "impact": "moderate",
       "help": "All page content should be contained by landmarks",
-      "nodes": 24,
+      "nodes": 16,
       "firstTarget": "h1"
     }
   ]

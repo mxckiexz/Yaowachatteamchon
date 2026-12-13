@@ -1,10 +1,10 @@
 # F-19 AC-409 limitations
 
-Source: `e2e/quality/f19-ac409.spec.ts` (TEST-409), which writes `docs/sprints/sprint-3/evidence/f19/axe-moderate-minor.json`. axe-core is run through `@axe-core/playwright` with its default rule set, as the existing F-19 specs do, in Chromium, as the administrator. Scans: Users@375, Departments@375, Departments (validation error)@375, and the same three at 768 and 1280 px. The same test asserts that there is no serious or critical violation in any of these scans. It does not fail on moderate or minor findings.
+Source: `e2e/quality/f19-ac409.spec.ts` (TEST-409). A normal run writes its findings only to the git-ignored `test-results/` folder; the committed `docs/sprints/sprint-3/evidence/f19/axe-moderate-minor.json` is replaced only when the run sets `F19_UPDATE_EVIDENCE=1`. axe-core is run through `@axe-core/playwright` with its default rule set, as the existing F-19 specs do, in Chromium, as the administrator. Scans: Users@375, Departments@375, Departments (validation error)@375, and the same three at 768 and 1280 px. The same test asserts that there is no serious or critical violation in any of these scans. It does not fail on moderate or minor findings.
 
 ## 1. Moderate and minor axe findings
 
-24 finding rows (rules: `landmark-one-main`, `region` on every scanned page; `empty-table-header` on Departments only). The result is the same at 375, 768 and 1280 px. These are not fixed in F-19; they are recorded. The `region` node count depends on how many table rows exist: this table is from a database with extra department rows (24 nodes on Departments); a fresh database run of the same test gave 16 on Departments, with the same rules and impacts.
+24 finding rows (rules: `landmark-one-main`, `region` on every scanned page; `empty-table-header` on Departments only). The result is the same at 375, 768 and 1280 px. These are not fixed in F-19; they are recorded. The `region` node count depends on how many table rows exist. This table and the committed JSON come from a run on a new empty database with no other test before it (`test-output/browser-f19-ac409-evidence-clean-db.txt`): 31 nodes on Users and 16 on Departments. An earlier version of this table came from a database with extra department rows and showed 24 on Departments, with the same rules and impacts.
 
 | Page | Width (px) | Rule | Impact | Nodes | Note |
 |---|---|---|---|---|---|
@@ -12,26 +12,26 @@ Source: `e2e/quality/f19-ac409.spec.ts` (TEST-409), which writes `docs/sprints/s
 | Users | 375 | `region` | moderate | 31 | Content (starting at the h1) is outside any landmark. First target: `h1`. |
 | Departments | 375 | `empty-table-header` | minor | 1 | Departments table column 5 has an empty header cell. First target: `th:nth-child(5)`. |
 | Departments | 375 | `landmark-one-main` | moderate | 1 | Page has no main landmark (target: html). First target: `html`. |
-| Departments | 375 | `region` | moderate | 24 | Content (starting at the h1) is outside any landmark. First target: `h1`. |
+| Departments | 375 | `region` | moderate | 16 | Content (starting at the h1) is outside any landmark. First target: `h1`. |
 | Departments (validation error) | 375 | `empty-table-header` | minor | 1 | Departments table column 5 has an empty header cell. First target: `th:nth-child(5)`. |
 | Departments (validation error) | 375 | `landmark-one-main` | moderate | 1 | Page has no main landmark (target: html). First target: `html`. |
-| Departments (validation error) | 375 | `region` | moderate | 24 | Content (starting at the h1) is outside any landmark. First target: `h1`. |
+| Departments (validation error) | 375 | `region` | moderate | 16 | Content (starting at the h1) is outside any landmark. First target: `h1`. |
 | Users | 768 | `landmark-one-main` | moderate | 1 | Page has no main landmark (target: html). First target: `html`. |
 | Users | 768 | `region` | moderate | 31 | Content (starting at the h1) is outside any landmark. First target: `h1`. |
 | Departments | 768 | `empty-table-header` | minor | 1 | Departments table column 5 has an empty header cell. First target: `th:nth-child(5)`. |
 | Departments | 768 | `landmark-one-main` | moderate | 1 | Page has no main landmark (target: html). First target: `html`. |
-| Departments | 768 | `region` | moderate | 24 | Content (starting at the h1) is outside any landmark. First target: `h1`. |
+| Departments | 768 | `region` | moderate | 16 | Content (starting at the h1) is outside any landmark. First target: `h1`. |
 | Departments (validation error) | 768 | `empty-table-header` | minor | 1 | Departments table column 5 has an empty header cell. First target: `th:nth-child(5)`. |
 | Departments (validation error) | 768 | `landmark-one-main` | moderate | 1 | Page has no main landmark (target: html). First target: `html`. |
-| Departments (validation error) | 768 | `region` | moderate | 24 | Content (starting at the h1) is outside any landmark. First target: `h1`. |
+| Departments (validation error) | 768 | `region` | moderate | 16 | Content (starting at the h1) is outside any landmark. First target: `h1`. |
 | Users | 1280 | `landmark-one-main` | moderate | 1 | Page has no main landmark (target: html). First target: `html`. |
 | Users | 1280 | `region` | moderate | 31 | Content (starting at the h1) is outside any landmark. First target: `h1`. |
 | Departments | 1280 | `empty-table-header` | minor | 1 | Departments table column 5 has an empty header cell. First target: `th:nth-child(5)`. |
 | Departments | 1280 | `landmark-one-main` | moderate | 1 | Page has no main landmark (target: html). First target: `html`. |
-| Departments | 1280 | `region` | moderate | 24 | Content (starting at the h1) is outside any landmark. First target: `h1`. |
+| Departments | 1280 | `region` | moderate | 16 | Content (starting at the h1) is outside any landmark. First target: `h1`. |
 | Departments (validation error) | 1280 | `empty-table-header` | minor | 1 | Departments table column 5 has an empty header cell. First target: `th:nth-child(5)`. |
 | Departments (validation error) | 1280 | `landmark-one-main` | moderate | 1 | Page has no main landmark (target: html). First target: `html`. |
-| Departments (validation error) | 1280 | `region` | moderate | 24 | Content (starting at the h1) is outside any landmark. First target: `h1`. |
+| Departments (validation error) | 1280 | `region` | moderate | 16 | Content (starting at the h1) is outside any landmark. First target: `h1`. |
 
 ## 2. Untested states
 

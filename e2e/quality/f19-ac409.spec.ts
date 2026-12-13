@@ -8,7 +8,7 @@ const WIDTHS = [375, 768, 1280];
 
 type Finding = { page: string; width: number; rule: string; impact: string; help: string; nodes: number; firstTarget: string };
 
-test("TEST-409 / AC-409: moderate and minor axe findings on Users and Departments are recorded", async ({ page }) => {
+test("TEST-409 / AC-409: moderate and minor axe findings on Users and Departments are recorded", async ({ page }, testInfo) => {
   await loginAs(page, ACCOUNTS.admin);
   const findings: Finding[] = [];
   const scans: string[] = [];
@@ -42,7 +42,13 @@ test("TEST-409 / AC-409: moderate and minor axe findings on Users and Department
     await scan("Departments (validation error)", width);
   }
 
-  const dir = path.join(process.cwd(), "docs", "sprints", "sprint-3", "evidence", "f19");
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, "axe-moderate-minor.json"), JSON.stringify({ scans, findings }, null, 2) + "\n");
+  // Normal runs write only to Playwright's per-test output folder (git-ignored test-results/).
+  // The committed evidence file is replaced only when F19_UPDATE_EVIDENCE=1 is set explicitly.
+  const body = JSON.stringify({ scans, findings }, null, 2) + "\n";
+  fs.writeFileSync(testInfo.outputPath("axe-moderate-minor.json"), body);
+  if (process.env.F19_UPDATE_EVIDENCE === "1") {
+    const dir = path.join(process.cwd(), "docs", "sprints", "sprint-3", "evidence", "f19");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "axe-moderate-minor.json"), body);
+  }
 });

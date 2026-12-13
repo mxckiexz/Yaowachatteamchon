@@ -1,0 +1,18 @@
+Command: F19_UPDATE_EVIDENCE=1 npx playwright test e2e/quality/f19-ac409.spec.ts --trace off
+Commit: 0f1ac89 plus the e2e/quality/f19-ac409.spec.ts change in this PR
+Date: 2026-12-13T05:24:02+00:00
+Node: v22.23.5
+Database: new empty PostgreSQL 16 database, migrations applied, seeded by the Playwright global setup; no other test ran before this one
+
+
+> purchaseflow-server@1.0.0 prisma:seed
+> tsx --env-file-if-exists=.env prisma/seed.ts
+
+Seeded demo accounts.
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e/quality/f19-ac409.spec.ts:11:5 › TEST-409 / AC-409: moderate and minor axe findings on Users and Departments are recorded (3.7s)
+
+  1 passed (5.4s)
+exit=0
