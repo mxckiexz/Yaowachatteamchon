@@ -70,7 +70,7 @@ See `test-output/f20/TEST-410-ci-staging-5b1984e.txt` (run, commit, job result a
 
 - The production database was stopped until 13 December (section 2). It can be stopped again, and the owner's account is not allowed to start it. Check before the merge and before partner UAT.
 - The deployed revision `b909a19` has F-13, F-14, F-15 and F-17 (released in PR #94). F-16 and F-18, and the F-19 and F-20 work, are not on the deployed service.
-- The production administrator password is lost and the application has no password reset, so the administrator functions cannot be checked on the deployed service.
+- The production administrator can sign in: on 13 December 2026 at about 18:05 (+07:00) the owner opened `/admin/users` on the deployed revision `b909a19`. Earlier records say the password was not available. The administrator functions have not been checked on the deployed service yet, and the application has no password reset.
 - Definition of Done per Sprint 3 feature on `staging`, as recorded in `results.md`:
   - F-13, F-15, F-16 and F-19: open items remain (listed in `results.md`).
   - F-14 and F-17: some rows of the verification matrix (Part C of the final report) are marked INCOMPLETE; see there.
@@ -91,7 +91,7 @@ The release goes ahead only if both team members accept the items below in writi
 | F-19 Accessibility and responsive hardening | AC-409 asks for the full suite on the release commit; on the candidate `5b1984e` a macOS run passed 90 of 91 (TEST-430a depends on the platform) and the Linux run of the same code passed 91 of 91 (`06216db`); it has not been run on the release commit on `main`. Moderate and minor axe findings are recorded, not fixed (`landmark-one-main`, `region`, `empty-table-header`). | `F-19-ac409-limitations.md` |
 | F-20 Deployment and release verification | AC-411 is checked on a local container only; AC-412 to AC-418 need the deployed release, partner UAT and this record to be completed. | this file |
 | Browser tests on macOS | **Open limitation.** The full browser suite passed 91 of 91 on Linux and 90 of 91 on macOS: TEST-430a presses ArrowDown on a closed `<select>`, which does not change the value in Chromium on macOS, so the keyboard check of AC-430 is not verified by this test on macOS. The suite is not reported as passing on all platforms. The test is not changed before this release, so that the candidate stays `5b1984e` | `test-output/f20/release-candidate-5b1984e/playwright.txt` |
-| Production administrator account | **Open limitation.** The password is lost and the application has no password reset. Approval chains, users, departments and the audit log cannot be operated on the deployed service, and the partner UAT cases that need the administrator are blocked until it is recovered. | `docs/labs/lab-07/deploy/README.md`, section 6 |
+| Production administrator functions | Sign-in works on `b909a19` (section 6), but approval chains, users, departments and the audit log have not been checked on the deployed service. They are checked after the release. The application has no password reset. | this file, section 6 |
 
 ### 7.2 Dependency security before the release
 
@@ -101,5 +101,5 @@ The release goes ahead only if both team members accept the items below in writi
 
 | Team member | Accepts releasing with the items in 7.1 | Date and link |
 |---|---|---|
-| Aphisaimai Kulpaibutr | Yes, including the TEST-430a and administrator password limitations | 13 December 2026, [comment on PR #114](https://github.com/mxckiexz/Yaowachatteamchon/pull/114#issuecomment-7670604720) |
+| Aphisaimai Kulpaibutr | Yes, including the TEST-430a limitation. Item 7 of the comment (administrator password lost) no longer applies | 13 December 2026, [comment on PR #114](https://github.com/mxckiexz/Yaowachatteamchon/pull/114#issuecomment-7670604720) |
 | Thanwarat Chanthana | **TO FILL** | **TO FILL** |
