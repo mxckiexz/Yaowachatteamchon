@@ -1,6 +1,6 @@
 # F-20 release record
 
-Status: **released and deployed on 13 December 2026, acceptance not complete**. Open: checks with a signed-in user on the deployed service, partner UAT, the post-release acknowledgement of Thanwarat, and the matching PDF and video. A field that has not happened says so. This is the TEST-417 artifact for AC-417.
+Status: **released and deployed on 13 December 2026, acceptance not complete**. Partner UAT on the deployed release: accepted by the partner team for 4 of the 12 handoff cases (section 4.1). Open: the post-release acknowledgement of Thanwarat, the matching PDF and video, and the handoff cases the partner did not run. A field that has not happened says so. This is the TEST-417 artifact for AC-417.
 
 ## 1. Release identity
 
@@ -45,9 +45,9 @@ Raw output: `test-output/f20/release-5b16187/`.
 | AC-412 / TEST-412 | **Migration job passed on the deployment database** (execution `sad61263d-migrate-2d4s6`). That existing rows are unchanged was checked in the local rehearsal only; on the deployed service it still needs a signed-in check. In the rehearsal the script refuses a source tree with uncommitted or untracked files before any database access, refuses a non-local, non-disposable or non-empty target, rebuilds server and client from the committed source and reads the old schema and migrations from one pinned `main` commit (run at `80070e0` before the React Router upgrade, and run again at the candidate `5b1984e`). On a database in the state of `main` (9 migrations, existing rows, an administrator whose name and password were changed, a deactivated demo requester), the migration job command with `NODE_ENV=production` applied the 3 new migrations, changed or removed no existing row, kept the changed administrator, the deactivated account and the renamed department, and created exactly the 3 missing demo accounts (asserted) and the missing department. A second run changed nothing. | `test-output/f20/release-candidate-5b1984e/release-rehearsal.txt` (candidate), `test-output/f20/TEST-412-415-local-rehearsal.txt`, `test-output/f20/f20-rehearsal-safety-checks.txt`, `scripts/f20-release-rehearsal.sh` |
 | AC-413 / TEST-413 | **Passed on the deployed service**: `/api/health` 200 and `/api/ready` 200 `{"status":"ready","db":"connected"}`. | `test-output/f20/release-5b16187/live-checks-without-sign-in.txt` |
 | AC-414 / TEST-414 | **Passed on the deployed service**: `/api/version` returns the full SHA of the release commit, and `deploy/smoke_test.py` with `EXPECTED_COMMIT` passed. | same file |
-| AC-415 / TEST-415 | **Partly passed on the deployed service**: `/api/auth/me` and six other protected routes return 401 without a session. Sign-in, `/api/auth/me` and logout passed in the local rehearsal only; on the deployed service they are pending. | same file |
-| AC-416 / TEST-416 | **Pending**: the release is deployed and the handoff is ready; the partner team has not returned a result. | `docs/uat/final-uat-handoff.md`, `docs/uat/partner-handoff/` |
-| AC-417 / TEST-417 | **Partly done**: sections 1 and 2 have the release data. The partner UAT and the post-release acknowledgement of Thanwarat are open. | this file |
+| AC-415 / TEST-415 | **Partly passed on the deployed service**: `/api/auth/me` and six other protected routes return 401 without a session. On the deployed release the partner team signed in, worked and logged out with all 5 demo accounts in a browser (section 4.1); that is recorded in the partner report, not by an automated sign-in check of the product team. | same file, `docs/uat/partner-result/` |
+| AC-416 / TEST-416 | **Partner UAT accepted, limited scope**: on 13 December 2026, 19:33 to 20:25 (+07:00), the partner team SerWongSerWay ran UAT-01, UAT-02, UAT-03 and UAT-06 of the Thai handoff on the deployed release (`/api/version` `5b16187`): 32 of 32 steps PASS, 0 defects, verdict Accept. UAT-04, UAT-05 and UAT-07 to UAT-12 were not run. See section 4.1. | `docs/uat/partner-result/` |
+| AC-417 / TEST-417 | **Partly done**: sections 1, 2 and 4.1 have the release data and the partner UAT result. The post-release acknowledgement of Thanwarat is open. | this file |
 | AC-418 / TEST-418 | **Pending**: the final PDF and video must name the release commit of section 1. | `docs/final/` |
 
 ### Full local run on the candidate `5b1984e` (macOS, new empty database, 13 December 2026)
@@ -85,6 +85,19 @@ Each step below needs an explicit decision by the owner; a push or merge to `mai
 8. Put the release commit in the PDF front page and the video, and run the secret check on both (AC-418).
 
 If the migration job fails again: the service is not updated (`deploy/release.sh` stops first), so the old revision keeps serving. Fix forward; database migrations are not rolled back. A rollback to an existing image uses the `deploy.yml` manual run with `image_tag`, which skips the migration and seed.
+
+### 4.1 Partner UAT on the deployed release (step 6)
+
+| Item | Result |
+|---|---|
+| Tester team | SerWongSerWay (PastelPulse): Khanatip Nokkhunthot, Chetsada Kiatkamonwong |
+| When | 13 December 2026, 19:33 to 20:25 (+07:00) |
+| Tested revision | `/api/version` `5b161870a996739c250c68193eb0954290d2f6a3`, `/api/ready` ready (checked by the testers before the first case) |
+| Handoff | Thai handoff `docs/uat/partner-handoff/PurchaseFlow_UAT_Handoff.pdf` (UAT-01, UAT-02, UAT-03, UAT-06) |
+| Result | 4 of 4 cases, 32 of 32 steps PASS; 0 defects; three observations that are not defects |
+| Verdict | **Accepted, limited scope**: UAT-04, UAT-05 and UAT-07 to UAT-12 of `docs/uat/final-uat-handoff.md` were not run |
+| Administrator use | The partner signed in as the administrator, opened All requests and saved approval chains (UAT-02, UAT-06). Users, departments and the audit log were not used |
+| Evidence | `docs/uat/partner-result/` (report as written by the partner, 9 screenshots, and the product team's review of which steps the screenshots show) |
 
 ## 5. CI on the release candidate
 
