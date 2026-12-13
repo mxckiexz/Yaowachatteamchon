@@ -1,9 +1,43 @@
-Command: docker compose -f docker-compose.yml -f override.yml up --build -d (APP_PORT=3100, random seed password, APP_COMMIT set), then HTTP checks
+Command: docker compose -p verify411 -f docker-compose.yml -f override.yml up --build -d, then HTTP checks (override.yml is generated at run time, see "How to reproduce")
 Commit: 5b1984e250fde28334e05607bba894a2822f12c0 (clean export with git archive)
 Recorded: 2026-12-13T10:30:32Z
 OS: Darwin 25.6.0, Docker 29.9.3
 Scope: local container; this is not the deployed service
 
+
+How to reproduce (bash, from the repository root; docker-compose.yml is the committed file)
+
+  # 1. clean export of the commit under test
+  SHA=5b1984e250fde28334e05607bba894a2822f12c0
+  mkdir export && git archive "$SHA" | tar -x -C export && cd export
+
+  # 2. run-time values: a throw-away seed password that is generated and never printed, and the host port
+  export SEED_DEFAULT_PASSWORD="$(openssl rand -base64 18)" APP_PORT=3100
+
+  # 3. the override file only adds APP_COMMIT to the app service; it holds no secret
+  cat > override.yml <<YAML
+  services:
+    app:
+      environment:
+        APP_COMMIT: "$SHA"
+  YAML
+
+  # 4. build and start
+  docker compose -p verify411 -f docker-compose.yml -f override.yml up --build -d
+
+  # 5. checks
+  for p in /api/health /api/ready /api/version /api/auth/me /; do curl -i "http://localhost:3100$p"; done
+  docker compose -p verify411 -f docker-compose.yml ps --all
+  IMAGE=$(docker inspect -f '{{.Image}}' "$(docker compose -p verify411 -f docker-compose.yml ps -q app)")
+  docker image inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$IMAGE" | cut -d= -f1   # names only
+  docker run --rm --entrypoint sh "$IMAGE" -c 'find /app -name ".env*" -not -path "*/node_modules/*"'
+
+  # 6. remove the containers and the volume
+  docker compose -p verify411 -f docker-compose.yml down -v
+
+How the values reach the container: APP_PORT sets the published host port ("${APP_PORT:-3000}:3000" in docker-compose.yml; the app listens on PORT=3000 inside), and APP_COMMIT comes from override.yml.
+
+Output of the run
 GET /api/health -> 200 {"status":"ok"}
 GET /api/ready -> 200 {"status":"ready","db":"connected"}
 GET /api/version -> 200 {"commit":"5b1984e250fde28334e05607bba894a2822f12c0"}
