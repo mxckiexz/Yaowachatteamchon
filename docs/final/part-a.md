@@ -28,16 +28,16 @@ The final run on `staging` at `e4d7c7e` on a clean database: server 327 passed (
 | F-10 | Comments | 2 | Complete | None recorded. |
 | F-11 | Return for editing | 2 | Complete | None recorded. |
 | F-12 | In-app notifications | 2 | Complete | None recorded. |
-| F-13 | Multi-step approval | 3 | Complete | Test coverage gaps stated in `sprint-3/results.md`, not verified: notification recipients and actors on submit and intermediate approval; return and reject by a non-current approver; F-05 changes after cancel, reject and return; parts of AC-202, AC-215 and AC-217. The concurrent-decision test does not fail when the row lock is removed. |
+| F-13 | Multi-step approval | 3 | Behaviour complete, Definition of Done INCOMPLETE | Test coverage gaps stated in `sprint-3/results.md`, not verified: notification recipients and actors on submit and intermediate approval; return and reject by a non-current approver; F-05 changes after cancel, reject and return; parts of AC-202, AC-215 and AC-217. The concurrent-decision test does not fail when the row lock is removed. |
 | F-14 | Approval by amount | 3 | Complete | None recorded. No schema change. |
-| F-15 | Departments | 3 | Complete | Test coverage gaps stated in `sprint-3/results.md`: TEST-389, TEST-396, TEST-397 and parts of TEST-399 to TEST-403 need more cases; the existing-data migration evidence is a snapshot on an already migrated database. The fixed-code department test fails on a reused database (Low, FD-13 in D.5). |
-| F-16 | Delegation | 3 | Complete, Definition of Done INCOMPLETE | Behaviour implemented (PR #105, fixes in PR #108); API tests TEST-368 to TEST-383 and browser tests TEST-384 to TEST-388 pass. Open: red output for most F-16 tests, the mutation check of TEST-379. Delegation is not on the production deployment. |
+| F-15 | Departments | 3 | Behaviour complete, Definition of Done INCOMPLETE | Test coverage gaps stated in `sprint-3/results.md`: TEST-389, TEST-396, TEST-397 and parts of TEST-399 to TEST-403 need more cases; the existing-data migration evidence is a snapshot on an already migrated database. The fixed-code department test fails on a reused database (Low, FD-13 in D.5). |
+| F-16 | Delegation | 3 | Behaviour complete, Definition of Done INCOMPLETE | Behaviour implemented (PR #105, fixes in PR #108); API tests TEST-368 to TEST-383 and browser tests TEST-384 to TEST-388 pass. Open: red output for most F-16 tests, the mutation check of TEST-379. Delegation is not on the production deployment. |
 | F-17 | Reports and CSV export | 3 | Complete | Limits: CSV only, at most 5,000 rows per export. |
 | F-18 | Audit log | 3 | Complete | Browser tests TEST-429a to TEST-431 pass (PR #108). |
-| F-19 | Accessibility and responsive hardening | 3 | Complete on the release candidate | AC-409 asks for the full suite on the release commit; it passed 91 of 91 at `8c88b31`, not on a release commit. Moderate and minor axe findings are recorded, not fixed: `landmark-one-main`, `region`, `empty-table-header` (`docs/sprints/sprint-3/F-19-ac409-limitations.md`). |
+| F-19 | Accessibility and responsive hardening | 3 | Behaviour complete, Definition of Done INCOMPLETE | AC-409 asks for the full suite on the release commit; it passed 91 of 91 at `8c88b31` (PR #111, not yet merged), not on a release commit. Moderate and minor axe findings are recorded, not fixed: `landmark-one-main`, `region`, `empty-table-header` (`docs/sprints/sprint-3/F-19-ac409-limitations.md`). |
 | F-20 | Deployment preparation and release verification | 3 | Incomplete | AC-410 checked locally. AC-411 partly checked (image build only). AC-412 and AC-414 to AC-418 (migration job, running revision, partner UAT, release record) are not met: the deployment of `main` at `08d4ab4` failed and no Sprint 3 release exists on `main`. AC-413 is pending the deployed service. |
 
-Summary: 19 of 20 features have their behaviour implemented and tested; F-20 is Incomplete. F-16 has an open Definition of Done and F-13, F-15 and F-19 have disclosed gaps as stated above.
+Summary: 19 of 20 features have their behaviour implemented and tested; F-20 is Incomplete. F-13, F-15, F-16 and F-19 have an open Definition of Done (Part C marks those rows INCOMPLETE).
 
 ## A.2 Selected program demonstrations
 
