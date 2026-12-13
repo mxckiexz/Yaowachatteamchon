@@ -1,11 +1,11 @@
-Command: docker compose -p verify411 -f docker-compose.yml -f override.yml up --build -d, then HTTP checks (override.yml is generated at run time, see "How to reproduce")
+Command: docker compose -p <project> -f docker-compose.yml -f override.yml up --build -d, then HTTP checks; <project> is verify411 in run 1 and repro411 in run 2 (override.yml is generated at run time, see "How to reproduce")
 Commit: 5b1984e250fde28334e05607bba894a2822f12c0 (clean export with git archive)
 Runs: two, on the same commit. Run 1 recorded at 2026-12-13T10:30:32Z (full check), run 2 at 2026-12-13T10:58:02Z (repeat of the API checks). Each output is labelled below.
 OS: Darwin 25.6.0, Docker 29.9.3
 Scope: local container; this is not the deployed service
 
 
-How to reproduce (bash, from the repository root; docker-compose.yml is the committed file)
+How to reproduce (bash, from the repository root; docker-compose.yml is the committed file). The commands show run 1. Run 2 used the project name repro411; its commands that differ are listed with its output
 
   # 1. clean export of the commit under test
   SHA=5b1984e250fde28334e05607bba894a2822f12c0
@@ -54,7 +54,10 @@ PORT
 files named .env* inside the image (node_modules excluded):
 (end of list)
 
-Output of run 2, recorded at 2026-12-13T10:58:02Z (project name repro411, new export of the same commit, steps 1 to 4 and 6; only the four API checks were run, not the checks of the image)
+Output of run 2, recorded at 2026-12-13T10:58:02Z (project name repro411, new export of the same commit)
+Scope: steps 1 to 4, the checks of /api/health, /api/ready, /api/version and /api/auth/me from step 5, and step 6. Not repeated from step 5: the check of /, the container list and the image inspection (environment variable names and .env files).
+Start:    docker compose -p repro411 -f docker-compose.yml -f override.yml up --build -d
+Clean up: docker compose -p repro411 -f docker-compose.yml -f override.yml down -v
 GET /api/health -> 200 {"status":"ok"}
 GET /api/ready -> 200 {"status":"ready","db":"connected"}
 GET /api/version -> 200 {"commit":"5b1984e250fde28334e05607bba894a2822f12c0"}
