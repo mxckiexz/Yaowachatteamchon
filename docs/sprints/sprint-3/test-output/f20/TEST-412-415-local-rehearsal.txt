@@ -1,25 +1,26 @@
 Command: REHEARSAL_DB_URL=postgresql://<local user>@localhost:5432/pf_rehearsal scripts/f20-release-rehearsal.sh
-Commit: faaa3bb4c029277b840fcc2d512ef91898a02fa4
-Date: 2026-12-13T06:36:35+00:00
+Commit: 80070e065b4202ed7218b82722ba8ad58e0c9375
+Date: 2026-12-13T06:44:44+00:00
 OS: Linux 6.18.44-fc-v1607
 Node: v22.23.5; Python: Python 3.13.18
 Database: new empty local PostgreSQL 16 database
 Scope: local rehearsal only; this is not the deployed migration job or the deployed smoke test
 
+Source check: server/ and client/ match commit 80070e065b4202ed7218b82722ba8ad58e0c9375 (no tracked change, no untracked file)
 Target database: name=pf_rehearsal server=127.0.0.1:5432 user=pf
 Target checks: local host, disposable name, 0 tables
-Commit under test: faaa3bb4c029277b840fcc2d512ef91898a02fa4
+Commit under test: 80070e065b4202ed7218b82722ba8ad58e0c9375
 Production state rehearsed: schema and migrations from origin/main = 08d4ab44cb118b97bbb6dad3bf7447a0f2fe68e7: 9 migrations
 Migrations in this release: 12
 
 1. Apply the migrations released on main and store existing rows
 The following migration(s) have been applied:
 All migrations have been successfully applied.
-Department|3|d2dc1b2fd2c39bf70eb88c2ea5db3405
-User|3|686f031078ddd958a8616e29f9368d6f
-PurchaseRequest|1|6b106db534fa52795a1325f62c842ba4
-RequestHistory|1|f902b64874b4b8da72c3bbfd68d008b8
-ApprovalStep|1|0242bd1c1279dd17bf66a7213e440459
+Department|3|9402a1912c432b10dad472256b44d888
+User|3|1a8930f3f61428882b836340b90778e5
+PurchaseRequest|1|051b9712305b6505d5db11367c67f817
+RequestHistory|1|ce6e94f0988ee11b3ceb935e1bbc6fe9
+ApprovalStep|1|679526ed0821adb1825d76c72eeb2c0c
 Attachment|0|-
 Comment|0|-
 Notification|0|-
@@ -52,11 +53,11 @@ Seeded demo accounts.
 job exit=0
 second run: same count and checksum in every table
 
-5. Built server with NODE_ENV=production and APP_COMMIT=faaa3bb4c029277b840fcc2d512ef91898a02fa4, then deploy/smoke_test.py
-Building server and client from the source under test (commit faaa3bb4c029277b840fcc2d512ef91898a02fa4)
-built: server/dist/index.js 2026-12-13 06:36:43, client/dist/index.html 2026-12-13 06:36:46
+5. Built server with NODE_ENV=production and APP_COMMIT=80070e065b4202ed7218b82722ba8ad58e0c9375, then deploy/smoke_test.py
+Building server and client from the source under test (commit 80070e065b4202ed7218b82722ba8ad58e0c9375)
+built: server/dist/index.js 2026-12-13 06:44:52, client/dist/index.html 2026-12-13 06:44:54
 GET /api/ready -> {"status":"ready","db":"connected"}
-GET /api/version -> {"commit":"faaa3bb4c029277b840fcc2d512ef91898a02fa4"}
+GET /api/version -> {"commit":"80070e065b4202ed7218b82722ba8ad58e0c9375"}
 PASS /api/health
 PASS /api/ready
 PASS /

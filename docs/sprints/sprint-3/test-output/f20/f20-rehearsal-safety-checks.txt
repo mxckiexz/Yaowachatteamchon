@@ -1,17 +1,32 @@
-Command: scripts/f20-release-rehearsal.sh with three unsafe targets (each must be refused before anything is written)
-Commit: 87cb312d346a386a305313b1fd82ee41080d02f0 plus the script change in this PR
-Date: 2026-12-13T06:36:20+00:00
+Command: scripts/f20-release-rehearsal.sh with five unsafe inputs (each must be refused before anything is written)
+Commit: 80070e065b4202ed7218b82722ba8ad58e0c9375
+Date: 2026-12-13T06:44:38+00:00
 
 Case 1: non-local host
+Source check: server/ and client/ match commit 80070e065b4202ed7218b82722ba8ad58e0c9375 (no tracked change, no untracked file)
 REFUSED: database host 'db.example.test' is not local
 exit=2
 
 Case 2: local database without 'rehearsal' in its name (purchaseflow)
+Source check: server/ and client/ match commit 80070e065b4202ed7218b82722ba8ad58e0c9375 (no tracked change, no untracked file)
 REFUSED: database name 'purchaseflow' must contain 'rehearsal' to mark it as disposable
 exit=2
 
 Case 3: local disposable name but not empty (one table)
+Source check: server/ and client/ match commit 80070e065b4202ed7218b82722ba8ad58e0c9375 (no tracked change, no untracked file)
 Target database: name=pf_rehearsal_full server=127.0.0.1:5432 user=pf
 REFUSED: the database is not empty (1 tables)
 exit=2
 tables after the refused run: User
+
+Case 4: untracked source file server/src/zz-untracked-check.ts (empty target database pf_rehearsal)
+REFUSED: server/ or client/ has uncommitted or untracked files, so the build would not match APP_COMMIT
+?? server/src/zz-untracked-check.ts
+exit=2
+tables in pf_rehearsal after the refused run: 0
+
+Case 5: tracked change to client/src/main.tsx (empty target database pf_rehearsal)
+REFUSED: server/ or client/ has uncommitted or untracked files, so the build would not match APP_COMMIT
+ M client/src/main.tsx
+exit=2
+tables in pf_rehearsal after the refused run: 0
