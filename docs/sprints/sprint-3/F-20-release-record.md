@@ -6,7 +6,7 @@ Status: **not ready**. The final Sprint 3 release is not on `main`; F-13, F-14, 
 
 | Field | Value |
 |---|---|
-| Release candidate | `staging` at `5b1984e250fde28334e05607bba894a2822f12c0` (after PR #115 and PR #113). Later commits on `staging` that only record evidence change documents under `docs/`; `git diff 5b1984e origin/staging -- server client e2e` must be empty |
+| Release candidate | `staging` at `5b1984e250fde28334e05607bba894a2822f12c0` (after PR #115 and PR #113). Later commits on `staging` that only record evidence change documents under `docs/`; `git diff 5b1984e origin/staging -- server client` must be empty. One test-only commit, `fa8cf56` (TEST-430a), changes `e2e/admin/audit-log.spec.ts`; `git diff fa8cf56 origin/staging -- e2e` must be empty |
 | Release pull request (`staging` into `main`) | PR #114, opened 13 December 2026, not merged. Merging it deploys immediately (`deploy.yml` runs on every push to `main`). |
 | Release commit on `main` | Not yet. |
 | Release tag | Not yet. |
@@ -43,9 +43,20 @@ Status: **not ready**. The final Sprint 3 release is not on `main`; F-13, F-14, 
 |---|---|---|
 | Server | 326 of 327 passed. TEST-20 hit the 30 s timeout while the machine was asleep; its file passed when run again (16 of 16) | `test-output/f20/release-candidate-5b1984e/server.txt`, `test-output/f20/release-candidate-5b1984e/test20-rerun.txt` |
 | Client | 20 passed, type check and build passed; `npm audit --omit=dev` found 0 vulnerabilities in client and server | `test-output/f20/release-candidate-5b1984e/client.txt` |
-| Browser | 90 of 91 passed. TEST-430a presses ArrowDown on a closed `<select>`, which does not change the value in Chromium on macOS. The test depends on the platform; no defect of the application was found. It is not changed before this release | `test-output/f20/release-candidate-5b1984e/playwright.txt` |
+| Browser | 90 of 91 passed. TEST-430a presses ArrowDown on a closed `<select>`, which does not change the value in Chromium on macOS. The test depended on the platform; no defect of the application was found. Fixed afterwards in `fa8cf56`, see the next table | `test-output/f20/release-candidate-5b1984e/playwright.txt` |
 
-The same server, client and e2e code passed 327 server, 20 client and 91 browser tests on Linux at `06216db` (`test-output/f20/release-readiness/`). The rehearsal for AC-412 to AC-415 was also run at `5b1984e` and passed: `test-output/f20/release-candidate-5b1984e/release-rehearsal.txt`.
+### Browser tests after the TEST-430a fix (`fa8cf56`, 13 December 2026)
+
+TEST-430a now chooses the Action filter by typing a letter instead of pressing ArrowDown. It checks that the value changes from empty to `USER_CHANGED` and that focus stays on the control. Only `e2e/admin/audit-log.spec.ts` changed; server and client are those of `5b1984e`.
+
+| Run | macOS | Linux (container) |
+|---|---|---|
+| TEST-430a, repeated 10 times | 10 of 10 passed | 10 of 10 passed |
+| Full browser suite | 91 of 91 passed | 91 of 91 passed |
+
+Raw output: `test-output/f20/test-430a-fa8cf56/`. The failing run before the fix is `test-output/f20/release-candidate-5b1984e/playwright.txt`.
+
+The server, client and e2e code of `5b1984e` passed 327 server, 20 client and 91 browser tests on Linux at `06216db` (`test-output/f20/release-readiness/`). The rehearsal for AC-412 to AC-415 was also run at `5b1984e` and passed: `test-output/f20/release-candidate-5b1984e/release-rehearsal.txt`.
 
 ## 4. Release steps
 
@@ -88,9 +99,8 @@ The release goes ahead only if both team members accept the items below in writi
 | F-13 Multi-step approval | Test coverage gaps, not verified: notification recipients and actors on submit and intermediate approval; return and reject by a non-current approver; F-05 changes after cancel, reject and return; parts of AC-202, AC-215 and AC-217. The concurrent-decision test does not fail when the row lock is removed. | `results.md`, F-13 |
 | F-15 Departments | TEST-389, TEST-396, TEST-397 and parts of TEST-399 to TEST-403 need more cases; the existing-data migration evidence is a snapshot on an already migrated database; the fixed-code department test fails on a reused database (Low). | `results.md`, F-15 |
 | F-16 Delegation | Red output exists only for some F-16 tests; the TEST-379 mutation check was not done. | `results.md`, F-16 and F-18 Definition of Done |
-| F-19 Accessibility and responsive hardening | AC-409 asks for the full suite on the release commit; on the candidate `5b1984e` a macOS run passed 90 of 91 (TEST-430a depends on the platform) and the Linux run of the same code passed 91 of 91 (`06216db`); it has not been run on the release commit on `main`. Moderate and minor axe findings are recorded, not fixed (`landmark-one-main`, `region`, `empty-table-header`). | `F-19-ac409-limitations.md` |
+| F-19 Accessibility and responsive hardening | AC-409 asks for the full suite on the release commit; at `fa8cf56` (application code of `5b1984e`) it passed 91 of 91 on macOS and on Linux; it has not been run on the release commit on `main`. Moderate and minor axe findings are recorded, not fixed (`landmark-one-main`, `region`, `empty-table-header`). | `F-19-ac409-limitations.md` |
 | F-20 Deployment and release verification | AC-411 is checked on a local container only; AC-412 to AC-418 need the deployed release, partner UAT and this record to be completed. | this file |
-| Browser tests on macOS | **Open limitation.** The full browser suite passed 91 of 91 on Linux and 90 of 91 on macOS: TEST-430a presses ArrowDown on a closed `<select>`, which does not change the value in Chromium on macOS, so the keyboard check of AC-430 is not verified by this test on macOS. The suite is not reported as passing on all platforms. The test is not changed before this release, so that the candidate stays `5b1984e` | `test-output/f20/release-candidate-5b1984e/playwright.txt` |
 | Production administrator functions | Sign-in works on `b909a19` (section 6), but approval chains, users, departments and the audit log have not been checked on the deployed service. They are checked after the release. The application has no password reset. | this file, section 6 |
 
 ### 7.2 Dependency security before the release
@@ -101,5 +111,5 @@ The release goes ahead only if both team members accept the items below in writi
 
 | Team member | Accepts releasing with the items in 7.1 | Date and link |
 |---|---|---|
-| Aphisaimai Kulpaibutr | Yes, including the TEST-430a limitation. Item 7 of the comment (administrator password lost) no longer applies | 13 December 2026, [comment on PR #114](https://github.com/mxckiexz/Yaowachatteamchon/pull/114#issuecomment-7670604720) |
+| Aphisaimai Kulpaibutr | Yes, items 1 to 5 of the comment. Items 6 (TEST-430a on macOS) and 7 (administrator password) are resolved and no longer apply | 13 December 2026, [comment on PR #114](https://github.com/mxckiexz/Yaowachatteamchon/pull/114#issuecomment-7670604720) |
 | Thanwarat Chanthana | **TO FILL** | **TO FILL** |
