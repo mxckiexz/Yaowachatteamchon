@@ -626,6 +626,24 @@ Labels in **bold** are the exact button, link, heading or field texts in the app
 - Step 1: heading **Audit log**; filters **Action**, **Actor ID**, **Target type**, **From**, **To**; **Apply filters**, **Clear filters**; a table **Audit events** with columns **Action**, **Actor**, **Target**, **Context**, **Time**; newest first; times in Thailand time; the message `Loaded N audit events.`
 - Step 2 (each row shows the action in capitals, the actor name, `request #<id>` and a time): `REQUEST SUBMITTED` has rows by Ploy for R1, R2, R3 (three rows: first submit, resubmit after the return, resubmit after the reopen), R4, R5, R6 and R7 (9 rows in a clean run, at least 9 on a shared system; context `{"toStatus":"SUBMITTED","fromStatus":"DRAFT"}`). `REQUEST APPROVED` has Somchai for R1, Malee for R2, Malee for R6 (its context also holds an `onBehalfOfId`), Somchai for R7. `STEP APPROVED` has Somchai for R2. `REQUEST RETURNED` has Somchai for R3. `REQUEST REOPENED` has one row by Ploy for R3 (`request #<id>`, context `{"toStatus":"DRAFT","fromStatus":"REJECTED"}`). `REQUEST REJECTED` has two rows by Malee for R3 (before and after the reopen). `REQUEST CANCELLED` has Ploy for R4. `DELEGATION CREATED` has Somchai, target `delegation #<id>`, context with the start date, end date and `delegateId`. `DELEGATION CANCELLED` has Somchai, same delegation, context `{"cancelled":true}`. `DEPARTMENT CREATED` has Admin, `department #<id>`, context `{"code":"UAT-DEPT","name":"[UAT] Test Department"}`. `DEPARTMENT CHANGED` has Admin, context with `before` and `after` names and `"changed":["name"]`. `USER CHANGED` has four rows by Admin for Nattapong (`user #<id>`): department to the test department, department back, deactivated, reactivated, with `changed` holding `departmentId` or `isActive`.
 - Step 3: only department events, then only the two delegation events. With no other changes on the system, the unfiltered log holds 27 events at this point (before UAT-12); treat the number only as a guide, because other users may add events.
+
+  Expected count per action in a clean run, after UAT-01 to UAT-10 and before UAT-12:
+
+  | Action | Count |
+  |---|---|
+  | `REQUEST SUBMITTED` | 9 |
+  | `REQUEST APPROVED` | 4 |
+  | `STEP APPROVED` | 1 |
+  | `REQUEST RETURNED` | 1 |
+  | `REQUEST REOPENED` | 1 |
+  | `REQUEST REJECTED` | 2 |
+  | `REQUEST CANCELLED` | 1 |
+  | `DELEGATION CREATED` | 1 |
+  | `DELEGATION CANCELLED` | 1 |
+  | `DEPARTMENT CREATED` | 1 |
+  | `DEPARTMENT CHANGED` | 1 |
+  | `USER CHANGED` | 4 |
+  | **Total** | **27** |
 - Step 4: `No audit events match these filters.` for both.
 - Step 5: the full list returns.
 - Step 6: no password, hash, session id, token or secret appears in any **Context**. There is no event for the failed sign-in of the deactivated Nattapong, nor for the refused alerts of earlier cases.
