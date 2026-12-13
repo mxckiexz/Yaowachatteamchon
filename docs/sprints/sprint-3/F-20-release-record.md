@@ -7,7 +7,7 @@ Status: **not ready**. No Sprint 3 release exists on `main`. This record is fill
 | Field | Value |
 |---|---|
 | Release candidate | `staging` at `635d0f74112fc9384c0a2a86fea4cd55d5870131` (after PR #111) |
-| Release pull request (`staging` into `main`) | Not opened. Opening and merging it deploys immediately (`deploy.yml` runs on every push to `main`). |
+| Release pull request (`staging` into `main`) | PR #114, opened 13 December 2026, not merged. Merging it deploys immediately (`deploy.yml` runs on every push to `main`). |
 | Release commit on `main` | Not yet. |
 | Release tag | Not yet. |
 | Public URL | https://sad61263d-4d7hbszvwq-as.a.run.app |
@@ -19,6 +19,7 @@ Status: **not ready**. No Sprint 3 release exists on `main`. This record is fill
 - The last deployment of `main` (`08d4ab4`, 9 December 2026, workflow run 48310473124) failed in the migration job execution `sad61263d-migrate-6jm58`; the log says only "The execution failed".
 - On 13 December 2026 the owner saw `/api/health` return 200 and `/api/ready` return 503 `{"status":"not_ready"}` on the revision built from `b909a19`.
 - `main` has no migration that `b909a19` lacks (`git diff b909a19..08d4ab4 -- server/prisma` is empty), so the failed job had no new migration to apply. Together with the old revision also failing readiness, this points to the database or its connection settings in the course environment, not to the code. This is an inference; the cause is not confirmed. It was reported to the teaching assistant.
+- On 13 December 2026 at 08:17 UTC the database was reachable again: `/api/health` 200, `/api/ready` 200 `{"status":"ready","db":"connected"}`, `/api/version` `b909a19f2b1a8870a9635399a5121b89c639d2dc` (still the old revision), and `deploy/smoke_test.py` without credentials passed (`test-output/f20/production-recovered-before-release.txt`). What changed on the course side is not known to the team.
 
 ## 3. Pre-release checks on the release candidate
 
@@ -34,7 +35,7 @@ Status: **not ready**. No Sprint 3 release exists on `main`. This record is fill
 | AC-417 / TEST-417 | **Not ready**: this record is incomplete until sections 1 and 4 are filled. | this file |
 | AC-418 / TEST-418 | **Pending**: the final PDF and video must name the same release commit; the PDF draft currently states that no release exists. | `docs/final/` |
 
-## 4. Release steps (to do once the deployment database works again)
+## 4. Release steps
 
 Each step below needs an explicit decision by the owner; a push or merge to `main` deploys.
 
@@ -63,3 +64,28 @@ See `test-output/f20/TEST-410-ci-staging-635d0f7.txt` (run, commit, job result a
   - F-18: met; its last items (API and browser tests, red evidence, migration preservation) came with PR #108, reviewed and approved by Thanwarat and merged into `staging` on 12 December 2026.
   - F-20: not met (this record).
 - None of these Sprint 3 features is on the deployed service yet.
+
+## 7. Release decision: known open items
+
+The release goes ahead only if both team members accept the items below in writing (a comment on the release pull request is enough). None of them is a known wrong behaviour in the product; they are missing or partial evidence, and recorded limitations.
+
+### 7.1 Open Definition of Done items
+
+| Feature | Open item | Where it is recorded |
+|---|---|---|
+| F-13 Multi-step approval | Test coverage gaps, not verified: notification recipients and actors on submit and intermediate approval; return and reject by a non-current approver; F-05 changes after cancel, reject and return; parts of AC-202, AC-215 and AC-217. The concurrent-decision test does not fail when the row lock is removed. | `results.md`, F-13 |
+| F-15 Departments | TEST-389, TEST-396, TEST-397 and parts of TEST-399 to TEST-403 need more cases; the existing-data migration evidence is a snapshot on an already migrated database; the fixed-code department test fails on a reused database (Low). | `results.md`, F-15 |
+| F-16 Delegation | Red output exists only for some F-16 tests; the TEST-379 mutation check was not done. | `results.md`, F-16 and F-18 Definition of Done |
+| F-19 Accessibility and responsive hardening | AC-409 asks for the full suite on the release commit; the last full browser run (91 of 91) was at `8c88b31`, not on the release commit. Moderate and minor axe findings are recorded, not fixed (`landmark-one-main`, `region`, `empty-table-header`). | `F-19-ac409-limitations.md` |
+| F-20 Deployment and release verification | AC-411 partly covered (container start not checked); AC-412 to AC-418 need the deployed release, partner UAT and this record to be completed. | this file |
+
+### 7.2 Dependency security before the release
+
+`npm audit --omit=dev` on `staging` `64db815` reported 1 high and 1 moderate vulnerability in the client, both in `react-router` 6.x (used through `react-router-dom` ^6.28.0). The only patched line is 7.x. The client was upgraded to `react-router-dom` 7.18.7 in the release-readiness pull request; after the upgrade `npm audit --omit=dev` reports 0 vulnerabilities in the client and in the server. The results of the test runs after the upgrade are in `test-output/f20/release-readiness-react-router-7.txt`.
+
+### 7.3 Acceptance
+
+| Team member | Accepts releasing with the items in 7.1 | Date and link |
+|---|---|---|
+| Aphisaimai Kulpaibutr | **TO FILL** | **TO FILL** |
+| Thanwarat Chanthana | **TO FILL** | **TO FILL** |

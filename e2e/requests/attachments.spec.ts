@@ -138,8 +138,11 @@ test("TEST-170 / AC-139: upload, download and delete with the keyboard", async (
 
   const input = section(page).getByLabel("Add attachment");
   await input.focus();
+  await expect(input).toBeFocused();
+  // Space is the standard keyboard activation of a file input. Enter opened the file chooser only intermittently in
+  // headless Chromium (about 1 run in 10, on React Router 6 and 7 alike).
   const chooser = page.waitForEvent("filechooser");
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("Space");
   await (await chooser).setFiles(pdfFile("keys.pdf"));
   await page.keyboard.press("Tab");
   await expect(section(page).getByRole("button", { name: "Upload" })).toBeFocused();

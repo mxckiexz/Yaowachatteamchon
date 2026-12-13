@@ -1,0 +1,40 @@
+Command: npm --prefix client test && npm --prefix client run build
+Commit: 06216db3ab7555a14ede4f7ab61221e8ed5f4c91
+Date: 2026-12-13T09:14:39+00:00
+OS: Linux 6.18.44-fc-v1607
+Node: v22.23.5
+Database: new empty PostgreSQL 16 database, migrations applied with prisma migrate deploy, then seeded
+
+
+> purchaseflow-client@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /tmp/claude-0/s/638931961077/scratchpad/depwt/client
+
+ ✓ tests/requests/uat-defects.test.tsx (3 tests) 162ms
+ ✓ tests/f01/Login.test.tsx (3 tests) 408ms
+ ✓ tests/requests/screens.test.tsx (9 tests) 576ms
+ ✓ tests/q/format.test.ts (2 tests) 13ms
+ ✓ tests/dashboard.test.tsx (3 tests) 203ms
+
+ Test Files  5 passed (5)
+      Tests  20 passed (20)
+   Start at  09:14:39
+   Duration  1.94s (transform 306ms, setup 289ms, collect 1.45s, tests 1.36s, environment 1.39s, prepare 245ms)
+
+exit=0
+
+> purchaseflow-client@1.0.0 build
+> tsc && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 59 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.40 kB │ gzip:  0.27 kB
+dist/assets/index-QDGkDLLU.css  231.39 kB │ gzip: 30.72 kB
+dist/assets/index-CnIAwHpK.js   252.27 kB │ gzip: 76.91 kB
+✓ built in 1.00s
+exit=0

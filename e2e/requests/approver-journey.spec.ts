@@ -46,10 +46,16 @@ test("TEST-72 / AC-32: an approver approves one request and rejects another (fir
   // The requester sees the outcomes and the reasons
   await loginAs(page, ACCOUNTS.requester);
   await page.getByRole("row", { name: new RegExp(approveName) }).getByRole("link").click();
+  // React Router 7 renders the next page in a transition, so wait until the detail page has replaced the list.
+  await expect(page).toHaveURL(/\/requests\/\d+$/);
+  await expect(page.getByTestId("history")).toBeVisible();
   await expect(page.getByTestId("status-badge")).toHaveText("Approved");
   await expect(page.getByTestId("history").getByRole("listitem")).toHaveCount(3);
   await page.getByRole("link", { name: "My requests" }).click();
   await page.getByRole("row", { name: new RegExp(rejectName) }).getByRole("link").click();
+  // React Router 7 renders the next page in a transition, so wait until the detail page has replaced the list.
+  await expect(page).toHaveURL(/\/requests\/\d+$/);
+  await expect(page.getByTestId("history")).toBeVisible();
   await expect(page.getByTestId("status-badge")).toHaveText("Rejected");
   await expect(page.getByTestId("rejection-reason")).toHaveText("Over budget this month");
 });
