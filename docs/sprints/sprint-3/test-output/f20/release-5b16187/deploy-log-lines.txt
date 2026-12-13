@@ -1,0 +1,10 @@
+# lines of the deploy log of run 49107183022
+2026-12-13T12:07:59.4496024Z 5b161870a996739c250c68193eb0954290d2f6a3: digest: sha256:d1691190c1a1420f370cb76435111ec707b389f4cd6a15ed11fa3057bf44f8b9 size: 856
+2026-12-13T12:08:34.8454015Z Execution [sad61263d-migrate-2d4s6] has successfully completed.
+2026-12-13T12:08:53.0654436Z Service [sad61263d] revision [sad61263d-00010-cgz] has been deployed and is serving 100 percent of traffic.
+2026-12-13T12:09:01.8724758Z PASS /api/health
+2026-12-13T12:09:01.8725236Z PASS /api/ready
+2026-12-13T12:09:01.8725524Z PASS /
+2026-12-13T12:09:01.8725851Z PASS /api/auth/me is protected (401 without a session)
+2026-12-13T12:09:01.8726281Z PASS /api/version matches the released commit
+2026-12-13T12:09:01.8726706Z SKIP login: optional smoke credentials not configured

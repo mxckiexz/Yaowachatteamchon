@@ -23,21 +23,20 @@ The product team's own walkthrough of these steps on a local build is recorded i
 | Team | Yaowachatteamchon |
 | Product | PurchaseFlow equipment purchase approval system |
 | Repository | https://github.com/mxckiexz/Yaowachatteamchon |
-| Release tag | **TO FILL by the product team** (no final release tag exists yet) |
-| Release commit | **TO FILL by the product team** (no Sprint 3 release commit exists on `main` yet) |
-| Deployed commit | **TO FILL** (the value shown by `/api/version` on the day of testing; it must equal the release commit) |
-| Cloud Run revision | **TO FILL** (the revision serving 100% of traffic for the release) |
+| Release tag | `final-release` |
+| Release commit | `5b161870a996739c250c68193eb0954290d2f6a3` |
+| Deployed commit | `5b161870a996739c250c68193eb0954290d2f6a3` (checked 13 December 2026, 12:09 UTC). Check `/api/version` again on the day of testing |
+| Cloud Run revision | `sad61263d-00010-cgz` |
 | Production URL | `https://sad61263d-4d7hbszvwq-as.a.run.app` |
 | Test date/time | **TO FILL by the UAT tester** |
 
-Honest status at the time this document was written (13 December 2026):
+Status on 13 December 2026, after the release:
 
-- No Sprint 3 release exists on `main`. The code intended for release is on the `staging` branch (head `64db815`, documented in `docs/sprints/sprint-3/F-20-release-record.md`). That is a candidate, not a release.
-- The production database is reachable again. It was checked on 13 December 2026 at 08:17 UTC: `/api/ready` answered 200 and `/api/version` returned `b909a19`, which is the old revision, not the release. The earlier failure of the `main` deployment (its migration job) is not explained by this document.
-- Release pull request #114 (`staging` into `main`) is open and has not been merged. So there is still no Sprint 3 release on `main`, and the release rows above stay **TO FILL**.
-- Therefore the deployed service may still not contain the Sprint 2 and Sprint 3 features at all. This document makes no claim that any case works on production.
+- The release commit is on `main` and deployed. `/api/ready` answered 200 and `/api/version` returned the release commit at 12:09 UTC.
+- The product team has checked the deployed release without signing in only. This document makes no claim that any case works on production.
+- A short version in Thai with four main cases (UAT-01, UAT-02, UAT-03 and UAT-06) is in `docs/uat/partner-handoff/`. Its steps are shortened; use this document for all 12 cases.
 
-The product team must fill the first four rows above, with the real values, before it sends this document. If the deployed revision or URL changes, update this table before testing. Test only the commit named here. If `/api/version` shows anything else, follow section 3.
+If the deployed revision or URL changes, update this table before testing. Test only the commit named here. If `/api/version` shows anything else, follow section 3.
 
 ## 3. Before you start: readiness gate
 
@@ -49,7 +48,7 @@ Do this first, in a private browser window, and write down the date and time.
 
 **If `/api/ready` does not return 200, or `/api/version` is not the release commit named in section 2, or section 2 still contains TO FILL for the release commit: stop.** Do not run any case. Mark every case in section 8 as BLOCKED, write the reason (what you opened, the status or body you saw, the time) and tell the product team (see section 4 for names). Do not retry for hours and do not mark anything PASS. A BLOCKED result is a correct and useful result.
 
-At the time of writing this gate is expected to fail, because the release has not been published: the service answered with the old revision `b909a19` and section 2 still has no release commit. Run the gate again on the day of testing and trust only what you see then.
+The gate passed when the product team checked it on 13 December 2026, 12:09 UTC. Run it again on the day of testing and trust only what you see then.
 
 ## 4. People and test accounts
 
@@ -165,7 +164,6 @@ The product team knows these limits. Do not log them as new defects. You may sti
 
 **Release and environment**
 
-- The Sprint 2 and Sprint 3 features may not be on the deployed service until the product team publishes the release (sections 2 and 3). At the time of writing the service still ran the old revision `b909a19`.
 - The demo data has only two approver accounts (Somchai and Malee). A request above ฿100,000.00 needs three approval steps with three different approvers, so it cannot be submitted with the demo accounts. UAT only checks the notice shown for that amount (UAT-02).
 - Delegation needs a delegate who is not part of the request's approval chain. With two approvers, delegation can only be shown on a chain that contains one approver (UAT-06).
 

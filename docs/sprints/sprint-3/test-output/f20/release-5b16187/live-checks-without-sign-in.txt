@@ -1,0 +1,22 @@
+Checks from a local machine against the deployed service, without signing in
+URL: https://sad61263d-4d7hbszvwq-as.a.run.app
+Date: 2026-12-13T12:11:37Z
+
+EXPECTED_COMMIT=5b161870a996739c250c68193eb0954290d2f6a3 python3 deploy/smoke_test.py https://sad61263d-4d7hbszvwq-as.a.run.app
+PASS /api/health
+PASS /api/ready
+PASS /
+PASS /api/auth/me is protected (401 without a session)
+PASS /api/version matches the released commit
+SKIP login: optional smoke credentials not configured
+
+GET /api/health -> {"status":"ok"} 200
+GET /api/ready -> {"status":"ready","db":"connected"} 200
+GET /api/version -> {"commit":"5b161870a996739c250c68193eb0954290d2f6a3"} 200
+GET /api/auth/me -> {"error":"Authentication required."} 401
+GET /api/requests -> {"error":"Authentication required."} 401
+GET /api/reports/summary -> {"error":"Authentication required."} 401
+GET /api/delegations -> {"error":"Authentication required."} 401
+GET /api/admin/users -> {"error":"Authentication required."} 401
+GET /api/admin/departments -> {"error":"Authentication required."} 401
+GET /api/admin/audit-log -> {"error":"Authentication required."} 401

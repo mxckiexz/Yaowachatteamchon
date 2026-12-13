@@ -1,18 +1,18 @@
-# F-20 release record (draft, not released)
+# F-20 release record
 
-Status: **not ready**. The final Sprint 3 release is not on `main`; F-13, F-14, F-15 and F-17 were released earlier in PR #94 (1 December 2026). This record is filled in as each step happens; a field that has not happened says so. It is the TEST-417 artifact for AC-417.
+Status: **released and deployed on 13 December 2026, acceptance not complete**. Open: checks with a signed-in user on the deployed service, partner UAT, the post-release acknowledgement of Thanwarat, and the matching PDF and video. A field that has not happened says so. This is the TEST-417 artifact for AC-417.
 
 ## 1. Release identity
 
 | Field | Value |
 |---|---|
 | Release candidate | `staging` at `5b1984e250fde28334e05607bba894a2822f12c0` (after PR #115 and PR #113). Later commits on `staging` that only record evidence change documents under `docs/`; `git diff 5b1984e origin/staging -- server client` must be empty. One test-only commit, `fa8cf56` (TEST-430a), changes `e2e/admin/audit-log.spec.ts`; `git diff fa8cf56 origin/staging -- e2e` must be empty |
-| Release pull request (`staging` into `main`) | PR #114, opened 13 December 2026, not merged. Merging it deploys immediately (`deploy.yml` runs on every push to `main`). |
-| Release commit on `main` | Not yet. |
-| Release tag | Not yet. |
+| Release pull request (`staging` into `main`) | PR #114, opened 13 December 2026, approved by Thanwarat1303 at 11:59 UTC and merged by Thanwarat1303 at 12:03:23 UTC |
+| Release commit on `main` | `5b161870a996739c250c68193eb0954290d2f6a3`. Its tree is identical to `staging` `40df471` |
+| Release tag | `final-release` (annotated), on the release commit, pushed 13 December 2026 after the deployment |
 | Public URL | https://sad61263d-4d7hbszvwq-as.a.run.app |
-| Cloud Run revision serving the release | Not yet. The running revision was built from `b909a19` (1 December 2026). |
-| `/api/version` on the deployed service | Not yet recorded for a Sprint 3 release. |
+| Cloud Run revision serving the release | `sad61263d-00010-cgz`, 100 percent of traffic |
+| `/api/version` on the deployed service | `5b161870a996739c250c68193eb0954290d2f6a3`, checked 13 December 2026, 12:09 UTC |
 
 ## 2. Production state before the release
 
@@ -22,20 +22,33 @@ Status: **not ready**. The final Sprint 3 release is not on `main`; F-13, F-14, 
 - **Cause found on 13 December 2026.** At about 07:35 UTC a read-only check showed the Cloud SQL instance `sad61263d-pg` in state `STOPPED` with activation policy `NEVER`, and the Cloud Run log showed `Cloud SQL connection failed`. A start command with the owner's account was refused (HTTP 403). The instance operations list shows updates at 07:41 UTC and 08:41 UTC, and the instance is now `RUNNABLE` with policy `ALWAYS`; who made the change is not recorded here. That the failed deployment of 9 December had the same cause is an inference.
 - On 13 December 2026 at 08:17 UTC the database was reachable again: `/api/health` 200, `/api/ready` 200 `{"status":"ready","db":"connected"}`, `/api/version` `b909a19f2b1a8870a9635399a5121b89c639d2dc` (still the old revision), and `deploy/smoke_test.py` without credentials passed (`test-output/f20/production-recovered-before-release.txt`).
 - Checked again at 10:10 UTC on 13 December 2026: `/api/ready` 200 `{"status":"ready","db":"connected"}`, `/api/version` `b909a19f2b1a8870a9635399a5121b89c639d2dc`. This must be checked once more immediately before the merge.
+- Last check before the merge, 12:00 UTC on 13 December 2026: `/api/ready` 200, `/api/version` still `b909a19`.
+
+### Deployment of the release
+
+| Step | Result | Time (UTC, 13 December 2026) |
+|---|---|---|
+| Workflow `Deploy demo` | [run 49107183022](https://github.com/mxckiexz/Yaowachatteamchon/actions/runs/49107183022) passed, both jobs | 12:03:29 to 12:09:06 |
+| Image | digest `sha256:d1691190c1a1420f370cb76435111ec707b389f4cd6a15ed11fa3057bf44f8b9` | 12:07:59 |
+| Migration job | execution `sad61263d-migrate-2d4s6` completed successfully | 12:08:34 |
+| Service | revision `sad61263d-00010-cgz` serves 100 percent of traffic | 12:08:53 |
+| Smoke test | health, ready, page, 401 without a session and version passed; login skipped because no smoke account is configured | 12:09:01 |
+
+Raw output: `test-output/f20/release-5b16187/`.
 
 ## 3. Pre-release checks on the release candidate
 
 | Criterion | Result | Evidence |
 |---|---|---|
-| AC-410 / TEST-410 | CI (`CI & Docker Build`, job `test-and-docker`) passed on `staging` `5b1984e` as the check of PR #114 (run 49094655744): see section 5. The criterion asks for CI on the release commit; it is met only if the merged `main` commit has the same tree. | `test-output/f20/TEST-410-ci-staging-5b1984e.txt` |
+| AC-410 / TEST-410 | CI (`CI & Docker Build`, job `test-and-docker`) passed on `staging` `5b1984e` as the check of PR #114 (run 49094655744): see section 5. The criterion asks for CI on the release commit; it is met only if the merged `main` commit has the same tree. **Passed on the release commit**: job `test / test-and-docker` of [run 49107183022](https://github.com/mxckiexz/Yaowachatteamchon/actions/runs/49107183022). | `test-output/f20/TEST-410-ci-staging-5b1984e.txt`, `test-output/f20/release-5b16187/deploy-run-steps.txt` |
 | AC-411 / TEST-411 | **Passed on a local container** at `5b1984e`: the production image built from a clean export, the container started on its configured port, `/api/health` and `/api/ready` answered 200, `/api/version` returned the commit, no secret is among the image environment variable names and the image holds no `.env` file. An earlier build stopped on a network error in `npm ci` and passed when repeated. | `test-output/f20/release-candidate-5b1984e/container-start.txt` |
-| AC-412 / TEST-412 | Local rehearsal only, **pending** on the deployment database. The script refuses a source tree with uncommitted or untracked files before any database access, refuses a non-local, non-disposable or non-empty target, rebuilds server and client from the committed source and reads the old schema and migrations from one pinned `main` commit (run at `80070e0` before the React Router upgrade, and run again at the candidate `5b1984e`). On a database in the state of `main` (9 migrations, existing rows, an administrator whose name and password were changed, a deactivated demo requester), the migration job command with `NODE_ENV=production` applied the 3 new migrations, changed or removed no existing row, kept the changed administrator, the deactivated account and the renamed department, and created exactly the 3 missing demo accounts (asserted) and the missing department. A second run changed nothing. | `test-output/f20/release-candidate-5b1984e/release-rehearsal.txt` (candidate), `test-output/f20/TEST-412-415-local-rehearsal.txt`, `test-output/f20/f20-rehearsal-safety-checks.txt`, `scripts/f20-release-rehearsal.sh` |
-| AC-413 / TEST-413 | Local rehearsal only, **pending** on the deployed service: the built server returned `/api/health` ok and `/api/ready` `{"status":"ready","db":"connected"}`. | same file |
-| AC-414 / TEST-414 | Local rehearsal only, **pending**: `/api/version` returned the full SHA given in `APP_COMMIT`, and `deploy/smoke_test.py` with `EXPECTED_COMMIT` passed. No Cloud Run revision exists for it. | same file |
-| AC-415 / TEST-415 | Local rehearsal only, **pending**: `/api/auth/me` without a session returned 401; sign-in, `/api/auth/me` and logout passed with a demo account and a password generated for that run (not stored). | same file |
-| AC-416 / TEST-416 | **Not ready**: no deployed release to test; partner UAT on the release has not happened. | none |
-| AC-417 / TEST-417 | **Not ready**: this record is incomplete until sections 1 and 4 are filled. | this file |
-| AC-418 / TEST-418 | **Pending**: the final PDF and video must name the same release commit; the PDF draft currently states that no release exists. | `docs/final/` |
+| AC-412 / TEST-412 | **Migration job passed on the deployment database** (execution `sad61263d-migrate-2d4s6`). That existing rows are unchanged was checked in the local rehearsal only; on the deployed service it still needs a signed-in check. In the rehearsal the script refuses a source tree with uncommitted or untracked files before any database access, refuses a non-local, non-disposable or non-empty target, rebuilds server and client from the committed source and reads the old schema and migrations from one pinned `main` commit (run at `80070e0` before the React Router upgrade, and run again at the candidate `5b1984e`). On a database in the state of `main` (9 migrations, existing rows, an administrator whose name and password were changed, a deactivated demo requester), the migration job command with `NODE_ENV=production` applied the 3 new migrations, changed or removed no existing row, kept the changed administrator, the deactivated account and the renamed department, and created exactly the 3 missing demo accounts (asserted) and the missing department. A second run changed nothing. | `test-output/f20/release-candidate-5b1984e/release-rehearsal.txt` (candidate), `test-output/f20/TEST-412-415-local-rehearsal.txt`, `test-output/f20/f20-rehearsal-safety-checks.txt`, `scripts/f20-release-rehearsal.sh` |
+| AC-413 / TEST-413 | **Passed on the deployed service**: `/api/health` 200 and `/api/ready` 200 `{"status":"ready","db":"connected"}`. | `test-output/f20/release-5b16187/live-checks-without-sign-in.txt` |
+| AC-414 / TEST-414 | **Passed on the deployed service**: `/api/version` returns the full SHA of the release commit, and `deploy/smoke_test.py` with `EXPECTED_COMMIT` passed. | same file |
+| AC-415 / TEST-415 | **Partly passed on the deployed service**: `/api/auth/me` and six other protected routes return 401 without a session. Sign-in, `/api/auth/me` and logout passed in the local rehearsal only; on the deployed service they are pending. | same file |
+| AC-416 / TEST-416 | **Pending**: the release is deployed and the handoff is ready; the partner team has not returned a result. | `docs/uat/final-uat-handoff.md`, `docs/uat/partner-handoff/` |
+| AC-417 / TEST-417 | **Partly done**: sections 1 and 2 have the release data. The partner UAT and the post-release acknowledgement of Thanwarat are open. | this file |
+| AC-418 / TEST-418 | **Pending**: the final PDF and video must name the release commit of section 1. | `docs/final/` |
 
 ### Full local run on the candidate `5b1984e` (macOS, new empty database, 13 December 2026)
 
@@ -80,8 +93,8 @@ See `test-output/f20/TEST-410-ci-staging-5b1984e.txt` (run, commit, job result a
 ## 6. Known limitations at this point
 
 - The production database was stopped until 13 December (section 2). It can be stopped again, and the owner's account is not allowed to start it. Check before the merge and before partner UAT.
-- The deployed revision `b909a19` has F-13, F-14, F-15 and F-17 (released in PR #94). F-16 and F-18, and the F-19 and F-20 work, are not on the deployed service.
-- The production administrator can sign in: on 13 December 2026 at about 18:05 (+07:00) the owner opened `/admin/users` on the deployed revision `b909a19`. Earlier records say the password was not available. The administrator functions have not been checked on the deployed service yet, and the application has no password reset.
+- The deployed release has F-01 to F-20. The Sprint 3 features have not been checked by a signed-in user on this release yet.
+- The production administrator can sign in: on 13 December 2026 at about 18:05 (+07:00) the owner opened `/admin/users` on the deployed revision `b909a19`. Earlier records say the password was not available. The administrator functions have not been checked on the deployed release yet, and the application has no password reset.
 - Definition of Done per Sprint 3 feature on `staging`, as recorded in `results.md`:
   - F-13, F-15, F-16 and F-19: open items remain (listed in `results.md`).
   - F-14 and F-17: some rows of the verification matrix (Part C of the final report) are marked INCOMPLETE; see there.
@@ -90,7 +103,7 @@ See `test-output/f20/TEST-410-ci-staging-5b1984e.txt` (run, commit, job result a
 
 ## 7. Release decision: known open items
 
-The release goes ahead only if both team members accept the items below in writing (a comment on the release pull request is enough). None of them is a known wrong behaviour in the product; they are missing or partial evidence, and recorded limitations.
+The rule set before the release was that it goes ahead only if both team members accept the items below in writing (a comment on the release pull request is enough). **This rule was not met.** Aphisaimai accepted in writing before the merge. Thanwarat approved and merged PR #114 without a written acceptance. A statement that Thanwarat adds later is a post-release acknowledgement, not an approval before the release. None of the items is a known wrong behaviour in the product; they are missing or partial evidence, and recorded limitations.
 
 ### 7.1 Open Definition of Done items
 
@@ -100,7 +113,7 @@ The release goes ahead only if both team members accept the items below in writi
 | F-15 Departments | TEST-389, TEST-396, TEST-397 and parts of TEST-399 to TEST-403 need more cases; the existing-data migration evidence is a snapshot on an already migrated database; the fixed-code department test fails on a reused database (Low). | `results.md`, F-15 |
 | F-16 Delegation | Red output exists only for some F-16 tests; the TEST-379 mutation check was not done. | `results.md`, F-16 and F-18 Definition of Done |
 | F-19 Accessibility and responsive hardening | AC-409 asks for the full suite on the release commit; at `fa8cf56` (application code of `5b1984e`) it passed 91 of 91 on macOS and on Linux; it has not been run on the release commit on `main`. Moderate and minor axe findings are recorded, not fixed (`landmark-one-main`, `region`, `empty-table-header`). | `F-19-ac409-limitations.md` |
-| F-20 Deployment and release verification | AC-411 is checked on a local container only; AC-412 to AC-418 need the deployed release, partner UAT and this record to be completed. | this file |
+| F-20 Deployment and release verification | AC-411 is checked on a local container only; AC-412, AC-415 and AC-416 to AC-418 need the signed-in checks, the partner UAT, and the PDF and video. | this file |
 | Production administrator functions | Sign-in works on `b909a19` (section 6), but approval chains, users, departments and the audit log have not been checked on the deployed service. They are checked after the release. The application has no password reset. | this file, section 6 |
 
 ### 7.2 Dependency security before the release
@@ -109,7 +122,7 @@ The release goes ahead only if both team members accept the items below in writi
 
 ### 7.3 Acceptance
 
-| Team member | Accepts releasing with the items in 7.1 | Date and link |
-|---|---|---|
-| Aphisaimai Kulpaibutr | Yes, items 1 to 5 of the comment. Items 6 (TEST-430a on macOS) and 7 (administrator password) are resolved and no longer apply | 13 December 2026, [comment on PR #114](https://github.com/mxckiexz/Yaowachatteamchon/pull/114#issuecomment-7670604720) |
-| Thanwarat Chanthana | **TO FILL** | **TO FILL** |
+| Team member | Accepts the items in 7.1 | Before or after the release | Date and link |
+|---|---|---|---|
+| Aphisaimai Kulpaibutr | Yes, items 1 to 5 of the comment. Items 6 (TEST-430a on macOS) and 7 (administrator password) are resolved and no longer apply | Before the release | 13 December 2026, [comment on PR #114](https://github.com/mxckiexz/Yaowachatteamchon/pull/114#issuecomment-7670604720) |
+| Thanwarat Chanthana | **TO FILL** (post-release acknowledgement). Approved PR #114 at 11:59 UTC and merged it at 12:03 UTC without a written acceptance | After the release | **TO FILL** |
