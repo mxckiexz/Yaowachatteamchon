@@ -23,6 +23,12 @@ cleanup() { [ -n "$SERVER_PID" ] && kill "$SERVER_PID" 2>/dev/null || true; rm -
 trap cleanup EXIT
 q() { psql "$PURL" -Atq -v ON_ERROR_STOP=1 -c "$1"; }
 
+# Source check first, before any database connection: the build in step 5 must match APP_COMMIT, so server/ and client/
+# may have no tracked change and no untracked file (git-ignored files such as node_modules, dist and .env are not source).
+SRC_DIRTY="$(git -C "$ROOT" status --porcelain --untracked-files=all -- server client)"
+if [ -n "$SRC_DIRTY" ]; then echo "REFUSED: server/ or client/ has uncommitted or untracked files, so the build would not match APP_COMMIT"; echo "$SRC_DIRTY"; exit 2; fi
+echo "Source check: server/ and client/ match commit $COMMIT (no tracked change, no untracked file)"
+
 # Safety: refuse anything but an empty, disposable, local database. Nothing is written before these checks pass.
 DB_HOST="$(printf '%s' "$PURL" | sed -E 's#^[a-z]+://([^@/]*@)?([^:/?]*).*#\2#')"
 DB_NAME="$(printf '%s' "$PURL" | sed -E 's#^[a-z]+://[^/]*/([^?]*).*#\1#')"
@@ -112,8 +118,6 @@ if diff "$TMP/after1.txt" "$TMP/after2.txt" >/dev/null; then echo "second run: s
 echo
 echo "5. Built server with NODE_ENV=production and APP_COMMIT=$COMMIT, then deploy/smoke_test.py"
 echo "Building server and client from the source under test (commit $COMMIT)"
-SRC_DIRTY="$(git -C "$ROOT" status --porcelain -- server client | grep -v '^??' || true)"
-if [ -n "$SRC_DIRTY" ]; then echo "REFUSED: server/ or client/ has uncommitted changes, so the build would not match APP_COMMIT"; echo "$SRC_DIRTY"; exit 2; fi
 rm -rf dist "$ROOT/client/dist"
 npx prisma generate > "$TMP/build.log" 2>&1 && npm run --silent build >> "$TMP/build.log" 2>&1 && npm --prefix "$ROOT/client" run --silent build >> "$TMP/build.log" 2>&1 || { cat "$TMP/build.log"; echo "BUILD FAILED"; exit 1; }
 echo "built: server/dist/index.js $(stat -c %y dist/index.js | cut -d. -f1), client/dist/index.html $(stat -c %y "$ROOT/client/dist/index.html" | cut -d. -f1)"
