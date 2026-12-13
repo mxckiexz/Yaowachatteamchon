@@ -2,8 +2,8 @@
 
 **Figures and statements not verified by the author of this part.** Read these before relying on the tables.
 
-- The state of production (`/api/health` 200, `/api/ready` 503 not_ready, running revision built from `b909a19`, failed deployment of `08d4ab4` in migration job `sad61263d-migrate-6jm58`) was reported to the author by the team lead. No output file for it exists in the repository yet; Part D should store one.
-- The final release tag or commit is not decided. The commit column therefore names `e4d7c7e`, the latest commit on which the whole suite was run, and not a release commit.
+- The recovery of production on 13 December 2026 at 08:17 UTC (`/api/health` 200, `/api/ready` 200 connected, `/api/version` the old revision `b909a19`) is stored in `docs/sprints/sprint-3/test-output/f20/production-recovered-before-release.txt`. The earlier state that day (`/api/ready` 503 not_ready) and the failed deployment of `08d4ab4` (migration job `sad61263d-migrate-6jm58`) were reported by the team and are recorded as text in `docs/sprints/sprint-3/F-20-release-record.md`, section 2; there is no raw output of the 503 itself. The cause of the outage is not known.
+- The final release tag or commit is not decided. The commit column therefore names `06216db`, the commit on which the final whole-suite run was made, and not a release commit. `staging` `5b1984e`, the release candidate, has the same application and test code as `06216db` (checked with `git diff 06216db 5b1984e -- server client e2e prisma Dockerfile .github deploy`, empty).
 - The server output of the final run lists one line per test file with its test count, not one line per test. A server test is shown as passing in the final run when its file passed with no failure in that list. Browser tests are listed one by one in the final Playwright output.
 - Sprint 1 results (`docs/sprints/sprint-1/results.md`) were recorded at `1fa292c`; Sprint 2 and Sprint 3 results at the commits named in each row. Only the final run is at one single commit.
 - Pull request review records (who reviewed what) are not checked here; they belong to Part B.
@@ -11,24 +11,24 @@
 
 ## C.1 Scope and how to read this part
 
-The product is PurchaseFlow, theme 5. The final verified code is `staging` at commit `e4d7c7e`. It is not on `main` and not on production (see the front page). Results are recorded as follows.
+The product is PurchaseFlow, theme 5. The final verified code is `staging`: the full suite was run at commit `06216db`, and the release candidate `5b1984e` has the same application and test code. It is not on `main` and not on production (see the front page). Results are recorded as follows.
 
 | Result | Meaning in this PDF |
 |---|---|
-| PASS | Every mapped test passed when its feature was built, the same test files passed again in the final run at `e4d7c7e`, and no mapped acceptance criterion has a documented open item. The raw output file exists in the repository. |
+| PASS | Every mapped test passed when its feature was built, the same test files passed again in the final run at `06216db`, and no mapped acceptance criterion has a documented open item. The raw output file exists in the repository. |
 | FAIL | A check was run against the criterion and it did not hold. |
 | SKIPPED | The check exists but was not run. |
 | INCOMPLETE | Every test that was run passed, but the evidence for at least one mapped acceptance criterion or Definition of Done item is missing or open, as the repository documents say. The reasons are listed in section C.8. |
 
-Final run at `e4d7c7e` on a new empty PostgreSQL 16 database, migrations applied and seeded (raw files in `docs/sprints/sprint-3/test-output/staging-final/`):
+Final run at `06216db` on a new empty PostgreSQL 16 database, migrations applied and seeded, after the React Router 7 upgrade (raw files in `docs/sprints/sprint-3/test-output/f20/release-readiness/`):
 
 | Suite | Result |
 |---|---|
 | Server (`npm --prefix server test` and type check) | 37 files, 327 passed, 0 failed, 0 skipped; type check passed |
 | Client (`npm --prefix client test` and build) | 5 files, 20 passed, 0 failed; build passed |
-| Browser (`npx playwright test`) | 90 passed, 0 failed |
+| Browser (`npx playwright test`) | 91 passed, 0 failed (includes TEST-409) |
 
-On the branch `feature/F-19-ac409` at `8c88b31` (one more browser test, TEST-409) the full browser suite passed 91 of 91 (`docs/sprints/sprint-3/test-output/browser-full-f19-ac409.txt`). Continuous integration does not run the browser suite, so the browser results come from local runs.
+The earlier full run at `e4d7c7e` (`docs/sprints/sprint-3/test-output/staging-final/`) had 90 browser tests passed; the 91st is TEST-409, which first passed at `8c88b31` (`docs/sprints/sprint-3/test-output/browser-full-f19-ac409.txt`). Continuous integration does not run the browser suite, so the browser results come from local runs. CI on `staging` runs the server and client tests, the deployment-script checks and the production image build (D.1).
 
 ## C.2 Final software requirements specification (summary)
 
@@ -175,7 +175,7 @@ Full text: Appendix C2 (`docs/features.md`, version 2.6). Status is the feature-
 | F-17 | Reports and export | 3 | PASS |
 | F-18 | Audit log | 3 | PASS |
 | F-19 | Accessibility and responsive hardening | 3 | INCOMPLETE |
-| F-20 | Deployment preparation | Lab 5 and 3 | INCOMPLETE (AC-413 FAIL) |
+| F-20 | Deployment preparation | Lab 5 and 3 | INCOMPLETE |
 
 System responsibilities: R-01 platform foundation, R-02 safe handling, R-03 performance measurement, R-04 deployment readiness, R-05 quality checks, R-06 accessible UI conventions.
 
@@ -195,7 +195,7 @@ Full text: Appendix C3 (`docs/system-sds.md`, version 3.14). The design below is
 
 **Configuration.** Environment variables `DATABASE_URL`, `PORT`, `CLIENT_ORIGIN`, `SEED_DEFAULT_PASSWORD`, `NODE_ENV` (examples in `server/.env.example`; no real secret is committed).
 
-**Deployment design.** One Docker image builds the client and runs the API, which serves the built client. Managed PostgreSQL (Cloud SQL); image in Artifact Registry; runtime Cloud Run; GitHub Actions builds and tests on pull requests and deploys `main` by image digest with a smoke test; a migration job applies migrations and the production-safe seed. This design is documented and the scripts exist (`deploy/`); the deployed service is not currently healthy (section C.8, F-20).
+**Deployment design.** One Docker image builds the client and runs the API, which serves the built client. Managed PostgreSQL (Cloud SQL); image in Artifact Registry; runtime Cloud Run; GitHub Actions builds and tests on pull requests and deploys `main` by image digest with a smoke test; a migration job applies migrations and the production-safe seed. This design is documented and the scripts exist (`deploy/`); no Sprint 3 revision is deployed and the deployment of the release has not been verified (section C.8, F-20).
 
 ## C.5 Feature contracts
 
@@ -223,9 +223,9 @@ Every feature has a contract with acceptance criteria (AC) and a test specificat
 | F-17 | Reports and export | `docs/sprints/sprint-3/F-17-reports-and-export.md` | 1.1 | AC-300 to AC-320 | TEST-331 to 351 | 3 | PASS |
 | F-18 | Audit log | `docs/sprints/sprint-3/F-18-audit-log.md` | 1.1 | AC-419 to AC-432 | TEST-419 to 432 | 3 | PASS |
 | F-19 | Accessibility and responsive hardening | `docs/sprints/sprint-3/F-19-accessibility-responsive-hardening.md` and `docs/sprints/sprint-3/F-19-ac409-limitations.md` | 1.0 | AC-404 to AC-409 | TEST-404 to 409 | 3 | INCOMPLETE |
-| F-20 | Deployment preparation | `docs/sprints/sprint-3/F-20-deployment-preparation.md` | 1.0 | AC-410 to AC-418 | TEST-410 to 418 | 3 | INCOMPLETE (AC-413 FAIL) |
+| F-20 | Deployment preparation | `docs/sprints/sprint-3/F-20-deployment-preparation.md` and `docs/sprints/sprint-3/F-20-release-record.md` | 1.0 | AC-410 to AC-418 | TEST-410 to 418 | 3 | INCOMPLETE |
 
-Test files that ran and passed in the final run at `e4d7c7e` (`docs/sprints/sprint-3/test-output/staging-final/`), per feature:
+Test files that ran and passed in the final run at `06216db` (`docs/sprints/sprint-3/test-output/f20/release-readiness/`), per feature:
 
 | Feature | Server test files | Browser specs |
 |---|---|---|
@@ -246,8 +246,8 @@ Test files that ran and passed in the final run at `e4d7c7e` (`docs/sprints/spri
 | F-16 | `server/tests/f16/delegation` | `e2e/requests/delegation` |
 | F-17 | `server/tests/f17/reports` | `e2e/requests/reports` |
 | F-18 | `server/tests/f18/audit`, `audit-dod`, `delegationAudit` | `e2e/admin/audit-log` |
-| F-19 | none | `e2e/quality/f19-hardening`, `f19-complete` (TEST-409 in `f19-ac409` only at `8c88b31`) |
-| F-20 | `server/tests/deploy/*` (ready, version, staticSite, seedSafety, seedPassword) | none; `deploy/tests/test_smoke.py` ran locally at `ee7d173` |
+| F-19 | none | `e2e/quality/f19-hardening`, `f19-complete`, `f19-ac409` (TEST-409) |
+| F-20 | `server/tests/deploy/*` (ready, version, staticSite, seedSafety, seedPassword) | none; the deployment-script checks run in CI, and `scripts/f20-release-rehearsal.sh` ran locally at `80070e0` (D.7) |
 | Lab 7, Lab 6, release | `server/tests/lab7/reopen`, `lab6/uat-defects`, `release/integration-defects` | `e2e/requests/reopen` |
 
 ## C.6 Requirement to verification matrix
@@ -256,105 +256,111 @@ One row per baseline requirement (FR, BR, NFR) plus the F-19 and Lab 7 items. Te
 
 | Requirement | Feature | Verification (test IDs) | Result | Evidence (file) | Commit |
 |---|---|---|---|---|---|
-| FR-01 | F-02 | TEST-16 to 22, 31, 32, 71 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| FR-02 | F-02 | TEST-23 to 25, 71 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| FR-03 | F-02 | TEST-26 to 29, 71 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| FR-04 | F-04 | TEST-51, 74 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| FR-05 | F-06 | TEST-93 to 105 | PASS | E6, E0 | e4d7c7e (final run); 8d46bad |
-| FR-06 | F-04 | TEST-52, 53, 55 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| FR-07 | F-03 | TEST-36, 41, 72 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| FR-08 | F-03 | TEST-37, 38, 72 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| FR-09 | F-03 | TEST-37, 54 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| FR-10 | F-04 | TEST-51, 54 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| FR-11 | F-03, F-04 | TEST-36, 37, 54, 57 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| FR-12 | F-04 | TEST-56 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| FR-13 | F-03 | TEST-39, 73 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| FR-14 | F-02 | TEST-25 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| FR-15 | F-05 | TEST-61 to 67, 75, 252 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| FR-16 | F-01 | TEST-01 to 07, 70 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| FR-17 | F-07 | TEST-106 to 131 | PASS | E7, E0 | e4d7c7e (final run); fc0189f |
-| FR-18 | F-08 | TEST-132 to 147 | PASS | E8, E0 | e4d7c7e (final run); 03ba1fc |
-| FR-19 | F-09 | TEST-148 to 171 | PASS | E9, E0 | e4d7c7e (final run); bf1c4ee |
-| FR-20 | F-10 | TEST-172 to 190 | PASS | E10, E0 | e4d7c7e (final run); 71936a5 |
-| FR-21 | F-11 | TEST-191 to 208 | PASS | E11, E0 | e4d7c7e (final run); 8ca0b20 |
-| FR-22 | F-12 | TEST-211 to 231 | PASS | E12, E0 | e4d7c7e (final run); 41ec23e |
-| FR-23 | F-13 | TEST-232 to 252 | INCOMPLETE | E13, E0 | e4d7c7e (final run); c537b70 |
-| FR-24 | F-14 | TEST-352 to 367 | PASS | E14, E0 | e4d7c7e (final run); c8da87e |
-| FR-25 | F-15 | TEST-389 to 403 | INCOMPLETE | E15, E0 | e4d7c7e (final run); 10dd36d |
-| FR-26 | F-16 | TEST-368 to 388 | INCOMPLETE | E16, E0 | e4d7c7e (final run); be736f7 |
-| FR-27 | F-17 | TEST-331 to 351, spreadsheet check | PASS | E17, E0 | e4d7c7e (final run); fde6754 |
-| FR-28 | F-18 | TEST-419 to 432 | PASS | E18, E0 | e4d7c7e (final run); be736f7 |
-| FR-29 | Lab 7 (F-02, F-03) | L7-TEST-01 to 11 | PASS | E21, E0 | e4d7c7e (final run); 5a8969d |
-| BR-01 | F-02 | TEST-18, 34 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| BR-02 | F-02 | TEST-18, 34 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| BR-03 | F-02 | TEST-19, 34 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| BR-04 | F-02 | TEST-20, 33, 34 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| BR-05 | F-02, F-14, F-17 | TEST-16, 17, 23, 334, 352, 357 | PASS | E1, E14, E17, E0 | e4d7c7e (final run); 1fa292c, c8da87e, fde6754 |
-| BR-06 | F-02 | TEST-27 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| BR-07 | F-03, F-16 | TEST-40, 376 | PASS | E1, E16, E0 | e4d7c7e (final run); 1fa292c, be736f7 |
-| BR-08 | F-03 | TEST-42, 43, 44 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| BR-09 | F-03 | TEST-38 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| BR-10 | F-02, Lab 7 | TEST-24, L7-TEST-01, 06 | PASS | E1, E21, E0 | e4d7c7e (final run); 1fa292c, 5a8969d |
-| BR-11 | F-02, F-03, F-04, F-06, F-11, Lab 7 | TEST-26, 36, 37, 54, 57, 95, 191, L7-TEST-04, 05 | PASS | E1, E6, E11, E21, E0 | e4d7c7e (final run); 1fa292c, 8d46bad, 8e9f028, 5a8969d |
-| BR-12 | F-04, F-06 to F-13, F-14, F-15, F-16, F-17, Lab 7 | TEST-55, 56, 58, 103, 104, 134, 144, 160, 180, 196, 201, 220, 233, 331 to 333, 338, 359, 363, 371, 381, 397 | INCOMPLETE | E1, E6 to E17, E0 | e4d7c7e (final run); per feature |
-| BR-13 | F-01, F-05, F-15 | TEST-10, 11, 63, 394, 395 | PASS | E1, E15, E0 | e4d7c7e (final run); 1fa292c, 10dd36d |
-| BR-14 | F-02 | TEST-22 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| BR-15 | F-02, F-17 | TEST-21, 34, 335, 337 | PASS | E1, E17, E0 | e4d7c7e (final run); 1fa292c, fde6754 |
-| BR-16 | F-05, F-15 | TEST-66, 396 | INCOMPLETE | E1, E15, E0 | e4d7c7e (final run); 1fa292c, 10dd36d |
-| BR-17 | F-03, F-06, F-11, F-12, F-13, F-14, F-16 | TEST-45, 99, 198, 216, 245, 360, 379 | INCOMPLETE | E1, E6, E11 to E14, E16, E0 | e4d7c7e (final run); per feature |
-| BR-18 | F-02 | TEST-25, 29 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| BR-19 | F-13, F-16 | TEST-232 to 252, 376, 379 | INCOMPLETE | E13, E16, E0 | e4d7c7e (final run); c537b70, be736f7 |
-| BR-20 | F-14 | TEST-352 to 355, 357 | PASS | E14, E0 | e4d7c7e (final run); c8da87e |
-| BR-21 | F-06 | TEST-93 to 105 | PASS | E6, E0 | e4d7c7e (final run); 8d46bad |
-| BR-22 | F-09 | TEST-148 to 154 | PASS | E9, E0 | e4d7c7e (final run); bf1c4ee |
-| BR-23 | F-09 | TEST-155 to 158, 163, 168, INT-02 | PASS | E9, E0 | e4d7c7e (final run); bf1c4ee, 03217db |
-| BR-24 | F-10 | TEST-172 to 177, INT-03 | PASS | E10, E0 | e4d7c7e (final run); 71936a5, 03217db |
-| BR-25 | F-10 | TEST-183, 184 | PASS | E10, E0 | e4d7c7e (final run); 71936a5 |
-| BR-26 | F-11, F-16 | TEST-191 to 208, 374, 377, INT-04 | INCOMPLETE | E11, E13, E16, E0 | e4d7c7e (final run); 8e9f028, be736f7 |
-| BR-27 | F-12, F-16 | TEST-211 to 218, 378 | INCOMPLETE | E12, E13, E16, E0 | e4d7c7e (final run); 41ec23e, be736f7 |
-| BR-28 | F-12 | TEST-219 to 223 | PASS | E12, E0 | e4d7c7e (final run); 41ec23e |
-| BR-29 | F-13, F-14, Lab 7, F-16 | TEST-232 to 252, 353, 356, L7-TEST-04, 06, 07, 374, 375, 377, 382, 383 | INCOMPLETE | E13, E14, E16, E21, E0 | e4d7c7e (final run); c537b70, be736f7 |
-| BR-40 | F-17 | TEST-331 to 336, 338, 339, 343, 351 | PASS | E17, E0 | e4d7c7e (final run); fde6754 |
-| BR-41 | F-17 | TEST-341, manual Excel check | PASS | E17, E0 | e4d7c7e (final run); fde6754 |
-| BR-42 | F-14 | TEST-352 to 362 | PASS | E14, E0 | e4d7c7e (final run); c8da87e |
-| BR-43 | F-16 | TEST-368 to 375, 378, 381 to 383 | INCOMPLETE | E16, E0 | e4d7c7e (final run); be736f7 |
-| BR-44 | F-16 | TEST-376 to 379 | INCOMPLETE | E16, E0 | e4d7c7e (final run); be736f7 |
-| BR-45 | F-15 | TEST-389 to 398 | INCOMPLETE | E15, E0 | e4d7c7e (final run); 10dd36d |
-| BR-46 | F-15 | TEST-389 to 398 | INCOMPLETE | E15, E0 | e4d7c7e (final run); 10dd36d |
-| BR-47 | F-18 | TEST-419 to 432 | PASS | E18, E0 | e4d7c7e (final run); be736f7 |
-| NFR-01 | F-01, F-06 to F-13, F-14, F-15, F-16, F-17 | TEST-12, 39, 53, 58, 62, 101, 116, 137, 145, 157, 158, 177 to 179, 197, 224, 233, 338, 359, 371, 394 | INCOMPLETE | E1, E6 to E17, E0 | e4d7c7e (final run); per feature |
-| NFR-02 | F-04, F-06 to F-13, F-14, F-15, F-16, F-17 | TEST-55, 56, 103, 104, 112, 116, 134, 135, 138, 144, 157, 160, 162, 167, 178, 180, 181, 196, 201, 219, 220, 222, 247, 331, 332, 338, 342, 359, 363, 371, 375, 381, 397 | INCOMPLETE | E1, E6 to E17, E0 | e4d7c7e (final run); per feature |
-| NFR-03 | F-01 | TEST-08, 09 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| NFR-04 | R-02, F-07 to F-13, F-14, F-15, F-16, F-17 | TEST-14, 18 to 21, 83, 115, 150 to 153, 175, 195, 197, 222, 234, 246, 337, 343, 345, 354, 359, 369, 371, 380, 391, 395 | INCOMPLETE | E1, E7 to E17, E0 | e4d7c7e (final run); per feature |
-| NFR-05 | R-06, F-07 to F-13, F-14, F-15, F-16, F-17, F-19 | TEST-88, 119, 120, 129, 141, 171, 190, 203, 230, 250, 350, 366, 388, 403 | INCOMPLETE | E1, E7 to E17, E19, E0 | e4d7c7e (final run); per feature |
-| NFR-06 | F-02, F-03, F-06, F-11, F-14, F-16 | TEST-26, 36, 37, 42 to 44, 46, 97, 99, 103, 198, 206, 354, 355, 369, 370, 376 | PASS | E1, E6, E11, E14, E16, E0 | e4d7c7e (final run); per feature |
-| NFR-07 | F-04, F-06 to F-13, F-14, F-15, F-16, F-17 | TEST-51, 74, 95, 103, 104, 112, 117, 132 to 136, 144, 146, 147, 165, 185, 192, 201, 226, 236, 242, 247, 346, 358, 362, 373, 377, 380, 390, 399 | INCOMPLETE | E1, E6 to E17, E0 | e4d7c7e (final run); per feature |
-| NFR-08 | F-02 | TEST-30 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| NFR-09 | R-02, R-05, F-07 to F-13, F-15, F-16, F-17 | TEST-80 to 86, 124, 161, 164, 182, 205, 225, 227, 234, 247, 337, 341, 342, 371, 375, 376, 394, 398 | PASS | E1, E7 to E17, E0 | e4d7c7e (final run); per feature |
-| NFR-10 | R-06, F-06 to F-13, F-14, F-15, F-16, F-17, F-19 | TEST-87, 88, 104, 105, 119, 120, 123, 130, 140, 142, 170, 171, 189, 190, 200, 204, 229, 230, 249, 250, 349, 350, 366, 387, 388, 402, 403 | INCOMPLETE | E1, E6 to E17, E19, E0 | e4d7c7e (final run); per feature |
-| NFR-11 (clean run from the README, health route) | R-01, R-04 | TEST-15 (health), manual check M-01 | INCOMPLETE | E1, E0 | e4d7c7e (final run) (TEST-15 only); cb75eeb (M-01) |
-| NFR-11 (deployment, F-20) | R-04, F-20 | TEST-410 to 418 | FAIL | E20, E22 | ee7d173 (local scripts); production revision from b909a19 |
-| NFR-12 | R-03, F-07, R-05 | TEST-89, 90 (early), 118 | PASS | E1, E7, E0 | e4d7c7e (final run) (TEST-89, 90 asserts); fc0189f (TEST-118 value 39.01 ms median) |
-| NFR-13 | F-01, R-05 | TEST-06, 07, 82 | PASS | E1, E0 | e4d7c7e (final run); 1fa292c |
-| F-19 hardening (NFR-05, NFR-10) | F-19 | TEST-404 to 409 | INCOMPLETE | E19, E0 | e4d7c7e (final run) (TEST-404 to 408); 8c88b31 (TEST-409, 91 of 91) |
+| FR-01 | F-02 | TEST-16 to 22, 31, 32, 71 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| FR-02 | F-02 | TEST-23 to 25, 71 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| FR-03 | F-02 | TEST-26 to 29, 71 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| FR-04 | F-04 | TEST-51, 74 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| FR-05 | F-06 | TEST-93 to 105 | PASS | E6, E0 | 06216db (final run); 8d46bad |
+| FR-06 | F-04 | TEST-52, 53, 55 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| FR-07 | F-03 | TEST-36, 41, 72 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| FR-08 | F-03 | TEST-37, 38, 72 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| FR-09 | F-03 | TEST-37, 54 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| FR-10 | F-04 | TEST-51, 54 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| FR-11 | F-03, F-04 | TEST-36, 37, 54, 57 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| FR-12 | F-04 | TEST-56 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| FR-13 | F-03 | TEST-39, 73 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| FR-14 | F-02 | TEST-25 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| FR-15 | F-05 | TEST-61 to 67, 75, 252 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| FR-16 | F-01 | TEST-01 to 07, 70 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| FR-17 | F-07 | TEST-106 to 131 | PASS | E7, E0 | 06216db (final run); fc0189f |
+| FR-18 | F-08 | TEST-132 to 147 | PASS | E8, E0 | 06216db (final run); 03ba1fc |
+| FR-19 | F-09 | TEST-148 to 171 | PASS | E9, E0 | 06216db (final run); bf1c4ee |
+| FR-20 | F-10 | TEST-172 to 190 | PASS | E10, E0 | 06216db (final run); 71936a5 |
+| FR-21 | F-11 | TEST-191 to 208 | PASS | E11, E0 | 06216db (final run); 8ca0b20 |
+| FR-22 | F-12 | TEST-211 to 231 | PASS | E12, E0 | 06216db (final run); 41ec23e |
+| FR-23 | F-13 | TEST-232 to 252 | INCOMPLETE | E13, E0 | 06216db (final run); c537b70 |
+| FR-24 | F-14 | TEST-352 to 367 | PASS | E14, E0 | 06216db (final run); c8da87e |
+| FR-25 | F-15 | TEST-389 to 403 | INCOMPLETE | E15, E0 | 06216db (final run); 10dd36d |
+| FR-26 | F-16 | TEST-368 to 388 | INCOMPLETE | E16, E0 | 06216db (final run); be736f7 |
+| FR-27 | F-17 | TEST-331 to 351, spreadsheet check | PASS | E17, E0 | 06216db (final run); fde6754 |
+| FR-28 | F-18 | TEST-419 to 432 | PASS | E18, E0 | 06216db (final run); be736f7 |
+| FR-29 | Lab 7 (F-02, F-03) | L7-TEST-01 to 11 | PASS | E21, E0 | 06216db (final run); 5a8969d |
+| BR-01 | F-02 | TEST-18, 34 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| BR-02 | F-02 | TEST-18, 34 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| BR-03 | F-02 | TEST-19, 34 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| BR-04 | F-02 | TEST-20, 33, 34 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| BR-05 | F-02, F-14, F-17 | TEST-16, 17, 23, 334, 352, 357 | PASS | E1, E14, E17, E0 | 06216db (final run); 1fa292c, c8da87e, fde6754 |
+| BR-06 | F-02 | TEST-27 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| BR-07 | F-03, F-16 | TEST-40, 376 | PASS | E1, E16, E0 | 06216db (final run); 1fa292c, be736f7 |
+| BR-08 | F-03 | TEST-42, 43, 44 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| BR-09 | F-03 | TEST-38 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| BR-10 | F-02, Lab 7 | TEST-24, L7-TEST-01, 06 | PASS | E1, E21, E0 | 06216db (final run); 1fa292c, 5a8969d |
+| BR-11 | F-02, F-03, F-04, F-06, F-11, Lab 7 | TEST-26, 36, 37, 54, 57, 95, 191, L7-TEST-04, 05 | PASS | E1, E6, E11, E21, E0 | 06216db (final run); 1fa292c, 8d46bad, 8e9f028, 5a8969d |
+| BR-12 | F-04, F-06 to F-13, F-14, F-15, F-16, F-17, Lab 7 | TEST-55, 56, 58, 103, 104, 134, 144, 160, 180, 196, 201, 220, 233, 331 to 333, 338, 359, 363, 371, 381, 397 | INCOMPLETE | E1, E6 to E17, E0 | 06216db (final run); per feature |
+| BR-13 | F-01, F-05, F-15 | TEST-10, 11, 63, 394, 395 | PASS | E1, E15, E0 | 06216db (final run); 1fa292c, 10dd36d |
+| BR-14 | F-02 | TEST-22 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| BR-15 | F-02, F-17 | TEST-21, 34, 335, 337 | PASS | E1, E17, E0 | 06216db (final run); 1fa292c, fde6754 |
+| BR-16 | F-05, F-15 | TEST-66, 396 | INCOMPLETE | E1, E15, E0 | 06216db (final run); 1fa292c, 10dd36d |
+| BR-17 | F-03, F-06, F-11, F-12, F-13, F-14, F-16 | TEST-45, 99, 198, 216, 245, 360, 379 | INCOMPLETE | E1, E6, E11 to E14, E16, E0 | 06216db (final run); per feature |
+| BR-18 | F-02 | TEST-25, 29 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| BR-19 | F-13, F-16 | TEST-232 to 252, 376, 379 | INCOMPLETE | E13, E16, E0 | 06216db (final run); c537b70, be736f7 |
+| BR-20 | F-14 | TEST-352 to 355, 357 | PASS | E14, E0 | 06216db (final run); c8da87e |
+| BR-21 | F-06 | TEST-93 to 105 | PASS | E6, E0 | 06216db (final run); 8d46bad |
+| BR-22 | F-09 | TEST-148 to 154 | PASS | E9, E0 | 06216db (final run); bf1c4ee |
+| BR-23 | F-09 | TEST-155 to 158, 163, 168, INT-02 | PASS | E9, E0 | 06216db (final run); bf1c4ee, 03217db |
+| BR-24 | F-10 | TEST-172 to 177, INT-03 | PASS | E10, E0 | 06216db (final run); 71936a5, 03217db |
+| BR-25 | F-10 | TEST-183, 184 | PASS | E10, E0 | 06216db (final run); 71936a5 |
+| BR-26 | F-11, F-16 | TEST-191 to 208, 374, 377, INT-04 | INCOMPLETE | E11, E13, E16, E0 | 06216db (final run); 8e9f028, be736f7 |
+| BR-27 | F-12, F-16 | TEST-211 to 218, 378 | INCOMPLETE | E12, E13, E16, E0 | 06216db (final run); 41ec23e, be736f7 |
+| BR-28 | F-12 | TEST-219 to 223 | PASS | E12, E0 | 06216db (final run); 41ec23e |
+| BR-29 | F-13, F-14, Lab 7, F-16 | TEST-232 to 252, 353, 356, L7-TEST-04, 06, 07, 374, 375, 377, 382, 383 | INCOMPLETE | E13, E14, E16, E21, E0 | 06216db (final run); c537b70, be736f7 |
+| BR-40 | F-17 | TEST-331 to 336, 338, 339, 343, 351 | PASS | E17, E0 | 06216db (final run); fde6754 |
+| BR-41 | F-17 | TEST-341, manual Excel check | PASS | E17, E0 | 06216db (final run); fde6754 |
+| BR-42 | F-14 | TEST-352 to 362 | PASS | E14, E0 | 06216db (final run); c8da87e |
+| BR-43 | F-16 | TEST-368 to 375, 378, 381 to 383 | INCOMPLETE | E16, E0 | 06216db (final run); be736f7 |
+| BR-44 | F-16 | TEST-376 to 379 | INCOMPLETE | E16, E0 | 06216db (final run); be736f7 |
+| BR-45 | F-15 | TEST-389 to 398 | INCOMPLETE | E15, E0 | 06216db (final run); 10dd36d |
+| BR-46 | F-15 | TEST-389 to 398 | INCOMPLETE | E15, E0 | 06216db (final run); 10dd36d |
+| BR-47 | F-18 | TEST-419 to 432 | PASS | E18, E0 | 06216db (final run); be736f7 |
+| NFR-01 | F-01, F-06 to F-13, F-14, F-15, F-16, F-17 | TEST-12, 39, 53, 58, 62, 101, 116, 137, 145, 157, 158, 177 to 179, 197, 224, 233, 338, 359, 371, 394 | INCOMPLETE | E1, E6 to E17, E0 | 06216db (final run); per feature |
+| NFR-02 | F-04, F-06 to F-13, F-14, F-15, F-16, F-17 | TEST-55, 56, 103, 104, 112, 116, 134, 135, 138, 144, 157, 160, 162, 167, 178, 180, 181, 196, 201, 219, 220, 222, 247, 331, 332, 338, 342, 359, 363, 371, 375, 381, 397 | INCOMPLETE | E1, E6 to E17, E0 | 06216db (final run); per feature |
+| NFR-03 | F-01 | TEST-08, 09 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| NFR-04 | R-02, F-07 to F-13, F-14, F-15, F-16, F-17 | TEST-14, 18 to 21, 83, 115, 150 to 153, 175, 195, 197, 222, 234, 246, 337, 343, 345, 354, 359, 369, 371, 380, 391, 395 | INCOMPLETE | E1, E7 to E17, E0 | 06216db (final run); per feature |
+| NFR-05 | R-06, F-07 to F-13, F-14, F-15, F-16, F-17, F-19 | TEST-88, 119, 120, 129, 141, 171, 190, 203, 230, 250, 350, 366, 388, 403 | INCOMPLETE | E1, E7 to E17, E19, E0 | 06216db (final run); per feature |
+| NFR-06 | F-02, F-03, F-06, F-11, F-14, F-16 | TEST-26, 36, 37, 42 to 44, 46, 97, 99, 103, 198, 206, 354, 355, 369, 370, 376 | PASS | E1, E6, E11, E14, E16, E0 | 06216db (final run); per feature |
+| NFR-07 | F-04, F-06 to F-13, F-14, F-15, F-16, F-17 | TEST-51, 74, 95, 103, 104, 112, 117, 132 to 136, 144, 146, 147, 165, 185, 192, 201, 226, 236, 242, 247, 346, 358, 362, 373, 377, 380, 390, 399 | INCOMPLETE | E1, E6 to E17, E0 | 06216db (final run); per feature |
+| NFR-08 | F-02 | TEST-30 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| NFR-09 | R-02, R-05, F-07 to F-13, F-15, F-16, F-17 | TEST-80 to 86, 124, 161, 164, 182, 205, 225, 227, 234, 247, 337, 341, 342, 371, 375, 376, 394, 398 | PASS | E1, E7 to E17, E0 | 06216db (final run); per feature |
+| NFR-10 | R-06, F-06 to F-13, F-14, F-15, F-16, F-17, F-19 | TEST-87, 88, 104, 105, 119, 120, 123, 130, 140, 142, 170, 171, 189, 190, 200, 204, 229, 230, 249, 250, 349, 350, 366, 387, 388, 402, 403 | INCOMPLETE | E1, E6 to E17, E19, E0 | 06216db (final run); per feature |
+| NFR-11 (clean run from the README, health route) | R-01, R-04 | TEST-15 (health), manual check M-01 | INCOMPLETE | E1, E0 | 06216db (final run) (TEST-15 only); cb75eeb (M-01) |
+| NFR-11 (deployment, F-20) | R-04, F-20 | TEST-410 to 418 | INCOMPLETE | E20, E22 | 635d0f7 (CI), 80070e0 (local rehearsal); production revision from b909a19, no Sprint 3 deployment |
+| NFR-12 | R-03, F-07, R-05 | TEST-89, 90 (early), 118 | PASS | E1, E7, E0 | 06216db (final run) (TEST-89, 90 asserts); fc0189f (TEST-118 value 39.01 ms median) |
+| NFR-13 | F-01, R-05 | TEST-06, 07, 82 | PASS | E1, E0 | 06216db (final run); 1fa292c |
+| F-19 hardening (NFR-05, NFR-10) | F-19 | TEST-404 to 409 | INCOMPLETE | E19, E0 | 06216db (final run) (TEST-404 to 409, 91 of 91); 8c88b31 (TEST-409 first run) |
+
+Summary of the matrix: 81 rows, of which 58 are PASS, 23 are INCOMPLETE and 0 are FAIL (FR-01 to FR-29: 26 PASS and 3 INCOMPLETE; BR-01 to BR-47: 26 PASS and 11 INCOMPLETE; the 14 NFR rows including two NFR-11 rows: 6 PASS and 8 INCOMPLETE; the F-19 hardening row: INCOMPLETE). In the earlier draft the NFR-11 deployment row was the one FAIL; it is now INCOMPLETE because the database is reachable again and the rehearsal passed, but the release has not been deployed or checked (section C.7). No row is marked PASS for deployment.
 
 ## C.7 F-20 acceptance criteria
 
+Every row is INCOMPLETE: each criterion needs a deployed release, and none exists. Two earlier FAIL and SKIPPED marks were changed (AC-412, AC-413, AC-415); see the note after the table.
+
 | AC | Result | Basis |
 |---|---|---|
-| AC-410 CI passes on the release commit | INCOMPLETE | Deployment script checks passed locally at `ee7d173` (`f20-deploy-tests.txt`, `f20-smoke-tests.txt`). No CI run on a release commit exists. |
-| AC-411 Production image builds and starts | INCOMPLETE | Image build passed at `ee7d173` (`f20-docker-build.txt`); starting the container and calling its health route were not checked. |
-| AC-412 Migrations apply to the deployment database | FAIL | The migration job of the last deployment of `main` (`08d4ab4`) failed; cause not known. |
-| AC-413 Deployed `/api/health` and `/api/ready` succeed | FAIL | `/api/health` answers 200; `/api/ready` answers 503 not_ready because the database is unreachable. |
-| AC-414 `/api/version` equals the release commit | INCOMPLETE | No release commit exists yet; the running revision was built from `b909a19`. |
-| AC-415 Anonymous refusal and optional smoke sign-in | SKIPPED | The smoke-test cases that sign in were skipped because shared smoke credentials were not configured (`f20-smoke-tests.txt`). The anonymous cases ran against fake servers only. |
-| AC-416 Post-deploy smoke flow and partner UAT | INCOMPLETE | No partner UAT record of the release is stored in the repository. |
-| AC-417 Release record | INCOMPLETE | Not written; the release is not done. |
-| AC-418 PDF and video name the same tested commit | INCOMPLETE | Open until the release commit is decided and this PDF is finalised. |
+| AC-410 CI passes on the release commit | INCOMPLETE | CI (`CI & Docker Build`, job `test-and-docker`) passed on `staging` `635d0f7` (run 49075015617: deployment-script checks, server 327 passed, client 20 passed and build, production image build; `test-output/f20/TEST-410-ci-staging-635d0f7.txt`) and on the release candidate `5b1984e` (run 49094655744, read from GitHub on 13 December 2026; no output file stored). No release commit exists on `main`. |
+| AC-411 Production image builds and starts | INCOMPLETE | The image build passed in CI. A local build was blocked (the Alpine package host is not reachable from the build machine, `test-output/f20/TEST-411-local-docker-build-blocked.txt`). Starting the container and calling its health route were not checked. |
+| AC-412 Migrations apply to the deployment database | INCOMPLETE | Local rehearsal at `80070e0` (before the React Router change): the migration job command applied the 3 new migrations to a database in the state of `main` with existing rows, changed or removed no row, and a second run changed nothing (`test-output/f20/TEST-412-415-local-rehearsal.txt`, `f20-rehearsal-safety-checks.txt`). Not run on the deployment database. The migration job of the last deployment of `main` (`08d4ab4`) failed and the cause is not known. |
+| AC-413 Deployed `/api/health` and `/api/ready` succeed | INCOMPLETE | Locally the built server answered ready with the database connected. On production, `/api/health` and `/api/ready` answered 200 at 08:17 UTC on 13 December, but on the old revision `b909a19`, not on a release (`test-output/f20/production-recovered-before-release.txt`). |
+| AC-414 `/api/version` equals the release commit | INCOMPLETE | No release commit exists. Locally `/api/version` returned the commit given to the build and the smoke test with the expected commit passed. Production returns `b909a19`. |
+| AC-415 Anonymous refusal and optional smoke sign-in | INCOMPLETE | Locally: 401 without a session, and sign-in, `/api/auth/me` and logout passed with a demo account and a password made for that run. On production the anonymous cases passed on the old revision and the sign-in case was skipped because no smoke credentials are configured (FD-12). |
+| AC-416 Post-deploy smoke flow and partner UAT | INCOMPLETE | The UAT handoff (12 cases) is prepared in `docs/uat/final-uat-handoff.md` and the product team walked it on a local build (`docs/uat/final-uat-dry-run.md`, not independent). The independent UAT has not been executed and its gate needs the deployed release. |
+| AC-417 Release record | INCOMPLETE | A draft exists (`docs/sprints/sprint-3/F-20-release-record.md`). The release commit, tag, revision, smoke output and the written acceptance of both students (section 7.3) are not yet written. |
+| AC-418 PDF and video name the same tested commit | INCOMPLETE | Open until the release commit is decided and this PDF and the video are finalised. |
+
+Note on the changed marks. In the earlier draft AC-412 and AC-413 were FAIL (migration job of `08d4ab4` failed; `/api/ready` answered 503) and AC-415 was SKIPPED. The database is reachable again and a local rehearsal passed, but nothing was checked on the deployed release, so the three criteria are INCOMPLETE. The failed deployment of 9 December and the outage stay recorded as open defect FD-01 (D.5).
 
 ## C.8 Reasons for every INCOMPLETE and FAIL
 
-These are taken from `docs/sprints/sprint-3/results.md`, `docs/sprints/sprint-3/F-19-ac409-limitations.md`, the F-20 contract and the production state given on the front page.
+These are taken from `docs/sprints/sprint-3/results.md`, `docs/sprints/sprint-3/F-19-ac409-limitations.md`, the F-20 contract, `docs/sprints/sprint-3/F-20-release-record.md` and the production state given on the front page.
 
 | Item | Result | Reason |
 |---|---|---|
@@ -366,21 +372,20 @@ These are taken from `docs/sprints/sprint-3/results.md`, `docs/sprints/sprint-3/
 | BR-16, NFR-02, NFR-04, NFR-05, NFR-07, NFR-10 | INCOMPLETE | Each lists at least one acceptance criterion from F-13 or F-15 that is in the gaps above: BR-16 (AC-396), NFR-02 (AC-397), NFR-04 (AC-215), NFR-05 and NFR-10 (AC-403 and AC-402), NFR-07 (AC-399). All executed tests of these requirements passed. |
 | F-16 (FR-26, BR-43, BR-44) | INCOMPLETE | All API tests TEST-368 to TEST-383 and browser tests TEST-384 to TEST-388 pass, but the Definition of Done is open: red output for most F-16 tests without their fix was not recorded (only the cancel race, TEST-370, two review defects and the browser tests were shown to fail), the removal check for TEST-379 is not recorded, and the final review is open. |
 | BR-29 | INCOMPLETE | F-13 gaps and the F-16 items above. |
-| F-19 (and NFR-05, NFR-10 via F-19) | INCOMPLETE | AC-409 asks for the full browser suite on the release commit. It passed 91 of 91 on the release candidate `8c88b31`, but no release commit exists. Moderate and minor axe findings are recorded, not fixed (`landmark-one-main`, `region`, `empty-table-header`). Only Chromium, only the administrator, and only the Users and Departments pages were scanned (`docs/sprints/sprint-3/F-19-ac409-limitations.md`). |
-| NFR-11 (README clean run) | INCOMPLETE | The clean-clone check M-01 passed at `cb75eeb` (Sprint 1, 7 commands) and has not been repeated on the final commit. The health test (TEST-15) passed at `e4d7c7e`. |
-| NFR-11 (deployment), F-20 AC-412 and AC-413 | FAIL | The deployed service is not ready: `/api/ready` answers 503 (database unreachable) and the last deployment of `main` failed in the migration job. The cause is not known and was reported to the teaching assistant. NFR-11 asks for a documented run and a health answer; the deployment part of the final release does not meet it. |
-| F-20 AC-415 | SKIPPED | Shared smoke credentials were not configured. |
-| F-20 AC-410, 411, 414, 416, 417, 418 | INCOMPLETE | See section C.7. |
+| F-19 (and NFR-05, NFR-10 via F-19) | INCOMPLETE | AC-409 asks for the full browser suite on the release commit. It passed 91 of 91 at `8c88b31` and again at `06216db` on `staging` (PR #111 is merged), but no release commit exists. Moderate and minor axe findings are recorded, not fixed (`landmark-one-main`, `region`, `empty-table-header`). Only Chromium, only the administrator, and only the Users and Departments pages were scanned (`docs/sprints/sprint-3/F-19-ac409-limitations.md`). |
+| NFR-11 (README clean run) | INCOMPLETE | The clean-clone check M-01 passed at `cb75eeb` (Sprint 1, 7 commands) and has not been repeated on the final commit. The health test (TEST-15) passed at `06216db`. |
+| NFR-11 (deployment), F-20 AC-412 and AC-413 | INCOMPLETE | The deployment of the release has not been done, so NFR-11 is not shown working on a deployed release. The last deployment of `main` (`08d4ab4`) failed in the migration job and `/api/ready` answered 503 earlier on 13 December; both causes are unknown (FD-01). At 08:17 UTC the database was reachable again and the old revision answered ready. Local rehearsal checks passed (section C.7). The earlier mark FAIL was changed to INCOMPLETE for this reason. |
+| F-20 AC-410 to AC-418 | INCOMPLETE | See section C.7. AC-415: the sign-in step of the deployed smoke test is skipped because no smoke credentials are configured (FD-12). |
 
-Not counted as gaps: F-14 (results text is out of date, all 16 criteria passed at `c8da87e` and the file passed again at `e4d7c7e`), F-18 (TEST-419 to TEST-432 and browser tests TEST-429 to TEST-431 pass; the Definition of Done items were recorded in pull request #108, merged into `staging`).
+Not counted as gaps: F-14 (results text is out of date, all 16 criteria passed at `c8da87e` and the file passed again in the final run at `06216db`), F-18 (TEST-419 to TEST-432 and browser tests TEST-429 to TEST-431 pass; the Definition of Done items were recorded in pull request #108, merged into `staging`).
 
 ## C.9 Evidence index
 
-All paths are relative to the repository root. Every file named in E0 to E21 exists in the repository (checked with `ls`); E22 is explicitly not a file.
+All paths are relative to the repository root. Every file named in E0 to E22 exists in the repository (checked with `ls`), except that the 503 answer given earlier on 13 December has no raw file (see E22).
 
 | Key | Files |
 |---|---|
-| E0 | `docs/sprints/sprint-3/test-output/staging-final/server.txt`, `client.txt`, `playwright.txt` (final run, `e4d7c7e`) |
+| E0 | `docs/sprints/sprint-3/test-output/f20/release-readiness/server.txt`, `client.txt`, `playwright.txt` (final run, `06216db`); earlier full run in `docs/sprints/sprint-3/test-output/staging-final/` (`e4d7c7e`) |
 | E1 | `docs/sprints/sprint-1/results.md`, `docs/sprints/sprint-1/test-output/server-vitest.txt`, `playwright.txt`, `client-vitest.txt` (commit `1fa292c`; also `docs/sprints/sprint-1/tdd/`) |
 | E6 | `docs/sprints/sprint-2/results.md`, `docs/sprints/sprint-2/test-output/server-f06-vitest.txt`, `browser-f06-playwright.txt` |
 | E7 | `docs/sprints/sprint-2/results.md`, `docs/sprints/sprint-2/test-output/server-f07-vitest.txt`, `browser-f07-playwright.txt` |
@@ -395,7 +400,7 @@ All paths are relative to the repository root. Every file named in E0 to E21 exi
 | E16 | `docs/sprints/sprint-3/test-output/f16-f18-dod-full-server.txt` (316 passed at `be736f7`), `browser-f16-f18-final-head.txt`, `tdd/F-16-TEST-370-lock-removed-red.txt` |
 | E17 | `docs/sprints/sprint-3/test-output/server-f17-full-vitest.txt`, `browser-f17-full-playwright.txt`, `F-17-spreadsheet-check.png` |
 | E18 | `docs/sprints/sprint-3/test-output/f16-f18-dod-full-server.txt`, `browser-f16-f18-final-head.txt`, `migration-preservation-f16-f18.txt`, `tdd/F-18-deadlock-red-for-update.txt`, `tdd/F-18-from-date-red-staging.txt` |
-| E19 | `docs/sprints/sprint-3/test-output/browser-f19-complete.txt`, `browser-full-f19-ac409.txt`, `docs/sprints/sprint-3/evidence/f19/axe-moderate-minor.json`, `docs/sprints/sprint-3/F-19-ac409-limitations.md` |
-| E20 | `docs/sprints/sprint-3/test-output/f20-deploy-tests.txt`, `f20-smoke-tests.txt`, `f20-docker-build.txt` |
+| E19 | `docs/sprints/sprint-3/test-output/browser-f19-complete.txt`, `browser-full-f19-ac409.txt`, `f20/release-readiness/playwright.txt` (TEST-409 in the final run), `docs/sprints/sprint-3/evidence/f19/axe-moderate-minor.json`, `docs/sprints/sprint-3/F-19-ac409-limitations.md` |
+| E20 | `docs/sprints/sprint-3/test-output/f20-deploy-tests.txt`, `f20-smoke-tests.txt`, `f20-docker-build.txt`, `f20/TEST-410-ci-staging-635d0f7.txt`, `f20/TEST-411-local-docker-build-blocked.txt`, `f20/TEST-412-415-local-rehearsal.txt`, `f20/f20-rehearsal-safety-checks.txt`, `f20/release-readiness-react-router-7.txt`, `docs/sprints/sprint-3/F-20-release-record.md` |
 | E21 | `docs/labs/lab-07/results.md` (Lab 7 reopen; tests in `server/tests/lab7/reopen.test.ts` and `e2e/requests/reopen.spec.ts`, both run in E0) |
-| E22 | No file in the repository: production check reported by the team (see the top of this part) |
+| E22 | `docs/sprints/sprint-3/test-output/f20/production-recovered-before-release.txt` (13 December 2026, 08:17 UTC; the earlier 503 is reported by the team, no raw file) |

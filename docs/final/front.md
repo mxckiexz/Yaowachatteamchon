@@ -9,13 +9,13 @@ Complete integrated and verified product release. Semester 1/2026, due 13 Decemb
 | Student 1 | Aphisaimai Kulpaibutr, ID 67070501077, GitHub mxckiexz |
 | Student 2 | Thanwarat Chanthana, ID 67070501025, GitHub Thanwarat1303 |
 | Repository | https://github.com/mxckiexz/Yaowachatteamchon |
-| Submitted tag or commit | TO FILL at release. Current state: the final release tag or commit has not been decided. |
+| Submitted tag or commit | TO FILL at release. Current state (13 December 2026): no release tag or release commit exists. The release candidate is `staging` at `5b1984e`; release pull request #114 (`staging` into `main`) is open and not merged. |
 | Deployed application URL | https://sad61263d-4d7hbszvwq-as.a.run.app |
-| Deployed version | TO FILL at release. Current state: the production database is unavailable (`/api/health` answers 200, `/api/ready` answers 503 not_ready); the running revision was built from `b909a19`. |
+| Deployed version | TO FILL at release. Current state (13 December 2026): no Sprint 3 revision is deployed. The running revision was built from `b909a19` (1 December). The production database is reachable again (`/api/ready` answered 200 at 08:17 UTC), after it had been unavailable earlier that day. |
 
 ## Release status in one paragraph
 
-The Sprint 3 work is on the `staging` branch and has not been released to `main`. The last deployment of `main` (commit `08d4ab4`, 9 December 2026) failed in the migration job, for a cause that is not yet known; this was reported to the teaching assistant. The product has therefore not been shown to work on the deployed version. Part D records the details and Part C marks the affected items FAIL or INCOMPLETE.
+The Sprint 3 work is on the `staging` branch (release candidate `5b1984e`) and has not been released to `main`. Release pull request #114 is open: CI passes, but the reviewer has requested changes and has not approved it, and the acceptance of the open items in the release record is not yet written. Merging it deploys to production. The last deployment of `main` (commit `08d4ab4`, 9 December 2026) failed in the migration job, and on 13 December the production database was unavailable (`/api/ready` answered 503). At 08:17 UTC the same day it was reachable again (`/api/ready` 200, `/api/version` still the old revision `b909a19`). The cause of the outage is not known to the team; it was reported to the teaching assistant. The product has therefore not been shown to work on a deployed Sprint 3 version, and no independent UAT has been executed: the handoff for the partner team is prepared and waits for the deployed release. Part D records the details and Part C marks the affected items INCOMPLETE.
 
 ## Contents
 
