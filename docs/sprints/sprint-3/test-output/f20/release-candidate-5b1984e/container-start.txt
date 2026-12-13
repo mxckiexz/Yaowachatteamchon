@@ -1,6 +1,6 @@
 Command: docker compose -p verify411 -f docker-compose.yml -f override.yml up --build -d, then HTTP checks (override.yml is generated at run time, see "How to reproduce")
 Commit: 5b1984e250fde28334e05607bba894a2822f12c0 (clean export with git archive)
-Recorded: 2026-12-13T10:30:32Z
+Runs: two, on the same commit. Run 1 recorded at 2026-12-13T10:30:32Z (full check), run 2 at 2026-12-13T10:58:02Z (repeat of the API checks). Each output is labelled below.
 OS: Darwin 25.6.0, Docker 29.9.3
 Scope: local container; this is not the deployed service
 
@@ -32,9 +32,7 @@ How to reproduce (bash, from the repository root; docker-compose.yml is the comm
 
 How the values reach the container: APP_PORT sets the published host port ("${APP_PORT:-3000}:3000" in docker-compose.yml; the app listens on PORT=3000 inside), and APP_COMMIT comes from override.yml.
 
-The steps were repeated from a new export at 2026-12-13T10:58:02Z (project name repro411): /api/health 200, /api/ready 200, /api/version returned the same commit, /api/auth/me 401.
-
-Output of the run
+Output of run 1, recorded at 2026-12-13T10:30:32Z (project name verify411)
 GET /api/health -> 200 {"status":"ok"}
 GET /api/ready -> 200 {"status":"ready","db":"connected"}
 GET /api/version -> 200 {"commit":"5b1984e250fde28334e05607bba894a2822f12c0"}
@@ -55,3 +53,9 @@ TZ
 PORT
 files named .env* inside the image (node_modules excluded):
 (end of list)
+
+Output of run 2, recorded at 2026-12-13T10:58:02Z (project name repro411, new export of the same commit, steps 1 to 4 and 6; only the four API checks were run, not the checks of the image)
+GET /api/health -> 200 {"status":"ok"}
+GET /api/ready -> 200 {"status":"ready","db":"connected"}
+GET /api/version -> 200 {"commit":"5b1984e250fde28334e05607bba894a2822f12c0"}
+GET /api/auth/me -> 401 {"error":"Authentication required."}
