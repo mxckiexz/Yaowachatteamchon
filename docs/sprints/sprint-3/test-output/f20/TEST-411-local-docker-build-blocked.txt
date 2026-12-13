@@ -1,0 +1,84 @@
+Command: docker build -t purchaseflow:635d0f74112fc9384c0a2a86fea4cd55d5870131 .
+Commit: 635d0f74112fc9384c0a2a86fea4cd55d5870131 (staging)
+Date: 2026-12-13T06:06:42+00:00
+Docker: 29.9.3
+
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 4.96kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:24-alpine
+#2 DONE 1.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 182B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 4.34MB 0.0s done
+#4 DONE 0.1s
+
+#5 [client-builder 1/6] FROM docker.io/library/node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4
+#5 resolve docker.io/library/node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 0.0s done
+#5 sha256:487164e95a662de394cc9bd2a8b1a331e06801976f93a82797634478c9800b58 1.26MB / 1.26MB 0.1s done
+#5 sha256:7b62b8e38beab85244cc1306cc9aeacc9909777a56116a30f2ca2618e58d1c90 443B / 443B 0.3s done
+#5 sha256:3657a7aaa0e0d001cdb443efe10f07ebbba8eb7256415a36b07541b1c13b1051 3.15MB / 57.67MB 0.2s
+#5 sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b 0B / 3.87MB 0.2s
+#5 sha256:3657a7aaa0e0d001cdb443efe10f07ebbba8eb7256415a36b07541b1c13b1051 57.67MB / 57.67MB 0.4s done
+#5 sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b 3.87MB / 3.87MB 0.3s done
+#5 extracting sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b
+#5 extracting sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b 0.1s done
+#5 extracting sha256:3657a7aaa0e0d001cdb443efe10f07ebbba8eb7256415a36b07541b1c13b1051
+#5 extracting sha256:3657a7aaa0e0d001cdb443efe10f07ebbba8eb7256415a36b07541b1c13b1051 0.8s done
+#5 extracting sha256:487164e95a662de394cc9bd2a8b1a331e06801976f93a82797634478c9800b58
+#5 extracting sha256:487164e95a662de394cc9bd2a8b1a331e06801976f93a82797634478c9800b58 0.0s done
+#5 extracting sha256:7b62b8e38beab85244cc1306cc9aeacc9909777a56116a30f2ca2618e58d1c90 done
+#5 DONE 1.3s
+
+#6 [client-builder 2/6] WORKDIR /app/client
+#6 DONE 0.1s
+
+#7 [server-builder 2/7] WORKDIR /app/server
+#7 DONE 0.1s
+
+#8 [client-builder 3/6] COPY client/package*.json ./
+#8 DONE 0.0s
+
+#9 [client-builder 4/6] RUN npm ci
+#9 CANCELED
+
+#10 [server-builder 3/7] RUN apk add --no-cache openssl
+#10 0.210 WARNING: fetching https://cdn.alpinelinux.org/v3.25/main/x86_64/APKINDEX.tar.gz: DNS: name does not exist
+#10 0.211 WARNING: fetching https://cdn.alpinelinux.org/v3.25/community/x86_64/APKINDEX.tar.gz: DNS: name does not exist
+#10 0.211 ERROR: unable to select packages:
+#10 0.211   openssl (no such package):
+#10 0.211     required by: world[openssl]
+#10 ERROR: process "/bin/sh -c apk add --no-cache openssl" did not complete successfully: exit code: 1
+------
+ > [server-builder 3/7] RUN apk add --no-cache openssl:
+0.210 WARNING: fetching https://cdn.alpinelinux.org/v3.25/main/x86_64/APKINDEX.tar.gz: DNS: name does not exist
+0.211 WARNING: fetching https://cdn.alpinelinux.org/v3.25/community/x86_64/APKINDEX.tar.gz: DNS: name does not exist
+0.211 ERROR: unable to select packages:
+0.211   openssl (no such package):
+0.211     required by: world[openssl]
+------
+Dockerfile:58
+--------------------
+  56 |     WORKDIR /app/server
+  57 |     # Prisma needs openssl on alpine.
+  58 | >>> RUN apk add --no-cache openssl
+  59 |     COPY server/package*.json ./
+  60 |     RUN npm ci
+--------------------
+Dockerfile:71
+--------------------
+  69 |     FROM node:24-alpine AS production
+  70 |     WORKDIR /app/server
+  71 | >>> RUN apk add --no-cache openssl
+  72 |     
+  73 |     # --- Copy build output from the previous stages (no dev tooling) -------------
+--------------------
+ERROR: failed to build: failed to solve: process "/bin/sh -c apk add --no-cache openssl" did not complete successfully: exit code: 1
+exit=1

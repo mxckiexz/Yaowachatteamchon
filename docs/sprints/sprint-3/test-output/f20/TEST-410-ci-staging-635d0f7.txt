@@ -1,0 +1,36 @@
+Source: GitHub REST API, repos/mxckiexz/Yaowachatteamchon/actions/runs/49075015617 and its job log
+Retrieved: 2026-12-13T06:11:47+00:00
+
+Run: https://github.com/mxckiexz/Yaowachatteamchon/actions/runs/49075015617
+Workflow: CI & Docker Build
+Event: workflow_dispatch
+Branch: staging
+Commit: 635d0f74112fc9384c0a2a86fea4cd55d5870131
+Started: 2026-12-13T06:07:07Z
+Updated: 2026-12-13T06:11:29Z
+Conclusion: success
+
+Job: test-and-docker success
+Steps:
+  1. Set up job: success
+  2. Initialize containers: success
+  3. Checkout repository: success
+  4. Setup Node.js 24: success
+  5. Setup Python 3.14: success
+  6. Check deployment scripts without accessing GCP: success
+  7. Install & Test Backend (Prisma Migrate + Seed + Vitest): success
+  8. Install, Test & Build Frontend (Vitest + Production Build): success
+  9. Verify Unified Production Dockerfile Build: success
+  15. Post Setup Python 3.14: success
+  16. Post Setup Node.js 24: success
+  17. Post Checkout repository: success
+  18. Stop containers: success
+  19. Complete job: success
+
+--- totals from the job log (full unchanged log: TEST-410-ci-staging-635d0f7-job-log.txt) ---
+Deployment script checks (step 6): 8 deploy.sh stub checks PASS, 5 release.sh stub checks PASS, smoke_test.py unit checks PASS
+Server (step 7): Test Files 37 passed (37); Tests 327 passed (327)
+Client (step 8): Test Files 5 passed (5); Tests 20 passed (20); production build done
+Docker (step 9): production Dockerfile built, "naming to docker.io/library/purchaseflow-ci:latest done"
+Not covered by this workflow: Playwright browser tests, starting the image, a scan of the image for secrets.
+The CI database URL and SEED_DEFAULT_PASSWORD in the log are CI-only values that are already in .github/workflows/ci-docker.yml.
