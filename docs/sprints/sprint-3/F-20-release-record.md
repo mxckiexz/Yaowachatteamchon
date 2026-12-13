@@ -26,7 +26,7 @@ Status: **not ready**. No Sprint 3 release exists on `main`. This record is fill
 |---|---|---|
 | AC-410 / TEST-410 | CI (`CI & Docker Build`, job `test-and-docker`) run on `staging` `635d0f7` by manual dispatch: see section 5. The criterion asks for CI on the release commit; it is met only if the merged `main` commit has the same tree. | `test-output/f20/TEST-410-ci-staging-635d0f7.txt` |
 | AC-411 / TEST-411 | Image build: the CI run above builds the production Dockerfile. A local build in this environment could not run because the Alpine package host is not reachable from it (`test-output/f20/TEST-411-local-docker-build-blocked.txt`). Starting the container and calling its health endpoints were not checked. **Partly covered.** | as listed |
-| AC-412 / TEST-412 | Local rehearsal only, **pending** on the deployment database: on a database in the state of `main` (9 migrations, existing rows, an administrator whose name and password were changed, a deactivated demo requester), the migration job command with `NODE_ENV=production` applied the 3 new migrations, changed or removed no existing row, kept the changed administrator, the deactivated account and the renamed department, and created only the 3 missing demo accounts and the missing department. A second run changed nothing. | `test-output/f20/TEST-412-415-local-rehearsal.txt`, `scripts/f20-release-rehearsal.sh` |
+| AC-412 / TEST-412 | Local rehearsal only, **pending** on the deployment database. The script refuses a non-local, non-disposable or non-empty target, rebuilds server and client from the committed source and reads the old schema and migrations from one pinned `main` commit (run at `faaa3bb`, whose server and client source is identical to `635d0f7`). On a database in the state of `main` (9 migrations, existing rows, an administrator whose name and password were changed, a deactivated demo requester), the migration job command with `NODE_ENV=production` applied the 3 new migrations, changed or removed no existing row, kept the changed administrator, the deactivated account and the renamed department, and created exactly the 3 missing demo accounts (asserted) and the missing department. A second run changed nothing. | `test-output/f20/TEST-412-415-local-rehearsal.txt`, `test-output/f20/f20-rehearsal-safety-checks.txt`, `scripts/f20-release-rehearsal.sh` |
 | AC-413 / TEST-413 | Local rehearsal only, **pending** on the deployed service: the built server returned `/api/health` ok and `/api/ready` `{"status":"ready","db":"connected"}`. | same file |
 | AC-414 / TEST-414 | Local rehearsal only, **pending**: `/api/version` returned the full SHA given in `APP_COMMIT`, and `deploy/smoke_test.py` with `EXPECTED_COMMIT` passed. No Cloud Run revision exists for it. | same file |
 | AC-415 / TEST-415 | Local rehearsal only, **pending**: `/api/auth/me` without a session returned 401; sign-in, `/api/auth/me` and logout passed with a demo account and a password generated for that run (not stored). | same file |
@@ -57,4 +57,9 @@ See `test-output/f20/TEST-410-ci-staging-635d0f7.txt` (run, commit, job result a
 
 - Production database unavailable; cause not confirmed (section 2).
 - The Sprint 3 features (F-13 to F-19) are not on the deployed service.
-- The open Definition of Done items of F-13, F-15, F-16 and F-19 listed in `results.md` and in Part C of the final report.
+- Definition of Done per Sprint 3 feature on `staging`, as recorded in `results.md`:
+  - F-13, F-15, F-16 and F-19: open items remain (listed in `results.md`).
+  - F-14 and F-17: some rows of the verification matrix (Part C of the final report) are marked INCOMPLETE; see there.
+  - F-18: met; its last items (API and browser tests, red evidence, migration preservation) came with PR #108, reviewed and approved by Thanwarat and merged into `staging` on 12 December 2026.
+  - F-20: not met (this record).
+- None of these Sprint 3 features is on the deployed service yet.
