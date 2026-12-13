@@ -1,6 +1,6 @@
 # F-20 release record
 
-Status: **released and deployed on 13 December 2026, acceptance not complete**. Open: checks with a signed-in user on the deployed service, partner UAT, the written acceptance of Thanwarat, and the matching PDF and video. A field that has not happened says so. This is the TEST-417 artifact for AC-417.
+Status: **released and deployed on 13 December 2026, acceptance not complete**. Open: checks with a signed-in user on the deployed service, partner UAT, the post-release acknowledgement of Thanwarat, and the matching PDF and video. A field that has not happened says so. This is the TEST-417 artifact for AC-417.
 
 ## 1. Release identity
 
@@ -47,7 +47,7 @@ Raw output: `test-output/f20/release-5b16187/`.
 | AC-414 / TEST-414 | **Passed on the deployed service**: `/api/version` returns the full SHA of the release commit, and `deploy/smoke_test.py` with `EXPECTED_COMMIT` passed. | same file |
 | AC-415 / TEST-415 | **Partly passed on the deployed service**: `/api/auth/me` and six other protected routes return 401 without a session. Sign-in, `/api/auth/me` and logout passed in the local rehearsal only; on the deployed service they are pending. | same file |
 | AC-416 / TEST-416 | **Pending**: the release is deployed and the handoff is ready; the partner team has not returned a result. | `docs/uat/final-uat-handoff.md`, `docs/uat/partner-handoff/` |
-| AC-417 / TEST-417 | **Partly done**: sections 1 and 2 have the release data. The partner UAT and the acceptance of Thanwarat are open. | this file |
+| AC-417 / TEST-417 | **Partly done**: sections 1 and 2 have the release data. The partner UAT and the post-release acknowledgement of Thanwarat are open. | this file |
 | AC-418 / TEST-418 | **Pending**: the final PDF and video must name the release commit of section 1. | `docs/final/` |
 
 ### Full local run on the candidate `5b1984e` (macOS, new empty database, 13 December 2026)
@@ -103,7 +103,7 @@ See `test-output/f20/TEST-410-ci-staging-5b1984e.txt` (run, commit, job result a
 
 ## 7. Release decision: known open items
 
-The release goes ahead only if both team members accept the items below in writing (a comment on the release pull request is enough). None of them is a known wrong behaviour in the product; they are missing or partial evidence, and recorded limitations.
+The rule set before the release was that it goes ahead only if both team members accept the items below in writing (a comment on the release pull request is enough). **This rule was not met.** Aphisaimai accepted in writing before the merge. Thanwarat approved and merged PR #114 without a written acceptance. A statement that Thanwarat adds later is a post-release acknowledgement, not an approval before the release. None of the items is a known wrong behaviour in the product; they are missing or partial evidence, and recorded limitations.
 
 ### 7.1 Open Definition of Done items
 
@@ -122,7 +122,7 @@ The release goes ahead only if both team members accept the items below in writi
 
 ### 7.3 Acceptance
 
-| Team member | Accepts releasing with the items in 7.1 | Date and link |
-|---|---|---|
-| Aphisaimai Kulpaibutr | Yes, items 1 to 5 of the comment. Items 6 (TEST-430a on macOS) and 7 (administrator password) are resolved and no longer apply | 13 December 2026, [comment on PR #114](https://github.com/mxckiexz/Yaowachatteamchon/pull/114#issuecomment-7670604720) |
-| Thanwarat Chanthana | **TO FILL**. Approved PR #114 at 11:59 UTC and merged it at 12:03 UTC without a written acceptance of section 7.1 | **TO FILL** |
+| Team member | Accepts the items in 7.1 | Before or after the release | Date and link |
+|---|---|---|---|
+| Aphisaimai Kulpaibutr | Yes, items 1 to 5 of the comment. Items 6 (TEST-430a on macOS) and 7 (administrator password) are resolved and no longer apply | Before the release | 13 December 2026, [comment on PR #114](https://github.com/mxckiexz/Yaowachatteamchon/pull/114#issuecomment-7670604720) |
+| Thanwarat Chanthana | **TO FILL** (post-release acknowledgement). Approved PR #114 at 11:59 UTC and merged it at 12:03 UTC without a written acceptance | After the release | **TO FILL** |
