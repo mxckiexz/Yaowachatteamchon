@@ -33,8 +33,9 @@ The product team's own walkthrough of these steps on a local build is recorded i
 Honest status at the time this document was written (13 December 2026):
 
 - No Sprint 3 release exists on `main`. The code intended for release is on the `staging` branch (head `64db815`, documented in `docs/sprints/sprint-3/F-20-release-record.md`). That is a candidate, not a release.
-- The production database is currently unavailable. The last deployment of `main` failed in its migration job, and the running revision answers `/api/ready` with 503. The cause is not confirmed.
-- Therefore the deployed service may not contain the Sprint 2 and Sprint 3 features at all. This document makes no claim that any case works on production.
+- The production database is reachable again. It was checked on 13 December 2026 at 08:17 UTC: `/api/ready` answered 200 and `/api/version` returned `b909a19`, which is the old revision, not the release. The earlier failure of the `main` deployment (its migration job) is not explained by this document.
+- Release pull request #114 (`staging` into `main`) is open and has not been merged. So there is still no Sprint 3 release on `main`, and the release rows above stay **TO FILL**.
+- Therefore the deployed service may still not contain the Sprint 2 and Sprint 3 features at all. This document makes no claim that any case works on production.
 
 The product team must fill the first four rows above, with the real values, before it sends this document. If the deployed revision or URL changes, update this table before testing. Test only the commit named here. If `/api/version` shows anything else, follow section 3.
 
@@ -48,7 +49,7 @@ Do this first, in a private browser window, and write down the date and time.
 
 **If `/api/ready` does not return 200, or `/api/version` is not the release commit named in section 2, or section 2 still contains TO FILL for the release commit: stop.** Do not run any case. Mark every case in section 8 as BLOCKED, write the reason (what you opened, the status or body you saw, the time) and tell the product team (see section 4 for names). Do not retry for hours and do not mark anything PASS. A BLOCKED result is a correct and useful result.
 
-At the time of writing this gate is expected to fail until the product team has fixed the database and published the release.
+At the time of writing this gate is expected to fail, because the release has not been published: the service answered with the old revision `b909a19` and section 2 still has no release commit. Run the gate again on the day of testing and trust only what you see then.
 
 ## 4. People and test accounts
 
@@ -164,7 +165,7 @@ The product team knows these limits. Do not log them as new defects. You may sti
 
 **Release and environment**
 
-- The Sprint 2 and Sprint 3 features may not be on the deployed service until the product team publishes the release (sections 2 and 3). The production database was unavailable at the time of writing.
+- The Sprint 2 and Sprint 3 features may not be on the deployed service until the product team publishes the release (sections 2 and 3). At the time of writing the service still ran the old revision `b909a19`.
 - The demo data has only two approver accounts (Somchai and Malee). A request above ฿100,000.00 needs three approval steps with three different approvers, so it cannot be submitted with the demo accounts. UAT only checks the notice shown for that amount (UAT-02).
 - Delegation needs a delegate who is not part of the request's approval chain. With two approvers, delegation can only be shown on a chain that contains one approver (UAT-06).
 
@@ -285,15 +286,15 @@ Labels in **bold** are the exact button, link, heading or field texts in the app
 
 **Evidence:** Screenshots of the sentence at each of the four amounts, the refused submit alert, the administrator's approval chain before and after saving, the steps list at `Planned`, `Current`/`Waiting`, after step 1, and after final approval, Malee's view without controls, and the final history.
 
-### UAT-03: Comments, return for editing, resubmit and reject (about 10 minutes)
+### UAT-03: Comments, return for editing, reject and reopen (about 14 minutes)
 
-**Goal:** Approver and requester can discuss a request in comments. An approver can send a request back for correction, the requester can fix and resubmit it, and another approver can reject it with a reason.
+**Goal:** Approver and requester can discuss a request in comments. An approver can send a request back for correction, the requester can fix and resubmit it, and another approver can reject it with a reason. The owner of a rejected request can then reopen it as a draft, correct it, submit it again, and the new submission goes through the approval flow from the first step.
 
-**Features:** F-10 Comments, F-11 Return for editing (with the Sprint 1 reject rule).
+**Features:** F-10 Comments, F-11 Return for editing (with the Sprint 1 reject rule), Lab 7 Reopen a rejected request (FR-29, with F-13 approval steps).
 
-**References:** FR-20, FR-21, FR-08, FR-09; BR-24, BR-25, BR-26; AC-25, AC-141, AC-142, AC-149, AC-155, AC-156, AC-160, AC-162, AC-163, AC-166, AC-171, AC-172, AC-176.
+**References:** FR-20, FR-21, FR-08, FR-09; BR-24, BR-25, BR-26; AC-25, AC-141, AC-142, AC-149, AC-155, AC-156, AC-160, AC-162, AC-163, AC-166, AC-171, AC-172, AC-176; Lab 7 contract `docs/labs/lab-07-maintenance-contract.md` (L7-01 to L7-07, L7-09).
 
-**Preconditions:** Accounts Ploy, Somchai, Malee, Admin.
+**Preconditions:** Accounts Ploy, Somchai, Malee, Nattapong, Admin.
 
 **Steps:**
 
@@ -305,10 +306,18 @@ Labels in **bold** are the exact button, link, heading or field texts in the app
 6. Click **Return for editing** again, enter `Please add the supplier quote reference.` and click **Confirm return**.
 7. As Somchai open the same request address again.
 8. As Ploy reload the request. Read the status and **History**.
-9. As Ploy change **Quantity** to `3` and **Reason (needed to submit)** to `Daily calls; quote ref Q-1`, click **Save changes**, then **Submit request**.
-10. As Admin open the request.
-11. As Malee open the request. Click **Reject**, then **Confirm rejection** with the box empty. Type `abcd` and confirm. Type `Over budget this month` and click **Confirm rejection**.
-12. As Ploy reload the request.
+9. As Ploy change **Quantity** to `3` and **Reason (needed to submit)** to `Daily calls; quote ref Q-1` and click **Save changes**. Do not submit yet.
+10. As Admin open **All requests**, find `[UAT] Headset` (status filter `DRAFT`) and open it. In **Approval chain** click **Add approver**, choose `Malee (malee@purchaseflow.test)` for **Step 1 approver** and click **Save approval chain**. Read **Approval steps**.
+11. As Ploy reload the request and click **Submit request**. Read the status and **Approval steps**.
+12. As Somchai open the request address again. Look for **Approve**, **Reject** and **Return for editing**.
+13. As Malee open the request. Click **Reject**, then **Confirm rejection** with the box empty. Type `abcd` and confirm. Type `Over budget this month` and click **Confirm rejection**.
+14. Open the request address as Nattapong, then as Somchai, then as Admin. In each view look for a **Reopen request** panel. Then, as Ploy, reload the request.
+15. As Ploy click **Reopen request**. Read the status, the history, **Approval steps** and the message announced on the page.
+16. As Somchai, then as Malee, open the request address again.
+17. As Admin open the request and read **Approval steps**.
+18. As Ploy change **Reason (needed to submit)** to `Daily calls; quote ref Q-1; corrected`, click **Save changes**, then **Submit request**. Read the status, **Approval steps** and **History**.
+19. As Malee reload the request, click **Reject**, enter `Still over budget after correction` and click **Confirm rejection**.
+20. As Ploy reload the request.
 
 **Expected result:**
 
@@ -316,15 +325,23 @@ Labels in **bold** are the exact button, link, heading or field texts in the app
 - Step 2: **Post comment** is disabled while the box is empty. After posting, the comment appears at once with `Somchai`, a time and the text; the box is cleared.
 - Steps 3 and 4: both comments are listed oldest first (Somchai's, then Ploy's) for both users.
 - Step 5: both attempts show an alert `A return reason is required (5 to 500 characters).` The request stays `Submitted`. **Keep submitted** closes the form.
-- Step 6: Somchai is taken to **Review queue**, where the message `PR-…was returned to the requester.` is shown with that request number, and the request is no longer listed.
+- Step 6: Somchai is taken to **Review queue**, where the message `PR-… was returned to the requester.` is shown with that request number, and the request is no longer listed.
 - Step 7: Somchai sees `Request not found.` (a returned draft is hidden from approvers).
 - Step 8: status `Draft`. **History** lists `Created by Ploy`, `Submitted by Ploy`, `Returned for editing by Somchai (Please add the supplier quote reference.)`. Both comments are still there.
-- Step 9: **Total** `฿3,600.00`, status `Submitted`; **History** now ends `Submitted by Ploy`; comments are unchanged.
-- Step 10: Admin sees both comments and no **Add a comment** box.
-- Step 11: the empty and four-character attempts both show `A rejection needs a reason of at least 5 characters.` and the request stays `Submitted`. The valid reason gives status `Rejected`, `Rejection reason: Over budget this month`, and **History** ends `Rejected by Malee (Over budget this month)`.
-- Step 12: Ploy sees status `Rejected` and the same reason. Ploy also sees a **Reopen request** panel; do not use it in this UAT.
+- Step 9: **Total** `฿3,600.00`, status `Draft`; the quantity and reason are saved.
+- Step 10: Admin can see both comments and no **Add a comment** box. After saving, **Approval steps** shows `Step 1 of 1: Malee` with status `Planned`.
+- Step 11: status `Submitted`, **Total** `฿3,600.00`; **Approval steps** shows `Step 1 of 1: Malee` as `Current`; **History** now ends `Submitted by Ploy`; comments are unchanged. Only Malee is notified of this submission (see UAT-07).
+- Step 12: Somchai can open the request but is not the current approver, so no **Approve**, **Reject** or **Return for editing** control is shown.
+- Step 13: the empty and four-character attempts both show `A rejection needs a reason of at least 5 characters.` and the request stays `Submitted`. The valid reason gives status `Rejected`, `Rejection reason: Over budget this month`, **Approval steps** shows `Step 1 of 1: Malee` as `Rejected` with the time and the reason, and **History** ends `Rejected by Malee (Over budget this month)`.
+- Step 14: Nattapong sees `Request not found.` Somchai and Admin see the rejected request (status `Rejected`, the reason, the history) and no **Reopen request** panel and no button of that name. Only Ploy sees the **Reopen request** panel with the text `Reopen this request as a draft to correct it and submit it again. The rejection stays in the history. Approvers cannot see the draft until you submit it.` and the button **Reopen request**. The Reopen request control is for the owner only.
+- Step 15: status `Draft` and the page shows the **Edit draft** form. The line `Rejection reason: Over budget this month` is gone. **History** keeps all earlier lines, including `Rejected by Malee (Over budget this month)`, and adds a last line `Reopened by Ploy` with a time. **Approval steps** shows `Step 1 of 1: Malee` as `Planned`, with no decision time and no comment (the earlier decision is cleared from the step, not from the history). The message `The request was reopened as a draft.` is announced and keyboard focus is on the heading **Edit draft**. The comments are unchanged.
+- Step 16: both see `Request not found.` (approvers cannot see the draft until it is submitted again). No new notification was created by the reopen (check in UAT-07).
+- Step 17: Admin sees the draft with **Approval steps** `Step 1 of 1: Malee` as `Planned`.
+- Step 18: **Total** `฿3,600.00`; status `Submitted`; **Approval steps** shows `Step 1 of 1: Malee` as `Current` again (the chain starts again at step 1); **History** ends `Rejected by Malee (Over budget this month)`, `Reopened by Ploy`, `Submitted by Ploy`. Malee is notified of this submission.
+- Step 19: status `Rejected`, `Rejection reason: Still over budget after correction`, step 1 `Rejected`, and **History** ends `Submitted by Ploy`, `Rejected by Malee (Still over budget after correction)`. The first rejection and the `Reopened` line are still in the history.
+- Step 20: Ploy sees status `Rejected` and the new reason. The **Reopen request** panel is shown again; do not use it. The request is the final `Rejected` request of the plan (R3, ฿3,600.00).
 
-**Evidence:** Screenshots of the disabled **Post comment**, the comment thread, the two return errors, the review-queue message, `Request not found.` for Somchai, the history after return and after resubmit, Admin's view without a comment box, the rejection errors and the final rejected request.
+**Evidence:** Screenshots of the disabled **Post comment**, the comment thread, the two return errors, the review-queue message, `Request not found.` for Somchai, the history after return, the chain set by Admin, the request after the first submit with the chain, the rejection errors, the first rejected request, the views of Nattapong, Somchai and Admin without the **Reopen request** panel, Ploy's **Reopen request** panel, the reopened draft (status, history with `Reopened by Ploy`, steps `Planned`), `Request not found.` for Somchai and Malee after the reopen, the second submission with step 1 `Current`, and the final rejected request.
 
 ### UAT-04: Cancel a request (about 4 minutes)
 
@@ -463,9 +480,9 @@ Labels in **bold** are the exact button, link, heading or field texts in the app
 
 **Expected result:**
 
-- Step 1: Somchai has an entry `Ploy submitted PR-…: <item> for review.` for each of `[UAT] Laptop stand`, `[UAT] Monitors`, `[UAT] Headset` (twice: first submit and resubmit), `[UAT] Cancel test`, `[UAT] Attachment test`, `[UAT] Delegation A` and `[UAT] Delegation B`. Each unread entry shows the word `Unread`, a `View PR-…` link and **Mark as read**. The newest entry is first.
-- Step 2: Malee has the same kinds of entries for `[UAT] Laptop stand`, `[UAT] Headset` (twice), `[UAT] Cancel test`, `[UAT] Attachment test` and `[UAT] Delegation B`. Malee has an entry for `[UAT] Monitors` (it appeared only after Somchai approved step 1) and has no entry for `[UAT] Delegation A` (it was submitted before the delegation existed).
-- Step 3: Ploy has `Somchai approved PR-…: [UAT] Laptop stand.`, `Malee approved PR-…: [UAT] Monitors.` (only the final approval, none for step 1), `Somchai returned PR-…: [UAT] Headset for editing.`, `Malee rejected PR-…: [UAT] Headset.`, `Malee approved PR-…: [UAT] Delegation A.` (the delegate is named as the actor) and `Somchai approved PR-…: [UAT] Delegation B.`
+- Step 1: Somchai has an entry `Ploy submitted PR-…: <item> for review.` for each of `[UAT] Laptop stand`, `[UAT] Monitors`, `[UAT] Headset` (once: the first submit; the later submits were sent to the chain, so Somchai is not notified), `[UAT] Cancel test`, `[UAT] Attachment test`, `[UAT] Delegation A` and `[UAT] Delegation B`. Each unread entry shows the word `Unread`, a `View PR-…` link and **Mark as read**. The newest entry is first.
+- Step 2: Malee has the same kinds of entries for `[UAT] Laptop stand`, `[UAT] Headset` (three times: the first submit, the submit after the chain was set, and the submit after the reopen), `[UAT] Cancel test`, `[UAT] Attachment test` and `[UAT] Delegation B`. Malee has an entry for `[UAT] Monitors` (it appeared only after Somchai approved step 1) and has no entry for `[UAT] Delegation A` (it was submitted before the delegation existed).
+- Step 3: Ploy has `Somchai approved PR-…: [UAT] Laptop stand.`, `Malee approved PR-…: [UAT] Monitors.` (only the final approval, none for step 1), `Somchai returned PR-…: [UAT] Headset for editing.`, `Malee rejected PR-…: [UAT] Headset.` (twice, one for each rejection; the reopen itself creates no notification and there is no entry for it), `Malee approved PR-…: [UAT] Delegation A.` (the delegate is named as the actor) and `Somchai approved PR-…: [UAT] Delegation B.`
 - Step 4: the entry loses `Unread` and its button, the number in the navigation drops by exactly 1, the message `Notification marked as read` is announced, and the focus moves to that entry's `View` link.
 - Step 5: the request opens; back on the list that entry is no longer unread.
 - Step 6: `All notifications marked as read` is announced, **Mark all as read** disappears, and no number is shown beside **Notifications**.
@@ -597,7 +614,7 @@ Labels in **bold** are the exact button, link, heading or field texts in the app
 **Steps:**
 
 1. As Admin open **Audit log**. Read the filters and the table.
-2. Choose **Action** `REQUEST SUBMITTED` and click **Apply filters**. Repeat for `REQUEST APPROVED`, `STEP APPROVED`, `REQUEST RETURNED`, `REQUEST REJECTED`, `REQUEST CANCELLED`, `DELEGATION CREATED`, `DELEGATION CANCELLED`, `DEPARTMENT CREATED`, `DEPARTMENT CHANGED` and `USER CHANGED`.
+2. Choose **Action** `REQUEST SUBMITTED` and click **Apply filters**. Repeat for `REQUEST APPROVED`, `STEP APPROVED`, `REQUEST RETURNED`, `REQUEST REOPENED`, `REQUEST REJECTED`, `REQUEST CANCELLED`, `DELEGATION CREATED`, `DELEGATION CANCELLED`, `DEPARTMENT CREATED`, `DEPARTMENT CHANGED` and `USER CHANGED`.
 3. Set **Action** back to `All` and **Target type** `Department`; apply. Then **Target type** `Delegation`; apply.
 4. Set **From** to tomorrow's date (Thailand), apply. Then clear **From**, type `99999` in **Actor ID**, apply.
 5. Click **Clear filters**.
@@ -607,8 +624,8 @@ Labels in **bold** are the exact button, link, heading or field texts in the app
 **Expected result:**
 
 - Step 1: heading **Audit log**; filters **Action**, **Actor ID**, **Target type**, **From**, **To**; **Apply filters**, **Clear filters**; a table **Audit events** with columns **Action**, **Actor**, **Target**, **Context**, **Time**; newest first; times in Thailand time; the message `Loaded N audit events.`
-- Step 2 (each row shows the action in capitals, the actor name, `request #<id>` and a time): `REQUEST SUBMITTED` has rows by Ploy for R1, R2, R3 (two rows: first submit and resubmit), R4, R5, R6 and R7 (at least 8 rows, context `{"toStatus":"SUBMITTED","fromStatus":"DRAFT"}`). `REQUEST APPROVED` has Somchai for R1, Malee for R2, Malee for R6 (its context also holds an `onBehalfOfId`), Somchai for R7. `STEP APPROVED` has Somchai for R2. `REQUEST RETURNED` has Somchai for R3. `REQUEST REJECTED` has Malee for R3. `REQUEST CANCELLED` has Ploy for R4. `DELEGATION CREATED` has Somchai, target `delegation #<id>`, context with the start date, end date and `delegateId`. `DELEGATION CANCELLED` has Somchai, same delegation, context `{"cancelled":true}`. `DEPARTMENT CREATED` has Admin, `department #<id>`, context `{"code":"UAT-DEPT","name":"[UAT] Test Department"}`. `DEPARTMENT CHANGED` has Admin, context with `before` and `after` names and `"changed":["name"]`. `USER CHANGED` has four rows by Admin for Nattapong (`user #<id>`): department to the test department, department back, deactivated, reactivated, with `changed` holding `departmentId` or `isActive`.
-- Step 3: only department events, then only the two delegation events.
+- Step 2 (each row shows the action in capitals, the actor name, `request #<id>` and a time): `REQUEST SUBMITTED` has rows by Ploy for R1, R2, R3 (three rows: first submit, resubmit after the return, resubmit after the reopen), R4, R5, R6 and R7 (9 rows in a clean run, at least 9 on a shared system; context `{"toStatus":"SUBMITTED","fromStatus":"DRAFT"}`). `REQUEST APPROVED` has Somchai for R1, Malee for R2, Malee for R6 (its context also holds an `onBehalfOfId`), Somchai for R7. `STEP APPROVED` has Somchai for R2. `REQUEST RETURNED` has Somchai for R3. `REQUEST REOPENED` has one row by Ploy for R3 (`request #<id>`, context `{"toStatus":"DRAFT","fromStatus":"REJECTED"}`). `REQUEST REJECTED` has two rows by Malee for R3 (before and after the reopen). `REQUEST CANCELLED` has Ploy for R4. `DELEGATION CREATED` has Somchai, target `delegation #<id>`, context with the start date, end date and `delegateId`. `DELEGATION CANCELLED` has Somchai, same delegation, context `{"cancelled":true}`. `DEPARTMENT CREATED` has Admin, `department #<id>`, context `{"code":"UAT-DEPT","name":"[UAT] Test Department"}`. `DEPARTMENT CHANGED` has Admin, context with `before` and `after` names and `"changed":["name"]`. `USER CHANGED` has four rows by Admin for Nattapong (`user #<id>`): department to the test department, department back, deactivated, reactivated, with `changed` holding `departmentId` or `isActive`.
+- Step 3: only department events, then only the two delegation events. With no other changes on the system, the unfiltered log holds 27 events at this point (before UAT-12); treat the number only as a guide, because other users may add events.
 - Step 4: `No audit events match these filters.` for both.
 - Step 5: the full list returns.
 - Step 6: no password, hash, session id, token or secret appears in any **Context**. There is no event for the failed sign-in of the deactivated Nattapong, nor for the refused alerts of earlier cases.
@@ -658,7 +675,7 @@ Tested revision (from `/api/version` on the day of testing): **TO FILL**. Browse
 |---|---|---|---|---|---|---|---|
 | UAT-01 | Sprint 1 regression | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** |
 | UAT-02 | Multi-step approval and approval by amount | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** |
-| UAT-03 | Comments, return for editing, resubmit, reject | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** |
+| UAT-03 | Comments, return for editing, reject, reopen | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** |
 | UAT-04 | Cancel a request | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** |
 | UAT-05 | Attachments | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** |
 | UAT-06 | Delegation | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** | **TO FILL** |
@@ -698,7 +715,7 @@ Suggested message (English):
 
 ข้อความส่งมอบ (ภาษาไทย):
 
-> กรุณาทำ UAT แบบอิสระสำหรับ PurchaseFlow รุ่นสุดท้าย โดยใช้เอกสาร `docs/uat/final-uat-handoff.md` เริ่มจากทำ "ก่อนเริ่มทดสอบ" ในหัวข้อ 3 ก่อน คือเปิด `/api/ready` และ `/api/version` หาก `/api/ready` ไม่ตอบ 200 หรือ commit ไม่ตรงกับที่ระบุในหัวข้อ 2 ให้หยุด บันทึกทุกเคสเป็น BLOCKED และแจ้งทีมของเรา หากผ่าน ให้ทดสอบ UAT-01 ถึง UAT-12 ตามลำดับ เฉพาะรุ่นที่ระบุ บันทึกผล PASS/FAIL/BLOCKED พร้อมภาพหน้าจอและวันเวลา และรายงานทุกข้อบกพร่องพร้อมขั้นตอนทำซ้ำ รหัสผ่านของบัญชีทดสอบจะส่งให้ทางช่องทางส่วนตัวเท่านั้น กรุณาอย่าใส่รหัสผ่านใน GitHub หรือในไฟล์ PDF
+> กรุณาดำเนินการทดสอบการยอมรับโดยผู้ใช้ (UAT) สำหรับ PurchaseFlow รุ่นที่ระบุในเอกสาร `docs/uat/final-uat-handoff.md` โดยเริ่มจากตรวจสอบความพร้อมของระบบตามหัวข้อ 3 หาก `/api/ready` ไม่ตอบกลับด้วย HTTP 200 หรือค่า commit จาก `/api/version` ไม่ตรงกับ release commit ที่ระบุไว้ ให้หยุดการทดสอบ บันทึกทุกกรณีเป็น BLOCKED พร้อมระบุผลที่พบและวันเวลา แล้วแจ้งทีมของเรา หากผ่านการตรวจสอบ ให้ทดสอบ UAT-01 ถึง UAT-12 ตามลำดับกับ release รุ่นดังกล่าวเท่านั้น บันทึกผล PASS/FAIL/BLOCKED พร้อมภาพหน้าจอและวันเวลา และแจ้งข้อบกพร่องพร้อมขั้นตอนทำซ้ำ รหัสผ่านบัญชีทดสอบจะส่งให้ทางช่องทางส่วนตัว กรุณาอย่าใส่ข้อมูลรับรองลงใน GitHub หรือไฟล์ PDF
 
 ## 11. Acceptance decision
 
