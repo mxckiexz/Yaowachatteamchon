@@ -4,7 +4,7 @@ This part has the final test results, two test excerpts, UAT and re-test records
 
 ## D.1 Final build, test and CI results
 
-The final release commit is not decided (see the front page), so the results below name the commit on which each run was made. The final whole-suite run is on `staging` at `06216db`; the release candidate `staging` `5b1984e` has the same application and test code.
+The release commit is `5b16187` on `main` (tag `final-release`, see the front page). The results below name the commit on which each run was made. The final whole-suite run is on `staging` at `06216db`; the release candidate `staging` `5b1984e` has the same application and test code, and so has the release commit. The browser suite also passed 91 of 91 at `fa8cf56` (the TEST-430a fix, test file only) on macOS and on Linux; it was not run on the `main` commit.
 
 | Check | Command | Commit | Result | Raw output |
 |---|---|---|---|---|
@@ -17,6 +17,7 @@ The final release commit is not decided (see the front page), so the results bel
 | CI, workflow `CI & Docker Build`, job `test-and-docker` | pull request check | `0f1ac89` (head of PR #111) | success, run 49068969512: server 37 files, 327 passed; client 5 files, 20 passed; deploy-script checks passed (Python smoke tests: 8 tests, OK); production Docker image builds | GitHub Actions run 49068969512 |
 | CI, same job | manual run on `staging` | `635d0f7` | success, run 49075015617: deployment-script checks, server 327 passed, client 20 passed and build, production image build. Playwright, starting the image and an image secret scan are not part of this workflow. | `docs/sprints/sprint-3/test-output/f20/TEST-410-ci-staging-635d0f7.txt` and the full job log in the same folder |
 | CI, same job | check on `staging` and release PR #114 | `5b1984e` (release candidate) | success, run 49094655744 (read from GitHub on 13 December 2026) | GitHub Actions run 49094655744 (no output file stored) |
+| CI, job `test-and-docker` of the deploy workflow | push of the release commit to `main` (PR #114) | `5b16187` (release commit) | success, run 49107183022 (12:03:29 to 12:09:06 UTC, 13 December 2026); the migration job, the deployment and the smoke test of that run also passed | `docs/sprints/sprint-3/test-output/f20/release-5b16187/deploy-run-steps.txt` |
 
 Conditions of the local runs: new empty PostgreSQL 16 database, migrations applied with `prisma migrate deploy`, then seeded; Node v22.23.5 on Linux. No test is skipped or disabled in these runs.
 
@@ -24,7 +25,7 @@ How the runs relate to the branch of this PDF (`docs/final-delivery`, built on `
 
 - `git diff e4d7c7e 06216db -- server client e2e prisma Dockerfile .github deploy` changes 6 files: `client/package.json` and `client/package-lock.json` (React Router 7.18.7), and under `e2e/` the new test `e2e/quality/f19-ac409.spec.ts`, 6 lines in `e2e/requests/multi-step-approval.spec.ts` (TEST-249 fix), 6 lines in `e2e/requests/approver-journey.spec.ts` (TEST-72 fix) and 5 lines in `e2e/requests/attachments.spec.ts` (TEST-170 fix). No file of `server/` and no file of `client/src` changed.
 - `git diff 06216db 5b1984e -- server client e2e prisma Dockerfile .github deploy` is empty, and so is the same diff against this branch. So the final run of 91 browser tests ran on the same application and test code as the release candidate and this branch.
-- A new full run on the final release commit is PENDING until that commit is decided. CI does not run Playwright (see FD-08).
+- A full run of all suites on the release commit on `main` was not made (open). The release commit has the same application code as `5b1984e`; CI passed on it in the deploy run. CI does not run Playwright (see FD-08).
 
 Earlier sprint runs (history only, not final proof): Sprint 1 at `1fa292c`: server 71, client 14, browser 13, 0 failed, 0 skipped (`docs/sprints/sprint-1/results.md`). Release candidate at `67fdfca`: server 291, client 20, browser 74 (`docs/sprints/release/test-output/with-lab7/`).
 
@@ -99,7 +100,25 @@ Independent acceptance means a person outside the team who is not the developer 
 | Lab 7 checks on the deployed service, 1 December 2026 | Aphisaimai (the team; not independent) | Deployed commit `f51a15b`, revision `sad61263d-00008-kqw` | PROD-01 to PROD-13 (reopen a rejected request, access rules) | All 13 passed. Administrator paths were not checked (password lost). `docs/labs/lab-07/deploy/README.md`. | PASS (team check, not UAT) |
 | Final UAT handoff prepared (Sprint 1 regression, Sprint 2 and Sprint 3 features) | Not a test: a package for the partner team | Candidate `staging` (see the handoff, section 2) | 12 cases, UAT-01 to UAT-12, about 90 minutes for one tester (an estimate), in `docs/uat/final-uat-handoff.md` (merged in PR #113) | The handoff states that the release commit, tag, deployed commit and revision are left blank until a release exists, lists the known limits, and gives the tester a readiness gate. | PREPARED, no result |
 | Product-team dry run of the handoff on a local build, 13 December 2026 | Product team (not independent, not a UAT) | Application code `64db815` on a new local database | All 12 cases walked by a script; values and labels of the handoff corrected to match the application (`docs/uat/final-uat-dry-run.md`) | No mismatch with a contract in any walked step. Observations recorded and not hidden: after Edit on a department row the keyboard focus lands on Save changes, not on the first field; the Delegations page shows a Retry button after an action error; time zones differ between screens by design. Not verified: anything on the deployed service, a native file dialog, a screen reader, the CSV in a spreadsheet program. | Local walkthrough only |
-| Independent UAT of this release (Sprint 2 and Sprint 3 features, final version) | PENDING | PENDING (no release exists) | PENDING | Not executed. The readiness gate of the handoff (section 3) requires `/api/ready` 200 and `/api/version` equal to the release commit; production answered the old revision `b909a19` at 08:17 UTC on 13 December 2026 and no release commit exists, so the gate would stop the test. A partner UAT of Sprint 2, Sprint 3 or the Lab 7 change has not been done (`docs/labs/lab-07/metrics.md`, M4). | NOT DONE |
+| Partner UAT of the deployed release, 13 December 2026, 19:33 to 20:25 (+07:00) | Partner team SerWongSerWay (PastelPulse): Khanatip Nokkhunthot and Chetsada Kiatkamonwong. Real browser (Chromium), signed in with the 5 demo accounts. | Deployed release `5b161870a996739c250c68193eb0954290d2f6a3` (the testers checked `/api/ready` and `/api/version` before the first case) | UAT-01, UAT-02, UAT-03 and UAT-06 of the Thai handoff `docs/uat/partner-handoff/PurchaseFlow_UAT_Handoff.pdf`. Not run: UAT-04, UAT-05 and UAT-07 to UAT-12 (attachments, administrator users and departments, notifications, search and dashboard, reports and CSV, audit log, full keyboard path), other browsers, mobile sizes, load. | 32 of 32 steps PASS, 0 defects. Three observations that are not defects: the messages `Delegation created.` and `Delegation cancelled.` disappear on refresh; a draft shows `Estimated total`, not `Total` (by design); the older test requests PR-2026-0001 to PR-2026-0011 remain. The administrator used All requests and approval chains; users, departments and the audit log were not used. Some PASS steps have no screenshot, so for them the partner report is the only evidence (product team review in `docs/uat/partner-result/README.md`). Evidence: `docs/uat/partner-result/`. | PASS, verdict Accept, limited scope (4 of 12 cases) |
+
+**Figure D-1.** Partner UAT, UAT-01: the request `PR-2026-0012` is Approved with its history.
+
+![Figure D-1. Partner UAT-01, approved request with history](img/fig-partner-uat-01-approved.png)
+
+**Figure D-2.** Partner UAT, UAT-02: a request of 12,000.00 baht.
+
+![Figure D-2. Partner UAT-02, total 12,000.00](img/fig-partner-uat-02-total-12000.png)
+
+**Figure D-3.** Partner UAT, UAT-03: the rejection reason in the request.
+
+![Figure D-3. Partner UAT-03, rejection reason](img/fig-partner-uat-03-rejection-reason.png)
+
+**Figure D-4.** Partner UAT, UAT-06: the delegate Malee approved for Somchai.
+
+![Figure D-4. Partner UAT-06, approved by Malee for Somchai](img/fig-partner-uat-06-delegate-approved.png)
+
+The four screenshots are copies of `UAT-01-2.png`, `UAT-02-1.png`, `UAT-03-3.png` and `UAT-06-2.png` in `docs/uat/partner-result/screenshots/`.
 
 The team also tested another team's product (SerWongSerWay, v1.0.0-final) on 12 December 2026. That is a separate record and is not a UAT of this product.
 
@@ -135,8 +154,8 @@ Severity is as recorded where the repository records it. Items marked "(proposed
 
 | ID | Defect or debt | Severity | Affected behaviour | Status | Fix or re-test version | Blocker |
 |---|---|---|---|---|---|---|
-| FD-01 | Production database unavailable and the deployment of `main` failed. Deploy run 48310473124 (commit `08d4ab4`, 9 Dec) failed at "Verify image, migrate and deploy" in the migration job execution `sad61263d-migrate-6jm58`. On 13 Dec `/api/health` answered 200 and `/api/ready` answered 503 not_ready. At 08:17 UTC the same day `/api/ready` answered 200 ready and connected (`test-output/f20/production-recovered-before-release.txt`); `/api/version` is still `b909a19`. Cause: the Cloud SQL instance `sad61263d-pg` was stopped (state `STOPPED`, activation policy `NEVER`; Cloud Run logged `Cloud SQL connection failed`), found on 13 December at about 07:35 UTC and running again from 07:41 UTC; that the failed deployment of 9 December had the same cause is an inference (release record, section 2). | Blocker while the database was down; High now (proposed), because the instance can be stopped again outside the team's control | The deployed application, and every item of F-20 | OPEN (database reachable again; no Sprint 3 deployment; cause found) | None. Running revision is built from `b909a19`. The local rehearsal of the migration job passed (D.7). | No for the database; the release itself is still pending |
-| FD-02 | Production administrator password lost. The application has no reset (FD-10). | High | F-05 and BR-18 cannot be operated or checked on the deployed service | OPEN | None | No |
+| FD-01 | Production database unavailable and the deployment of `main` failed. Deploy run 48310473124 (commit `08d4ab4`, 9 Dec) failed at "Verify image, migrate and deploy" in the migration job execution `sad61263d-migrate-6jm58`. On 13 Dec `/api/health` answered 200 and `/api/ready` answered 503 not_ready. At 08:17 UTC the same day `/api/ready` answered 200 ready and connected (`test-output/f20/production-recovered-before-release.txt`); `/api/version` was still `b909a19` then; the release was deployed at 12:09 UTC (D.7). Cause: the Cloud SQL instance `sad61263d-pg` was stopped (state `STOPPED`, activation policy `NEVER`; Cloud Run logged `Cloud SQL connection failed`), found on 13 December at about 07:35 UTC and running again from 07:41 UTC; that the failed deployment of 9 December had the same cause is an inference (release record, section 2). | Blocker while the database was down; High now (proposed), because the instance can be stopped again outside the team's control | The deployed application, and every item of F-20 | OPEN for the database (it can be stopped again); the release `5b16187` was deployed on 13 December 2026 (cause found) | Release deployed, migration job `sad61263d-migrate-2d4s6` succeeded (D.7). | No for the database |
+| FD-02 | Production administrator password was reported lost. The application has no reset (FD-10). On 13 December 2026 the owner opened `/admin/users` on production and the partner team signed in as the administrator. | High | The administrator users, departments and audit log pages were not checked on the deployed release (the partner used All requests and approval chains) | OPEN | None | No |
 | FD-03 | Audit log From filter answered 422 for every valid date. Found by TEST-428. | Medium (proposed) | F-18, `GET /api/admin/audit-log`, administrator page | Fixed | PR #108, `be2ad08`. Re-tested by TEST-428 and TEST-429b; full run at `e4d7c7e` | No |
 | FD-04 | F-16 Delegations page crashed and the UI did not match the contract. | High (proposed) | F-16 | Fixed | PR #108, `3ecd7ff`, `146fe3f`. Browser TEST-384 to TEST-388 passed | No |
 | FD-05 | F-18 audit page: no loading announcement, Retry lost focus, Retry contrast, audit table scroll region not focusable. | Medium (proposed) | F-18, AC-429 to AC-431, accessibility | Fixed | PR #108, `1ae089d`, `8db0b85`. TEST-429 to TEST-431 passed | No |
@@ -162,7 +181,7 @@ Known limitations from `docs/qa-defect-log.md` (Sprint 1), restated with their c
 | LIM-02 | No Content-Security-Policy or HSTS headers | Weaker defence in depth | OPEN. Not verified in the deployed service in this PDF. |
 | LIM-03 | No real load test; TEST-90 sends 70 simultaneous calls from one process | Capacity unknown. NFR-12 is supported only by local list-speed checks (TEST-118: median 39.01 ms, p95 47.03 ms on one laptop, Sprint 2) | OPEN. No measurement on the final build. |
 | LIM-04 | No professional penetration test | Unknown holes may exist | OPEN. Not planned. |
-| LIM-05 | No UAT (Sprint 1 text) | Real-user fit | Partly closed: Lab 6 partner UAT of Sprint 1 (D.3). The final UAT handoff and a product-team dry run exist; the independent UAT of the final release is not executed. |
+| LIM-05 | No UAT (Sprint 1 text) | Real-user fit | Partly closed: Lab 6 partner UAT of Sprint 1 and the partner UAT of the deployed release `5b16187` on 13 December 2026 (D.3): accepted for 4 of 12 handoff cases, 32 of 32 steps PASS, 0 defects. UAT-04, UAT-05 and UAT-07 to UAT-12, other browsers, mobile sizes and load were not run. |
 | LIM-06 | Accessibility checked by axe-core, keyboard and three widths only; no screen reader | Some barriers may remain | OPEN. F-19 records moderate and minor findings (`landmark-one-main`, `region`, `empty-table-header`) in `docs/sprints/sprint-3/F-19-ac409-limitations.md`. |
 | LIM-07 | "Looks good and is easy to understand" is not tested automatically | Subjective quality unknown | OPEN. |
 | LIM-08 | A deactivated user's open page keeps showing until it calls the API | Short delay in the browser, none on the server | OPEN. |
@@ -195,27 +214,31 @@ What exists:
 | Upgrade check | `docs/sprints/release/test-output/with-lab7/production-upgrade-check.txt`: local simulation of a release on a database made by the deployed code, with row counts and checksums compared. |
 | Migration preservation for F-16 and F-18 | `docs/sprints/sprint-3/test-output/migration-preservation-f16-f18.txt` (8 tables unchanged). |
 
-Current status (13 December 2026):
+Status on 13 December 2026, in time order:
 
-- Production URL: https://sad61263d-4d7hbszvwq-as.a.run.app. The running revision was built from `b909a19` and deployed on 1 December. `/api/version` still returns it.
+- Production URL: https://sad61263d-4d7hbszvwq-as.a.run.app. Before the release the running revision was built from `b909a19` and deployed on 1 December.
 - The deployment of `main` at `08d4ab4` (run 48310473124, 9 December) failed in the migration job `sad61263d-migrate-6jm58`; the log says only "The execution failed". `main` has no migration that `b909a19` lacks, so the job had nothing new to apply. Earlier on 13 December `/api/ready` answered 503 not_ready. The cause of the outage was the Cloud SQL instance `sad61263d-pg` was stopped (state `STOPPED`, activation policy `NEVER`; Cloud Run logged `Cloud SQL connection failed`), found on 13 December at about 07:35 UTC and running again from 07:41 UTC; that the failed deployment of 9 December had the same cause is an inference (release record, section 2); it was reported to the teaching assistant.
-- At 08:17 UTC on 13 December the database was reachable again: `/api/health` 200, `/api/ready` 200 `{"status":"ready","db":"connected"}`, `/api/version` `b909a19`, and `deploy/smoke_test.py` without credentials passed (sign-in skipped). Output: `docs/sprints/sprint-3/test-output/f20/production-recovered-before-release.txt`. This is not a release check. The instance operations list shows updates at 07:41 and 08:41 UTC; who made them is not recorded.
-- Sprint 3 (F-16, F-18, F-19, F-20 and the fixes since 1 December) is not on `main` and so not in any deployment.
-- Release pull request #114 (`staging` into `main`, opened 13 December 08:18 UTC) is open, not merged. CI passes. The reviewer requested changes at 08:30 and 09:51 UTC and has not approved. Merging it deploys at once (`deploy.yml` runs on every push to `main`). The release record (`docs/sprints/sprint-3/F-20-release-record.md`, section 7) says the release goes ahead only after both students accept the open Definition of Done items in writing; that acceptance table is not yet written.
-- Deployment of the assessed final release and the post-deployment checks: NOT DONE (PENDING).
+- At 08:17 UTC on 13 December the database was reachable again: `/api/health` 200, `/api/ready` 200 `{"status":"ready","db":"connected"}`, `/api/version` `b909a19`, and `deploy/smoke_test.py` without credentials passed (sign-in skipped). Output: `docs/sprints/sprint-3/test-output/f20/production-recovered-before-release.txt`. This was before the release. The instance operations list shows updates at 07:41 and 08:41 UTC; who made them is not recorded.
+- Release pull request #114 (`staging` into `main`, opened 13 December 08:18 UTC): the reviewer requested changes at 08:30 and 09:51 UTC; Thanwarat1303 approved at 11:59 UTC and merged at 12:03:23 UTC. The release commit on `main` is `5b161870a996739c250c68193eb0954290d2f6a3` (`5b16187`; tree identical to `staging` `40df471`, application code the same as `5b1984e`), tag `final-release`.
+- Deployment: workflow `Deploy demo` run 49107183022 passed (12:03:29 to 12:09:06 UTC). Migration job execution `sad61263d-migrate-2d4s6` succeeded (12:08:34). Revision `sad61263d-00010-cgz` serves 100 percent of traffic (12:08:53). The smoke test passed (health, ready, page, 401 without a session, version); login was skipped because no smoke account is configured (12:09:01). `/api/version` returned the release commit at 12:09 UTC. Raw output: `docs/sprints/sprint-3/test-output/f20/release-5b16187/`.
+- The release acceptance rule of the release record (section 7: both students accept the open Definition of Done items in writing before the release) was not met. Aphisaimai accepted in writing before the merge; Thanwarat approved and merged without a written acceptance. Her post-release acknowledgement is TO FILL.
+- Partner UAT on the deployed release: accepted for 4 of 12 handoff cases (D.3).
+- Still open: the post-release acknowledgement of Thanwarat; signed-in automated checks by the product team on production; administrator users, departments and audit log on production; the full browser suite on the `main` commit; the video link.
 
-Local rehearsal of the release (not the deployed migration job and not the deployed smoke test). Script `scripts/f20-release-rehearsal.sh`, run at `80070e0`, whose server and client source is the same as `635d0f7` (before the React Router upgrade). The script refuses a source tree with uncommitted or untracked files, a non-local host, a database without "rehearsal" in its name and a database that is not empty; five unsafe inputs were all refused before anything was written (`test-output/f20/f20-rehearsal-safety-checks.txt`). On a local database in the state of `main` (9 migrations, existing rows, an administrator whose name and password were changed, a deactivated demo requester) the migration job command with `NODE_ENV=production` applied the 3 new migrations, changed or removed no existing row, kept the changed administrator, the deactivated account and the renamed department, and created exactly the 3 missing demo accounts and the missing department. A second run changed nothing. The built server then answered ready with the database connected, returned the commit given to the build on `/api/version`, answered 401 without a session, and signed in and out with a demo account and a password made for that run (not stored). Output: `test-output/f20/TEST-412-415-local-rehearsal.txt`.
+Local rehearsal of the release (not the deployed migration job and not the deployed smoke test). Script `scripts/f20-release-rehearsal.sh`, run at `80070e0` and again at `5b1984e` (`test-output/f20/release-candidate-5b1984e/release-rehearsal.txt`), whose server and client source is the same as `635d0f7` (before the React Router upgrade). The script refuses a source tree with uncommitted or untracked files, a non-local host, a database without "rehearsal" in its name and a database that is not empty; five unsafe inputs were all refused before anything was written (`test-output/f20/f20-rehearsal-safety-checks.txt`). On a local database in the state of `main` (9 migrations, existing rows, an administrator whose name and password were changed, a deactivated demo requester) the migration job command with `NODE_ENV=production` applied the 3 new migrations, changed or removed no existing row, kept the changed administrator, the deactivated account and the renamed department, and created exactly the 3 missing demo accounts and the missing department. A second run changed nothing. The built server then answered ready with the database connected, returned the commit given to the build on `/api/version`, answered 401 without a session, and signed in and out with a demo account and a password made for that run (not stored). Output: `test-output/f20/TEST-412-415-local-rehearsal.txt`.
 
 F-20 acceptance criteria status:
 
 | AC | Status | Evidence |
 |---|---|---|
-| AC-410 | CI passes on `staging` `635d0f7` (run 49075015617) and on the candidate `5b1984e` (run 49094655744). Met for the release commit only if the merged `main` commit has the same tree; no release commit yet. | `test-output/f20/TEST-410-ci-staging-635d0f7.txt` |
-| AC-411 | Partly: the production image builds in CI; a local build was blocked (package host not reachable); container start and its health routes were not checked | `test-output/f20/TEST-411-local-docker-build-blocked.txt`, `f20-docker-build.txt` |
-| AC-412 to AC-415 | Local rehearsal passed; PENDING on the deployed release (migration job, deployed health, revision equal to the release commit, anonymous refusal and sign-in) | `test-output/f20/TEST-412-415-local-rehearsal.txt`, `f20-smoke-tests.txt` |
-| AC-416 | NOT READY: the handoff and a local dry run exist; no deployed release to test, independent UAT not executed | `docs/uat/final-uat-handoff.md`, `docs/uat/final-uat-dry-run.md` |
-| AC-417 | NOT READY: the release record is a draft; release commit, tag, revision, smoke output and the written acceptance are not yet written | `docs/sprints/sprint-3/F-20-release-record.md` |
-| AC-418 | PENDING: the PDF and the video must name the same release commit, which does not exist yet | `docs/final/` |
+| AC-410 | Met. CI passed on `staging` `635d0f7` (run 49075015617), on the candidate `5b1984e` (run 49094655744) and on the release commit `5b16187` (job `test-and-docker` of run 49107183022). | `test-output/f20/TEST-410-ci-staging-635d0f7.txt`, `f20/release-5b16187/deploy-run-steps.txt` |
+| AC-411 | Passed on a local container only (at `5b1984e`: health and ready 200, version returned, no secret in the image environment names, no `.env` in the image); the image also builds in CI | `test-output/f20/release-candidate-5b1984e/container-start.txt`, `f20-docker-build.txt` |
+| AC-412 | Migration job passed on the deployment database. That existing rows are unchanged was checked in the local rehearsal only, not signed-in on the deployed database (open) | `test-output/f20/TEST-412-415-local-rehearsal.txt`, `f20/release-5b16187/deploy-log-lines.txt` |
+| AC-413, AC-414 | Met on the deployed service: `/api/health` 200, `/api/ready` 200 connected, `/api/version` equals the release commit, smoke test with `EXPECTED_COMMIT` passed | `test-output/f20/release-5b16187/live-checks-without-sign-in.txt` |
+| AC-415 | Partly: 401 without a session on `/api/auth/me` and six other protected routes; smoke sign-in skipped (no smoke account); no signed-in automated check by the product team. The partner team signed in with all 5 demo accounts in a browser (D.3) | same file, `docs/uat/partner-result/` |
+| AC-416 | Partner UAT accepted, limited scope: UAT-01, UAT-02, UAT-03 and UAT-06, 32 of 32 steps PASS, 0 defects; the other 8 handoff cases were not run (D.3) | `docs/uat/partner-result/`, `docs/uat/final-uat-handoff.md` |
+| AC-417 | Partly: the release record has the release commit, tag, revision, deploy run, migration job, smoke output and partner UAT. The post-release acknowledgement of Thanwarat is open | `docs/sprints/sprint-3/F-20-release-record.md` |
+| AC-418 | Partly: the PDF front page names the release commit `5b16187` and the tag `final-release`; the video link is still to be added (Part E) | `docs/final/` |
 
 ## D.8 Reproducible setup summary
 
@@ -267,7 +290,7 @@ Deployment procedure: a pull request into `main` runs the checks; a merge into `
 | Production redeployment of 1 December 2026: requests made before it (PR-2026-0008 and the requests of Ploy) were still shown after it | PASS (Lab 7, team check) | `docs/labs/lab-07/deploy/README.md`, PROD-02 and PROD-13 |
 | Local simulation of an upgrade from the deployed code to the release, rows compared by count and checksum | PASS | `docs/sprints/release/test-output/with-lab7/production-upgrade-check.txt` |
 | Local rehearsal of the release migration on a database with existing rows, run twice (existing rows unchanged, nothing changes on the second run) | PASS (local only) | `docs/sprints/sprint-3/test-output/f20/TEST-412-415-local-rehearsal.txt` (`80070e0`) |
-| Production after the final release and a restart or redeploy | PENDING. No release is deployed. The database was reachable again at 08:17 UTC on 13 December 2026 but the revision is the old one `b909a19` (FD-01). | `docs/sprints/sprint-3/test-output/f20/production-recovered-before-release.txt` |
+| Production after the final release and a restart or redeploy | PENDING. The release `5b16187` is deployed; the partner UAT of 13 December 2026 listed the earlier test requests PR-2026-0001 to PR-2026-0011 together with its new requests, but no restart or redeploy of the release was checked. | `docs/uat/partner-result/` |
 
 ## D.10 Definition of Done review
 
@@ -275,40 +298,40 @@ Product Definition of Done (from `docs/sprints/sprint-1/definition-of-done.md`, 
 
 | # | Criterion | Status | Evidence or open item |
 |---|---|---|---|
-| 1 | Contract behaviour is implemented | Done for F-01 to F-19; F-20 Not done | Part A, A.1 |
+| 1 | Contract behaviour is implemented | Done for F-01 to F-19; F-20 Partly done | Part A, A.1 |
 | 2 | Each acceptance criterion has a planned test and each test was executed | Partly done | Part C matrix. Gaps: F-13, F-15, F-16 (TEST-379 mutation check) and F-20 (see A.1) |
-| 3 | Tests are meaningful and pass on the release commit; none skipped | Partly done | Pass on `06216db` (the same code as the candidate `5b1984e`), `e4d7c7e` and `8c88b31`; no run on a decided release commit (PENDING); CI lacks Playwright (FD-08) |
+| 3 | Tests are meaningful and pass on the release commit; none skipped | Partly done | Pass on `06216db` (the same code as the candidate `5b1984e`), `e4d7c7e` and `8c88b31`; CI passed on the release commit `5b16187`; the full browser suite was not run on the `main` commit (it passed 91 of 91 at `fa8cf56` on macOS and Linux); CI lacks Playwright (FD-08) |
 | 4 | Rule work shows a failing test before the implementation | Partly done | D.4. F-16, F-19 and F-20 lack red runs for most tests |
 | 5 | Contract and test design committed before implementation | Done for Sprint 1 to 3 contracts; one disclosed exception | F-14 work began about 7 minutes before its condition was met (`sprint-3/results.md`, F-14); F-15 tests were written after the implementation |
 | 6 | Authentication, role and ownership checks are enforced on the server | Done | A.4 and the server tests (for example TEST-425) |
-| 7 | Feature branch, review by the other student, integration in `staging`, release to `main` | Done for F-01 to F-15 and F-17; Not done for F-16, F-18, F-19 and F-20 (release to `main`: release PR #114 is open, not approved, not merged) | B.2, B.3, B.4 |
+| 7 | Feature branch, review by the other student, integration in `staging`, release to `main` | Done for F-01 to F-15 and F-17; Done for F-16, F-18, F-19 and F-20 (release to `main`: release PR #114 approved and merged by Thanwarat1303 on 13 December 2026, release commit `5b16187`). The release acceptance rule was not met: Thanwarat merged without a written acceptance | B.2, B.3, B.4 |
 | 8 | Setup and documents are current | Partly done | D.8 was run in part; the README status line is stale; document updates are listed in Part C. Dependency audit: 0 vulnerabilities in the client and the server after PR #115 (D.1, FD-14) |
 | 9 | Incomplete work, failed tests and skipped tests are disclosed | Done | D.5, D.6, A.1 |
-| 10 | No secret is committed | Not verified in this part | The PDF and this part contain no password or token; a `git grep` check on the final commit is PENDING |
-| 11 | Independent acceptance of the final release | Not done | D.3: the handoff (12 cases) and a product-team dry run exist; the independent UAT is not executed and needs the deployed release |
-| 12 | Deployed final release verified, durable data after redeploy | Not done | D.7, D.9, FD-01: no release is deployed; local rehearsal only |
+| 10 | No secret is committed | Met (pattern check) | The PDF and this part contain no password or token. A `git grep` on the release commit `5b16187` (13 December 2026) for connection strings with passwords, private keys and cloud or GitHub tokens, and a file-name check for `.env`, key and credential files, found only local test and example values (`localhost` CI database, `docker-compose.yml` defaults, `server/.env.example` placeholders). A pattern check does not prove that no secret exists |
+| 11 | Independent acceptance of the final release | Partly done | D.3: partner UAT accepted for 4 of 12 handoff cases (UAT-01, UAT-02, UAT-03, UAT-06; 32 of 32 steps PASS, 0 defects); the other 8 cases were not run |
+| 12 | Deployed final release verified, durable data after redeploy | Partly done | D.7, D.9: the release is deployed and the deploy run and smoke test passed; signed-in checks by the product team, administrator pages and a restart or redeploy check on production are open |
 
-DoD review per feature. Y means yes, N means no, P means partly. Columns: behaviour implemented; automated tests pass in the final run; peer review and integration in `staging`; released to `main`; independent acceptance; verified on the deployed final release. A feature is Done only when all columns are Y. No feature is Done now, because the last two columns are N for every feature.
+DoD review per feature. Y means yes, N means no, P means partly. Columns: behaviour implemented; automated tests pass in the final run; peer review and integration in `staging`; released to `main`; independent acceptance; verified on the deployed final release. A feature is Done only when all columns are Y. No feature is Done: the last two columns are P or N for every feature (the partner UAT covered only some flows).
 
 | Feature | Behaviour | Tests | Review and staging | Released to main | Independent acceptance | Deployed and verified | DoD | Open item |
 |---|---|---|---|---|---|---|---|---|
 | F-01 to F-04 | Y | Y | Y (#22 to #25) | Y (#29, #94) | P (Lab 6 UAT and re-test, Sprint 1) | N | Not done | Deployed final release (FD-01); final partner UAT |
-| F-05 | Y | Y | Y (#26) | Y | P (Lab 6) | N | Not done | Not operated on production (FD-02) |
+| F-05 | Y | Y | Y (#26) | Y | P (Lab 6) | N | Not done | Administrator users page not checked on the deployed release (FD-02) |
 | F-06 to F-12 | Y | Y | Y (#48 to #73) | Y (#94) | N | N | Not done | No partner UAT of Sprint 2; deployed verification |
 | F-13 | Y | Y | Y (#78) | Y (#94) | N | N | Not done | Test gaps in A.1 |
 | F-14 | Y | Y | Y (#86) | Y (#94) | N | N | Not done | Deployed verification |
 | F-15 | Y | Y | Y (#92) | Y (#94) | N | N | Not done | Test gaps in A.1; FD-13 |
-| F-16 | Y | Y | Y (#105, #108) | N | N | N | Not done | Release; red runs; TEST-379 mutation check |
+| F-16 | Y | Y | Y (#105, #108) | Y (#114) | P (UAT-06) | P | Not done | Red runs; TEST-379 mutation check |
 | F-17 | Y | Y | Y (#80) | Y (#94) | N | N | Not done | Deployed verification |
-| F-18 | Y | Y | Y (#104, #106, #108) | N | N | N | Not done | Release |
-| F-19 | Y | Y (91 of 91 at `8c88b31` and at `06216db`) | Y (#99, #100, #111) | N | N | N | Not done | AC-409 on a release commit; findings in `F-19-ac409-limitations.md` |
-| F-20 | P | P (CI passes on `staging`; local rehearsal passed) | Y (#101, #112) | N | N | N | Not done | AC-411 container start; AC-412 to AC-418 need the deployed release; FD-01 |
+| F-18 | Y | Y | Y (#104, #106, #108) | Y (#114) | N | N | Not done | Audit log not checked on the deployed release |
+| F-19 | Y | Y (91 of 91 at `8c88b31` and at `06216db`) | Y (#99, #100, #111) | Y (#114) | N | N | Not done | AC-409 on the release commit on `main`; findings in `F-19-ac409-limitations.md` |
+| F-20 | P | P (CI passes on `staging` and on the release commit; local rehearsal passed) | Y (#101, #112) | Y (#114) | P (4 of 12 cases) | P | Not done | AC-411 local container only; AC-412 and AC-415 signed-in checks; AC-417 acknowledgement; AC-418 video |
 
 ## D.11 Unresolved blockers
 
-1. No Sprint 3 release exists. Release PR #114 (`staging` into `main`) is open: CI passes, the reviewer requested changes (08:30 and 09:51 UTC on 13 December) and has not approved, and the written acceptance of the open Definition of Done items by both students is not yet written. Merging it deploys to production.
-2. FD-01: the production outage was caused by a stopped Cloud SQL instance; that the failed deployment of `main` (migration job) had the same cause is an inference. The database was reachable again at 08:17 UTC on 13 December, but nothing newer than the Lab 7 release is deployed, and the migration job has not run on the deployment database since it failed.
-3. The Sprint 3 features F-16, F-18, F-19 and F-20 are not on `main`, so the product as built is not what is deployed.
-4. The final release tag or commit is not decided. No test run, CI run or UAT is tied to a decided release commit.
-5. No independent UAT of the final release exists. The handoff is prepared; its readiness gate needs the deployed release.
-6. FD-02: the production administrator password is lost, so the administrator functions cannot be checked on production.
+1. The release acceptance rule was not met. Release PR #114 was merged on 13 December 2026 by Thanwarat1303 without her written acceptance of the open Definition of Done items; Aphisaimai accepted before the merge. Thanwarat's post-release acknowledgement is TO FILL (`F-20-release-record.md`, section 7.3).
+2. FD-01: the production outage was caused by a stopped Cloud SQL instance; that the failed deployment of `main` (migration job) had the same cause is an inference. The instance can be stopped again outside the team's control. The release `5b16187` was deployed after the database was running again.
+3. Signed-in automated checks by the product team on production were not run; the smoke test skips sign-in (FD-12). The partner team signed in with all 5 demo accounts in a browser.
+4. The full browser suite was not run on the `main` commit (91 of 91 at `fa8cf56` on macOS and Linux). The demonstration video link is not added yet (AC-418).
+5. Partner UAT covers 4 of the 12 handoff cases. UAT-04, UAT-05 and UAT-07 to UAT-12, other browsers, mobile sizes and load were not run.
+6. FD-02: the production administrator password was reported lost, and the application has no reset. The administrator could sign in on 13 December, but the users, departments and audit log pages were not checked on the deployed release.
