@@ -1,0 +1,17 @@
+Command: scripts/f20-release-rehearsal.sh with three unsafe targets (each must be refused before anything is written)
+Commit: 87cb312d346a386a305313b1fd82ee41080d02f0 plus the script change in this PR
+Date: 2026-12-13T06:36:20+00:00
+
+Case 1: non-local host
+REFUSED: database host 'db.example.test' is not local
+exit=2
+
+Case 2: local database without 'rehearsal' in its name (purchaseflow)
+REFUSED: database name 'purchaseflow' must contain 'rehearsal' to mark it as disposable
+exit=2
+
+Case 3: local disposable name but not empty (one table)
+Target database: name=pf_rehearsal_full server=127.0.0.1:5432 user=pf
+REFUSED: the database is not empty (1 tables)
+exit=2
+tables after the refused run: User

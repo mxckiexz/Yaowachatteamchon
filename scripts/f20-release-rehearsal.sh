@@ -23,16 +23,23 @@ cleanup() { [ -n "$SERVER_PID" ] && kill "$SERVER_PID" 2>/dev/null || true; rm -
 trap cleanup EXIT
 q() { psql "$PURL" -Atq -v ON_ERROR_STOP=1 -c "$1"; }
 
-# Migrations already released on main (the production database state before this release).
+# Safety: refuse anything but an empty, disposable, local database. Nothing is written before these checks pass.
+DB_HOST="$(printf '%s' "$PURL" | sed -E 's#^[a-z]+://([^@/]*@)?([^:/?]*).*#\2#')"
+DB_NAME="$(printf '%s' "$PURL" | sed -E 's#^[a-z]+://[^/]*/([^?]*).*#\1#')"
+case "$DB_HOST" in localhost|127.0.0.1|::1|"[::1]") ;; *) echo "REFUSED: database host '$DB_HOST' is not local"; exit 2;; esac
+case "$DB_NAME" in *rehearsal*) ;; *) echo "REFUSED: database name '$DB_NAME' must contain 'rehearsal' to mark it as disposable"; exit 2;; esac
+echo "Target database: $(q "SELECT 'name='||current_database()||' server='||coalesce(host(inet_server_addr()),'socket')||':'||coalesce(inet_server_port()::text,'-')||' user='||current_user")"
+TABLES="$(q "SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog','information_schema')")"
+if [ "$TABLES" != 0 ]; then echo "REFUSED: the database is not empty ($TABLES tables)"; exit 2; fi
+echo "Target checks: local host, disposable name, 0 tables"
+
+# Migrations already released on main (the production database state before this release), all read from one pinned commit.
 MAIN_REF="${MAIN_REF:-origin/main}"
-mkdir -p "$TMP/prisma/migrations"
-git -C "$ROOT" show "$MAIN_REF:server/prisma/schema.prisma" > "$TMP/prisma/schema.prisma"
-cp prisma/migrations/migration_lock.toml "$TMP/prisma/migrations/"
-for name in $(git -C "$ROOT" ls-tree --name-only "$MAIN_REF:server/prisma/migrations" | grep "^2"); do
-  [ -d "prisma/migrations/$name" ] && cp -R "prisma/migrations/$name" "$TMP/prisma/migrations/"
-done
+MAIN_SHA="$(git -C "$ROOT" rev-parse --verify "$MAIN_REF^{commit}")"
+git -C "$ROOT" archive "$MAIN_SHA" server/prisma/schema.prisma server/prisma/migrations | tar -x -C "$TMP"
+mkdir -p "$TMP/prisma" && mv "$TMP/server/prisma/schema.prisma" "$TMP/server/prisma/migrations" "$TMP/prisma/"
 echo "Commit under test: $COMMIT"
-echo "Production state rehearsed: migrations on $MAIN_REF ($(git rev-parse --short "$MAIN_REF")): $(ls "$TMP/prisma/migrations" | grep -c "^2")"
+echo "Production state rehearsed: schema and migrations from $MAIN_REF = $MAIN_SHA: $(ls "$TMP/prisma/migrations" | grep -c "^2") migrations"
 echo "Migrations in this release: $(ls prisma/migrations | grep -c "^2")"
 echo
 echo "1. Apply the migrations released on main and store existing rows"
@@ -91,7 +98,10 @@ done
 q "SELECT 'admin keeps its changed name and password hash: '||(name='Admin (changed)' AND \"passwordHash\"='existing-admin-hash') FROM \"User\" WHERE email='admin@purchaseflow.test'"
 q "SELECT 'deactivated demo requester stays deactivated with its hash: '||(NOT \"isActive\" AND \"passwordHash\"='existing-ploy-hash') FROM \"User\" WHERE email='ploy@purchaseflow.test'"
 q "SELECT 'IT department keeps its changed name: '||(name='Renamed IT by an administrator') FROM \"Department\" WHERE code='IT'"
-q "SELECT 'demo accounts created because they were missing: '||string_agg(email, ', ' ORDER BY email) FROM \"User\" WHERE \"passwordHash\" NOT LIKE 'existing-%'"
+CREATED="$(q "SELECT coalesce(string_agg(email, ',' ORDER BY email),'') FROM \"User\" WHERE \"passwordHash\" NOT LIKE 'existing-%'")"
+EXPECTED_CREATED="malee@purchaseflow.test,nattapong@purchaseflow.test,somchai@purchaseflow.test"
+echo "accounts created by the seed: $CREATED"
+if [ "$CREATED" = "$EXPECTED_CREATED" ]; then echo "created accounts are exactly the 3 missing demo accounts"; else echo "UNEXPECTED created accounts, expected $EXPECTED_CREATED"; fail=1; fi
 q "SELECT 'new tables: '||string_agg(table_name, ', ' ORDER BY table_name) FROM information_schema.tables WHERE table_name IN ('AuditEvent','Delegation')"
 snapshot > "$TMP/after1.txt"
 echo
@@ -101,7 +111,12 @@ snapshot > "$TMP/after2.txt"
 if diff "$TMP/after1.txt" "$TMP/after2.txt" >/dev/null; then echo "second run: same count and checksum in every table"; else echo "SECOND RUN CHANGED ROWS"; diff "$TMP/after1.txt" "$TMP/after2.txt" || true; fail=1; fi
 echo
 echo "5. Built server with NODE_ENV=production and APP_COMMIT=$COMMIT, then deploy/smoke_test.py"
-[ -f dist/index.js ] || npm run --silent build
+echo "Building server and client from the source under test (commit $COMMIT)"
+SRC_DIRTY="$(git -C "$ROOT" status --porcelain -- server client | grep -v '^??' || true)"
+if [ -n "$SRC_DIRTY" ]; then echo "REFUSED: server/ or client/ has uncommitted changes, so the build would not match APP_COMMIT"; echo "$SRC_DIRTY"; exit 2; fi
+rm -rf dist "$ROOT/client/dist"
+npx prisma generate > "$TMP/build.log" 2>&1 && npm run --silent build >> "$TMP/build.log" 2>&1 && npm --prefix "$ROOT/client" run --silent build >> "$TMP/build.log" 2>&1 || { cat "$TMP/build.log"; echo "BUILD FAILED"; exit 1; }
+echo "built: server/dist/index.js $(stat -c %y dist/index.js | cut -d. -f1), client/dist/index.html $(stat -c %y "$ROOT/client/dist/index.html" | cut -d. -f1)"
 DATABASE_URL="$URL" NODE_ENV=production TZ=Asia/Bangkok PORT="$PORT_R" APP_COMMIT="$COMMIT" STATIC_DIR="$ROOT/client/dist" \
   CLIENT_ORIGIN="http://localhost:$PORT_R" node dist/index.js > "$TMP/server.log" 2>&1 &
 SERVER_PID=$!
