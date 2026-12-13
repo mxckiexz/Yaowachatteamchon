@@ -1,6 +1,6 @@
 # F-20 release record (draft, not released)
 
-Status: **not ready**. No Sprint 3 release exists on `main`. This record is filled in as each step happens; a field that has not happened says so. It is the TEST-417 artifact for AC-417.
+Status: **not ready**. The final Sprint 3 release is not on `main`; F-13, F-14, F-15 and F-17 were released earlier in PR #94 (1 December 2026). This record is filled in as each step happens; a field that has not happened says so. It is the TEST-417 artifact for AC-417.
 
 ## 1. Release identity
 
@@ -28,14 +28,24 @@ Status: **not ready**. No Sprint 3 release exists on `main`. This record is fill
 | Criterion | Result | Evidence |
 |---|---|---|
 | AC-410 / TEST-410 | CI (`CI & Docker Build`, job `test-and-docker`) passed on `staging` `5b1984e` as the check of PR #114 (run 49094655744): see section 5. The criterion asks for CI on the release commit; it is met only if the merged `main` commit has the same tree. | `test-output/f20/TEST-410-ci-staging-5b1984e.txt` |
-| AC-411 / TEST-411 | Image build: the CI run above builds the production Dockerfile. A local build in this environment could not run because the Alpine package host is not reachable from it (`test-output/f20/TEST-411-local-docker-build-blocked.txt`). Starting the container and calling its health endpoints were not checked. **Partly covered.** | as listed |
-| AC-412 / TEST-412 | Local rehearsal only, **pending** on the deployment database. The script refuses a source tree with uncommitted or untracked files before any database access, refuses a non-local, non-disposable or non-empty target, rebuilds server and client from the committed source and reads the old schema and migrations from one pinned `main` commit (run at `80070e0`, whose server and client source is identical to `635d0f7`). On a database in the state of `main` (9 migrations, existing rows, an administrator whose name and password were changed, a deactivated demo requester), the migration job command with `NODE_ENV=production` applied the 3 new migrations, changed or removed no existing row, kept the changed administrator, the deactivated account and the renamed department, and created exactly the 3 missing demo accounts (asserted) and the missing department. A second run changed nothing. | `test-output/f20/TEST-412-415-local-rehearsal.txt`, `test-output/f20/f20-rehearsal-safety-checks.txt`, `scripts/f20-release-rehearsal.sh` |
+| AC-411 / TEST-411 | **Passed on a local container** at `5b1984e`: the production image built from a clean export, the container started on its configured port, `/api/health` and `/api/ready` answered 200, `/api/version` returned the commit, no secret is among the image environment variable names and the image holds no `.env` file. An earlier build stopped on a network error in `npm ci` and passed when repeated. | `test-output/f20/release-candidate-5b1984e/container-start.txt` |
+| AC-412 / TEST-412 | Local rehearsal only, **pending** on the deployment database. The script refuses a source tree with uncommitted or untracked files before any database access, refuses a non-local, non-disposable or non-empty target, rebuilds server and client from the committed source and reads the old schema and migrations from one pinned `main` commit (run at `80070e0` before the React Router upgrade, and run again at the candidate `5b1984e`). On a database in the state of `main` (9 migrations, existing rows, an administrator whose name and password were changed, a deactivated demo requester), the migration job command with `NODE_ENV=production` applied the 3 new migrations, changed or removed no existing row, kept the changed administrator, the deactivated account and the renamed department, and created exactly the 3 missing demo accounts (asserted) and the missing department. A second run changed nothing. | `test-output/f20/release-candidate-5b1984e/release-rehearsal.txt` (candidate), `test-output/f20/TEST-412-415-local-rehearsal.txt`, `test-output/f20/f20-rehearsal-safety-checks.txt`, `scripts/f20-release-rehearsal.sh` |
 | AC-413 / TEST-413 | Local rehearsal only, **pending** on the deployed service: the built server returned `/api/health` ok and `/api/ready` `{"status":"ready","db":"connected"}`. | same file |
 | AC-414 / TEST-414 | Local rehearsal only, **pending**: `/api/version` returned the full SHA given in `APP_COMMIT`, and `deploy/smoke_test.py` with `EXPECTED_COMMIT` passed. No Cloud Run revision exists for it. | same file |
 | AC-415 / TEST-415 | Local rehearsal only, **pending**: `/api/auth/me` without a session returned 401; sign-in, `/api/auth/me` and logout passed with a demo account and a password generated for that run (not stored). | same file |
 | AC-416 / TEST-416 | **Not ready**: no deployed release to test; partner UAT on the release has not happened. | none |
 | AC-417 / TEST-417 | **Not ready**: this record is incomplete until sections 1 and 4 are filled. | this file |
 | AC-418 / TEST-418 | **Pending**: the final PDF and video must name the same release commit; the PDF draft currently states that no release exists. | `docs/final/` |
+
+### Full local run on the candidate `5b1984e` (macOS, new empty database, 13 December 2026)
+
+| Suite | Result | Evidence |
+|---|---|---|
+| Server | 326 of 327 passed. TEST-20 hit the 30 s timeout while the machine was asleep; its file passed when run again (16 of 16) | `test-output/f20/release-candidate-5b1984e/server.txt`, `test-output/f20/release-candidate-5b1984e/test20-rerun.txt` |
+| Client | 20 passed, type check and build passed; `npm audit --omit=dev` found 0 vulnerabilities in client and server | `test-output/f20/release-candidate-5b1984e/client.txt` |
+| Browser | 90 of 91 passed. TEST-430a presses ArrowDown on a closed `<select>`, which does not change the value in Chromium on macOS. The test depends on the platform; no defect of the application was found. It is not changed before this release | `test-output/f20/release-candidate-5b1984e/playwright.txt` |
+
+The same server, client and e2e code passed 327 server, 20 client and 91 browser tests on Linux at `06216db` (`test-output/f20/release-readiness/`). The rehearsal for AC-412 to AC-415 was also run at `5b1984e` and passed: `test-output/f20/release-candidate-5b1984e/release-rehearsal.txt`.
 
 ## 4. Release steps
 
@@ -59,13 +69,13 @@ See `test-output/f20/TEST-410-ci-staging-5b1984e.txt` (run, commit, job result a
 ## 6. Known limitations at this point
 
 - The production database was stopped until 13 December (section 2). It can be stopped again, and the owner's account is not allowed to start it. Check before the merge and before partner UAT.
-- The Sprint 3 features (F-13 to F-19) are not on the deployed service.
+- The deployed revision `b909a19` has F-13, F-14, F-15 and F-17 (released in PR #94). F-16 and F-18, and the F-19 and F-20 work, are not on the deployed service.
+- The production administrator can sign in: on 13 December 2026 at about 18:05 (+07:00) the owner opened `/admin/users` on the deployed revision `b909a19`. Earlier records say the password was not available. The administrator functions have not been checked on the deployed service yet, and the application has no password reset.
 - Definition of Done per Sprint 3 feature on `staging`, as recorded in `results.md`:
   - F-13, F-15, F-16 and F-19: open items remain (listed in `results.md`).
   - F-14 and F-17: some rows of the verification matrix (Part C of the final report) are marked INCOMPLETE; see there.
   - F-18: met; its last items (API and browser tests, red evidence, migration preservation) came with PR #108, reviewed and approved by Thanwarat and merged into `staging` on 12 December 2026.
   - F-20: not met (this record).
-- None of these Sprint 3 features is on the deployed service yet.
 
 ## 7. Release decision: known open items
 
@@ -78,8 +88,10 @@ The release goes ahead only if both team members accept the items below in writi
 | F-13 Multi-step approval | Test coverage gaps, not verified: notification recipients and actors on submit and intermediate approval; return and reject by a non-current approver; F-05 changes after cancel, reject and return; parts of AC-202, AC-215 and AC-217. The concurrent-decision test does not fail when the row lock is removed. | `results.md`, F-13 |
 | F-15 Departments | TEST-389, TEST-396, TEST-397 and parts of TEST-399 to TEST-403 need more cases; the existing-data migration evidence is a snapshot on an already migrated database; the fixed-code department test fails on a reused database (Low). | `results.md`, F-15 |
 | F-16 Delegation | Red output exists only for some F-16 tests; the TEST-379 mutation check was not done. | `results.md`, F-16 and F-18 Definition of Done |
-| F-19 Accessibility and responsive hardening | AC-409 asks for the full suite on the release commit; the last full browser run (91 of 91) was at `8c88b31`, not on the release commit. Moderate and minor axe findings are recorded, not fixed (`landmark-one-main`, `region`, `empty-table-header`). | `F-19-ac409-limitations.md` |
-| F-20 Deployment and release verification | AC-411 partly covered (container start not checked); AC-412 to AC-418 need the deployed release, partner UAT and this record to be completed. | this file |
+| F-19 Accessibility and responsive hardening | AC-409 asks for the full suite on the release commit; on the candidate `5b1984e` a macOS run passed 90 of 91 (TEST-430a depends on the platform) and the Linux run of the same code passed 91 of 91 (`06216db`); it has not been run on the release commit on `main`. Moderate and minor axe findings are recorded, not fixed (`landmark-one-main`, `region`, `empty-table-header`). | `F-19-ac409-limitations.md` |
+| F-20 Deployment and release verification | AC-411 is checked on a local container only; AC-412 to AC-418 need the deployed release, partner UAT and this record to be completed. | this file |
+| Browser tests on macOS | **Open limitation.** The full browser suite passed 91 of 91 on Linux and 90 of 91 on macOS: TEST-430a presses ArrowDown on a closed `<select>`, which does not change the value in Chromium on macOS, so the keyboard check of AC-430 is not verified by this test on macOS. The suite is not reported as passing on all platforms. The test is not changed before this release, so that the candidate stays `5b1984e` | `test-output/f20/release-candidate-5b1984e/playwright.txt` |
+| Production administrator functions | Sign-in works on `b909a19` (section 6), but approval chains, users, departments and the audit log have not been checked on the deployed service. They are checked after the release. The application has no password reset. | this file, section 6 |
 
 ### 7.2 Dependency security before the release
 
@@ -89,5 +101,5 @@ The release goes ahead only if both team members accept the items below in writi
 
 | Team member | Accepts releasing with the items in 7.1 | Date and link |
 |---|---|---|
-| Aphisaimai Kulpaibutr | **TO FILL** | **TO FILL** |
+| Aphisaimai Kulpaibutr | Yes, including the TEST-430a limitation. Item 7 of the comment (administrator password lost) no longer applies | 13 December 2026, [comment on PR #114](https://github.com/mxckiexz/Yaowachatteamchon/pull/114#issuecomment-7670604720) |
 | Thanwarat Chanthana | **TO FILL** | **TO FILL** |
