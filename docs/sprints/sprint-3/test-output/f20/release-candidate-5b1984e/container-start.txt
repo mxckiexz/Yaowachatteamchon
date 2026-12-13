@@ -15,12 +15,7 @@ How to reproduce (bash, from the repository root; docker-compose.yml is the comm
   export SEED_DEFAULT_PASSWORD="$(openssl rand -base64 18)" APP_PORT=3100
 
   # 3. the override file only adds APP_COMMIT to the app service; it holds no secret
-  cat > override.yml <<YAML
-  services:
-    app:
-      environment:
-        APP_COMMIT: "$SHA"
-  YAML
+  printf 'services:\n  app:\n    environment:\n      APP_COMMIT: "%s"\n' "$SHA" > override.yml
 
   # 4. build and start
   docker compose -p verify411 -f docker-compose.yml -f override.yml up --build -d
@@ -36,6 +31,8 @@ How to reproduce (bash, from the repository root; docker-compose.yml is the comm
   docker compose -p verify411 -f docker-compose.yml down -v
 
 How the values reach the container: APP_PORT sets the published host port ("${APP_PORT:-3000}:3000" in docker-compose.yml; the app listens on PORT=3000 inside), and APP_COMMIT comes from override.yml.
+
+The steps were repeated from a new export at 2026-12-13T10:58:02Z (project name repro411): /api/health 200, /api/ready 200, /api/version returned the same commit, /api/auth/me 401.
 
 Output of the run
 GET /api/health -> 200 {"status":"ok"}
