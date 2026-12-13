@@ -1,6 +1,6 @@
 # Feature contract F-16: Delegation
 
-Contract version 1.3, 29 November 2026. Contract only, for review before implementation. Implements FR-26.
+Contract version 1.3, 29 November 2026. Implementation is in progress on the F-16 feature branch; final evidence is pending. Implements FR-26.
 
 Linked requirements: FR-26, BR-07, BR-12, BR-17, BR-19, BR-26, BR-27, BR-29, BR-43, BR-44, NFR-01, NFR-02, NFR-04, NFR-05, NFR-06, NFR-07, NFR-09 and NFR-10. Depends on F-13 (approval steps), and uses F-03 (decisions), F-04 (visibility and history), F-05 (accounts), F-11 (return), F-12 (notifications) and F-17 (reports, only in the checks of AC-350). The implementations of F-13 and F-17 must be in `staging` before F-16 is implemented. The Lab 7 maintenance contract (reopen a rejected request) resets the steps of a request; the rule of this contract for `decidedByDelegate` applies to that reset too, in whichever of F-16 and Lab 7 is implemented second. If F-13 changes how a step is assigned or decided, or if F-15 (departments) limits who may approve, this contract must be revised.
 

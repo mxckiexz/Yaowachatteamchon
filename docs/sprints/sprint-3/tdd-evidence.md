@@ -24,6 +24,20 @@ The server tests `server/tests/f15/departments.test.ts` and browser tests `e2e/r
 
 Unchanged terminal output is stored in `test-output/server-f15-vitest.txt`, `test-output/browser-f15-playwright.txt`, `test-output/server-f15-full-vitest.txt`, `test-output/client-f15-full-vitest.txt` and `test-output/browser-f15-full-playwright.txt`. `tdd/F-15-lock-red.txt` is the temporary lock-removal run: TEST-398 failed because it observed an inactive assigned department. The migration snapshot is stored in `test-output/migration-f15-existing-data.txt`; it is not a valid migration-application check.
 
+## F-19 Accessibility and responsive hardening
+
+The targeted browser checks `TEST-404` to `TEST-408` (AC-404 to AC-408) are stored in `e2e/quality/f19-hardening.spec.ts` and `e2e/quality/f19-complete.spec.ts`. They check the Users and Departments pages at 375, 768 and 1280 pixels for horizontal overflow and serious or critical axe-core violations, after waiting for the rows to load, verify keyboard focus restoration and announcements, and capture representative success and error screenshots. The green output is `test-output/browser-f19-complete.txt` (5 passed at `6205255`); the screenshot-enabled run is recorded in `test-output/browser-f19-screenshots.txt` (4 passed). Screenshots are stored under `evidence/f19/`. The tests were written after the page implementation, so no red run is claimed. The fixed `F19TEST` department row is reused and its name restored, but remains in the database after the run. Only final full-suite/deployed-service evidence (AC-409) remains open.
+
+## F-20 Deployment preparation and release verification
+
+F-20 uses the existing Lab 5 Docker, CI, Cloud Run and smoke-test implementation. The contract and evidence plan are in `F-20-deployment-preparation.md`. On the staging commit `ee7d173`, the deployment and release shell scripts passed syntax checks and all offline stub scenarios; the production Docker image build passed; and the Python smoke-test unit suite passed 8 tests against fake servers. These local checks do not verify starting the image, a deployed service, its revision or partner UAT. Raw output is stored in `test-output/f20-deploy-tests.txt`, `test-output/f20-docker-build.txt` and `test-output/f20-smoke-tests.txt`; release-CI and deployed-service evidence remain pending.
+
+The public deployment, migration job on the deployment database, Cloud Run revision and partner UAT are not claimed until the release into `main` is completed. The final PDF and video must use the same verified release commit.
+
+## F-18 Audit log
+
+F-18 core implementation is recorded at `8979841`, with review fixes at `5260c1d`: the AuditEvent migration, audit writer, administrator API/UI, mandatory request/admin event writes, typed-comment redaction, no-op protections and Clear filters fix. The targeted F-18 server suite now has seven passing tests, including the typed-comment and no-op regression checks. The client suite (17) and both builds/type checks pass. This is not a complete DoD run: delegation events wait for F-16, and full AC-419 to AC-432 evidence, red output and migration-preservation evidence remain pending.
+
 ## F-14 Approval by amount
 
 TEST-352 to TEST-367 were written from the contract before the feature code and run against the code without it (the files of `staging` after #80, run on `ac2cbb1`). Server: 11 of 14 test cases failed (`tdd/F-14-red-server.txt`). TEST-353, TEST-356 and TEST-361 passed already, because they check behaviour that must not change. Browser: 3 of 3 failed (`tdd/F-14-red-browser.txt`). TEST-360 has two cases: timed rounds, as in the contract, and a case that holds the row lock while it changes the amount or the chain. Then the feature was written; all 14 server cases and the 3 browser cases passed in their first run, and the test files did not change after the red run. Green output of the whole suites is in `test-output/`.

@@ -1,0 +1,231 @@
+{
+  "scans": [
+    "Users@375",
+    "Departments@375",
+    "Departments (validation error)@375",
+    "Users@768",
+    "Departments@768",
+    "Departments (validation error)@768",
+    "Users@1280",
+    "Departments@1280",
+    "Departments (validation error)@1280"
+  ],
+  "findings": [
+    {
+      "page": "Users",
+      "width": 375,
+      "rule": "landmark-one-main",
+      "impact": "moderate",
+      "help": "Document should have one main landmark",
+      "nodes": 1,
+      "firstTarget": "html"
+    },
+    {
+      "page": "Users",
+      "width": 375,
+      "rule": "region",
+      "impact": "moderate",
+      "help": "All page content should be contained by landmarks",
+      "nodes": 31,
+      "firstTarget": "h1"
+    },
+    {
+      "page": "Departments",
+      "width": 375,
+      "rule": "empty-table-header",
+      "impact": "minor",
+      "help": "Table header text should not be empty",
+      "nodes": 1,
+      "firstTarget": "th:nth-child(5)"
+    },
+    {
+      "page": "Departments",
+      "width": 375,
+      "rule": "landmark-one-main",
+      "impact": "moderate",
+      "help": "Document should have one main landmark",
+      "nodes": 1,
+      "firstTarget": "html"
+    },
+    {
+      "page": "Departments",
+      "width": 375,
+      "rule": "region",
+      "impact": "moderate",
+      "help": "All page content should be contained by landmarks",
+      "nodes": 16,
+      "firstTarget": "h1"
+    },
+    {
+      "page": "Departments (validation error)",
+      "width": 375,
+      "rule": "empty-table-header",
+      "impact": "minor",
+      "help": "Table header text should not be empty",
+      "nodes": 1,
+      "firstTarget": "th:nth-child(5)"
+    },
+    {
+      "page": "Departments (validation error)",
+      "width": 375,
+      "rule": "landmark-one-main",
+      "impact": "moderate",
+      "help": "Document should have one main landmark",
+      "nodes": 1,
+      "firstTarget": "html"
+    },
+    {
+      "page": "Departments (validation error)",
+      "width": 375,
+      "rule": "region",
+      "impact": "moderate",
+      "help": "All page content should be contained by landmarks",
+      "nodes": 16,
+      "firstTarget": "h1"
+    },
+    {
+      "page": "Users",
+      "width": 768,
+      "rule": "landmark-one-main",
+      "impact": "moderate",
+      "help": "Document should have one main landmark",
+      "nodes": 1,
+      "firstTarget": "html"
+    },
+    {
+      "page": "Users",
+      "width": 768,
+      "rule": "region",
+      "impact": "moderate",
+      "help": "All page content should be contained by landmarks",
+      "nodes": 31,
+      "firstTarget": "h1"
+    },
+    {
+      "page": "Departments",
+      "width": 768,
+      "rule": "empty-table-header",
+      "impact": "minor",
+      "help": "Table header text should not be empty",
+      "nodes": 1,
+      "firstTarget": "th:nth-child(5)"
+    },
+    {
+      "page": "Departments",
+      "width": 768,
+      "rule": "landmark-one-main",
+      "impact": "moderate",
+      "help": "Document should have one main landmark",
+      "nodes": 1,
+      "firstTarget": "html"
+    },
+    {
+      "page": "Departments",
+      "width": 768,
+      "rule": "region",
+      "impact": "moderate",
+      "help": "All page content should be contained by landmarks",
+      "nodes": 16,
+      "firstTarget": "h1"
+    },
+    {
+      "page": "Departments (validation error)",
+      "width": 768,
+      "rule": "empty-table-header",
+      "impact": "minor",
+      "help": "Table header text should not be empty",
+      "nodes": 1,
+      "firstTarget": "th:nth-child(5)"
+    },
+    {
+      "page": "Departments (validation error)",
+      "width": 768,
+      "rule": "landmark-one-main",
+      "impact": "moderate",
+      "help": "Document should have one main landmark",
+      "nodes": 1,
+      "firstTarget": "html"
+    },
+    {
+      "page": "Departments (validation error)",
+      "width": 768,
+      "rule": "region",
+      "impact": "moderate",
+      "help": "All page content should be contained by landmarks",
+      "nodes": 16,
+      "firstTarget": "h1"
+    },
+    {
+      "page": "Users",
+      "width": 1280,
+      "rule": "landmark-one-main",
+      "impact": "moderate",
+      "help": "Document should have one main landmark",
+      "nodes": 1,
+      "firstTarget": "html"
+    },
+    {
+      "page": "Users",
+      "width": 1280,
+      "rule": "region",
+      "impact": "moderate",
+      "help": "All page content should be contained by landmarks",
+      "nodes": 31,
+      "firstTarget": "h1"
+    },
+    {
+      "page": "Departments",
+      "width": 1280,
+      "rule": "empty-table-header",
+      "impact": "minor",
+      "help": "Table header text should not be empty",
+      "nodes": 1,
+      "firstTarget": "th:nth-child(5)"
+    },
+    {
+      "page": "Departments",
+      "width": 1280,
+      "rule": "landmark-one-main",
+      "impact": "moderate",
+      "help": "Document should have one main landmark",
+      "nodes": 1,
+      "firstTarget": "html"
+    },
+    {
+      "page": "Departments",
+      "width": 1280,
+      "rule": "region",
+      "impact": "moderate",
+      "help": "All page content should be contained by landmarks",
+      "nodes": 16,
+      "firstTarget": "h1"
+    },
+    {
+      "page": "Departments (validation error)",
+      "width": 1280,
+      "rule": "empty-table-header",
+      "impact": "minor",
+      "help": "Table header text should not be empty",
+      "nodes": 1,
+      "firstTarget": "th:nth-child(5)"
+    },
+    {
+      "page": "Departments (validation error)",
+      "width": 1280,
+      "rule": "landmark-one-main",
+      "impact": "moderate",
+      "help": "Document should have one main landmark",
+      "nodes": 1,
+      "firstTarget": "html"
+    },
+    {
+      "page": "Departments (validation error)",
+      "width": 1280,
+      "rule": "region",
+      "impact": "moderate",
+      "help": "All page content should be contained by landmarks",
+      "nodes": 16,
+      "firstTarget": "h1"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+Command: npx playwright test e2e/admin/audit-log.spec.ts -g "TEST-430a" --repeat-each=10
+Commit: fa8cf5671082ad0edd9fa57d8cdd2cd591f20fe6
+OS: Ubuntu 24.04.4 LTS in the container image mcr.microsoft.com/playwright:v1.63.0-noble (aarch64), Node v24.20.0, Playwright 1.63.0 (Chromium)
+Database: new PostgreSQL 16 container, migrations applied and seeded
+Started: 2026-12-13T11:40:33Z
+Result: 10 of 10 passed
+
+
+> purchaseflow-server@1.0.0 prisma:seed
+> tsx --env-file-if-exists=.env prisma/seed.ts
+
+Seeded demo accounts.
+
+Running 10 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/admin/audit-log.spec.ts:197:5 › TEST-430a / AC-430: the filters work with the keyboard only and focus stays on the button that was used (5.0s)
+  ✓   2 [chromium] › e2e/admin/audit-log.spec.ts:197:5 › TEST-430a / AC-430: the filters work with the keyboard only and focus stays on the button that was used (4.5s)
+  ✓   3 [chromium] › e2e/admin/audit-log.spec.ts:197:5 › TEST-430a / AC-430: the filters work with the keyboard only and focus stays on the button that was used (4.7s)
+  ✓   4 [chromium] › e2e/admin/audit-log.spec.ts:197:5 › TEST-430a / AC-430: the filters work with the keyboard only and focus stays on the button that was used (6.0s)
+  ✓   5 [chromium] › e2e/admin/audit-log.spec.ts:197:5 › TEST-430a / AC-430: the filters work with the keyboard only and focus stays on the button that was used (7.8s)
+  ✓   6 [chromium] › e2e/admin/audit-log.spec.ts:197:5 › TEST-430a / AC-430: the filters work with the keyboard only and focus stays on the button that was used (7.3s)
+  ✓   7 [chromium] › e2e/admin/audit-log.spec.ts:197:5 › TEST-430a / AC-430: the filters work with the keyboard only and focus stays on the button that was used (8.9s)
+  ✓   8 [chromium] › e2e/admin/audit-log.spec.ts:197:5 › TEST-430a / AC-430: the filters work with the keyboard only and focus stays on the button that was used (4.6s)
+  ✓   9 [chromium] › e2e/admin/audit-log.spec.ts:197:5 › TEST-430a / AC-430: the filters work with the keyboard only and focus stays on the button that was used (4.0s)
+  ✓  10 [chromium] › e2e/admin/audit-log.spec.ts:197:5 › TEST-430a / AC-430: the filters work with the keyboard only and focus stays on the button that was used (10.3s)
+
+  10 passed (1.4m)

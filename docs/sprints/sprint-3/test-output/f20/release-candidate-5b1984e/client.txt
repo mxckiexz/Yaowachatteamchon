@@ -1,0 +1,57 @@
+Commit: 5b1984e250fde28334e05607bba894a2822f12c0
+OS: macOS, Darwin 25.6.0, Node v24.19.0
+Database: new empty PostgreSQL 16 database, migrations applied and seeded
+Note: run in client/
+
+
+===== Command: npm test
+===== Finished: 2026-12-13 17:10:13 +07:00
+
+
+> purchaseflow-client@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 <repo>/client
+
+ ✓ tests/q/format.test.ts (2 tests) 71ms
+ ✓ tests/requests/uat-defects.test.tsx (3 tests) 576ms
+   ✓ Lab 6 UAT defects (component) > CT-L6-01 / DEF-03 (#69): an administrator who owns a draft sees it read-only, with no edit form and no Submit button 484ms
+ ✓ tests/dashboard.test.tsx (3 tests) 784ms
+   ✓ F-08 dashboard > CT-08 / AC-107: requester sees five labelled cards and exact filtered links 557ms
+ ✓ tests/f01/Login.test.tsx (3 tests) 867ms
+   ✓ F-01 login screen (component) > CT-01 / AC-10: shows the server error and keeps the e-mail when login fails 626ms
+ ✓ tests/requests/screens.test.tsx (9 tests) 1136ms
+   ✓ request screens (component) > CT-04 / AC-23: the form shows an estimated total and the server's messages beside the fields 751ms
+
+ Test Files  5 passed (5)
+      Tests  20 passed (20)
+   Start at  17:10:10
+   Duration  3.31s (transform 556ms, setup 820ms, collect 2.39s, tests 3.43s, environment 4.04s, prepare 694ms)
+
+
+===== Command: npx tsc --noEmit
+===== Finished: 2026-12-13 17:10:13 +07:00
+
+
+===== Command: npm run build
+===== Finished: 2026-12-13 17:10:22 +07:00
+
+
+> purchaseflow-client@1.0.0 build
+> tsc && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 59 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.40 kB │ gzip:  0.27 kB
+dist/assets/index-QDGkDLLU.css  231.39 kB │ gzip: 30.72 kB
+dist/assets/index-CnIAwHpK.js   252.27 kB │ gzip: 76.91 kB
+✓ built in 1.86s
+
+===== Command: npm audit --omit=dev
+===== Finished: 2026-12-13 17:10:23 +07:00
+
+found 0 vulnerabilities

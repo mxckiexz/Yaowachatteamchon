@@ -1,0 +1,64 @@
+Command: docker compose -p <project> -f docker-compose.yml -f override.yml up --build -d, then HTTP checks; <project> is verify411 in run 1 and repro411 in run 2 (override.yml is generated at run time, see "How to reproduce")
+Commit: 5b1984e250fde28334e05607bba894a2822f12c0 (clean export with git archive)
+Runs: two, on the same commit. Run 1 recorded at 2026-12-13T10:30:32Z (full check), run 2 at 2026-12-13T10:58:02Z (repeat of the API checks). Each output is labelled below.
+OS: Darwin 25.6.0, Docker 29.9.3
+Scope: local container; this is not the deployed service
+
+
+How to reproduce (bash, from the repository root; docker-compose.yml is the committed file). The commands show run 1. Run 2 used the project name repro411; its commands that differ are listed with its output
+
+  # 1. clean export of the commit under test
+  SHA=5b1984e250fde28334e05607bba894a2822f12c0
+  mkdir export && git archive "$SHA" | tar -x -C export && cd export
+
+  # 2. run-time values: a throw-away seed password that is generated and never printed, and the host port
+  export SEED_DEFAULT_PASSWORD="$(openssl rand -base64 18)" APP_PORT=3100
+
+  # 3. the override file only adds APP_COMMIT to the app service; it holds no secret
+  printf 'services:\n  app:\n    environment:\n      APP_COMMIT: "%s"\n' "$SHA" > override.yml
+
+  # 4. build and start
+  docker compose -p verify411 -f docker-compose.yml -f override.yml up --build -d
+
+  # 5. checks
+  for p in /api/health /api/ready /api/version /api/auth/me /; do curl -i "http://localhost:3100$p"; done
+  docker compose -p verify411 -f docker-compose.yml ps --all
+  IMAGE=$(docker inspect -f '{{.Image}}' "$(docker compose -p verify411 -f docker-compose.yml ps -q app)")
+  docker image inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$IMAGE" | cut -d= -f1   # names only
+  docker run --rm --entrypoint sh "$IMAGE" -c 'find /app -name ".env*" -not -path "*/node_modules/*"'
+
+  # 6. remove the containers and the volume
+  docker compose -p verify411 -f docker-compose.yml down -v
+
+How the values reach the container: APP_PORT sets the published host port ("${APP_PORT:-3000}:3000" in docker-compose.yml; the app listens on PORT=3000 inside), and APP_COMMIT comes from override.yml.
+
+Output of run 1, recorded at 2026-12-13T10:30:32Z (project name verify411)
+GET /api/health -> 200 {"status":"ok"}
+GET /api/ready -> 200 {"status":"ready","db":"connected"}
+GET /api/version -> 200 {"commit":"5b1984e250fde28334e05607bba894a2822f12c0"}
+GET /api/auth/me -> 401 {"error":"Authentication required."}
+GET / -> 200 <!doctype html> <html lang="en">   <head>     <meta charset="UTF-8" />     <meta name="viewport" con
+containers:
+app running exit=0
+db running exit=0
+migrate exited exit=0
+image id: sha256:a311fb99453044c43a4a7df8f0c54923972e38ffb51a2943f65f2dd0467ca0cf
+image environment variable names:
+PATH
+NODE_VERSION
+YARN_VERSION
+NODE_ENV
+STATIC_DIR
+TZ
+PORT
+files named .env* inside the image (node_modules excluded):
+(end of list)
+
+Output of run 2, recorded at 2026-12-13T10:58:02Z (project name repro411, new export of the same commit)
+Scope: steps 1 to 4, the checks of /api/health, /api/ready, /api/version and /api/auth/me from step 5, and step 6. Not repeated from step 5: the check of /, the container list and the image inspection (environment variable names and .env files).
+Start:    docker compose -p repro411 -f docker-compose.yml -f override.yml up --build -d
+Clean up: docker compose -p repro411 -f docker-compose.yml -f override.yml down -v
+GET /api/health -> 200 {"status":"ok"}
+GET /api/ready -> 200 {"status":"ready","db":"connected"}
+GET /api/version -> 200 {"commit":"5b1984e250fde28334e05607bba894a2822f12c0"}
+GET /api/auth/me -> 401 {"error":"Authentication required."}

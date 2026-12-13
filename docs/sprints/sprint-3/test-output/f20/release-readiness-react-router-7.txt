@@ -1,0 +1,9 @@
+Release readiness: react-router-dom 6.x to 7.18.7 (npm audit), branch fix/client-react-router-audit
+Date: 2026-12-13T09:18:08+00:00
+
+1. npm audit --omit=dev before (staging 64db815, react-router-dom ^6.28.0): 2 vulnerabilities (1 moderate, 1 high) in react-router 6.0.0 to 7.18.2:
+   GHSA-wrjc-x8rr-h8h6, GHSA-337j-9hxr-rhxg, GHSA-7m2v-44vx-v55w, GHSA-x8j4-g9rr-8j87. Only patched line: 7.x.
+2. npm audit --omit=dev after: client found 0 vulnerabilities; server found 0 vulnerabilities
+3. First full browser run after the upgrade: 90 passed, 1 failed (TEST-72, 10 of 10 on repeat): React Router 7 renders the next page in a transition, so the list was still on screen when the test read the status badge (strict locator). The page itself navigates correctly. Fix in the test: wait for the detail URL and history before reading. After the fix: 30 of 30. Output: release-readiness/playwright-first-run-TEST-72-red.txt
+4. TEST-170 (keyboard upload) was intermittent: 4 of 20 failed on React Router 7 and 2 of 20 on staging 64db815 (React Router 6), so it was not caused by the upgrade. Enter on the file input did not always open the file chooser in headless Chromium. The test now checks focus and uses Space, the standard keyboard activation of a file input: 40 of 40. Output: release-readiness/TEST-170-space-repeat40.txt
+5. Final run on a new empty database at 06216db: server 327 passed (37 files), typecheck ok; client 20 passed, build ok; browser 91 passed. Outputs: release-readiness/server.txt, client.txt, playwright.txt

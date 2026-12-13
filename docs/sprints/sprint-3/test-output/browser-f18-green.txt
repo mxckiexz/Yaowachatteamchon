@@ -1,0 +1,25 @@
+Command: npx playwright test e2e/admin/audit-log.spec.ts e2e/requests/delegation.spec.ts --trace off
+Commit: 21bf147 plus the AuditLog scroll-region fix (committed next)
+Date: 2026-12-12T18:20:02+00:00
+OS: Linux 6.18.44-fc-v1607
+
+> purchaseflow-server@1.0.0 prisma:seed
+> tsx --env-file-if-exists=.env prisma/seed.ts
+
+Seeded demo accounts.
+
+Running 11 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/admin/audit-log.spec.ts:40:5 › TEST-429a / AC-429: the Audit log page has the specified filters and table, and the filters narrow the result (2.1s)
+  ✓   2 [chromium] › e2e/admin/audit-log.spec.ts:92:5 › TEST-429b / AC-429 (From-date regression for AC-428): the From and To date filters return results and never a 422 (2.0s)
+  ✓   3 [chromium] › e2e/admin/audit-log.spec.ts:130:5 › TEST-429c / AC-429: loading, empty, error with Retry, next page, Bangkok time and text-only context (846ms)
+  ✓   4 [chromium] › e2e/admin/audit-log.spec.ts:197:5 › TEST-430a / AC-430: the filters work with the keyboard only and focus stays on the button that was used (2.0s)
+  ✓   5 [chromium] › e2e/admin/audit-log.spec.ts:246:5 › TEST-430b / AC-430: loading is announced, errors are alerts and focus stays on Retry (749ms)
+  ✓   6 [chromium] › e2e/admin/audit-log.spec.ts:283:5 › TEST-431 / AC-431: Audit log has no horizontal overflow and no serious or critical axe findings at 375, 768 and 1280 px (5.7s)
+  ✓   7 [chromium] › e2e/requests/delegation.spec.ts:35:5 › TEST-384 / AC-353: an approver creates, sees and cancels a delegation; the delegate sees it; other roles have no page (4.0s)
+  ✓   8 [chromium] › e2e/requests/delegation.spec.ts:105:5 › TEST-385 / AC-354: loading, empty, load error with Retry, field errors, action errors and disabled button (4.0s)
+  ✓   9 [chromium] › e2e/requests/delegation.spec.ts:188:5 › TEST-386 / AC-355: an allowed delegate sees the acting-for text and controls and approves; an excluded delegate sees none (5.7s)
+  ✓  10 [chromium] › e2e/requests/delegation.spec.ts:234:5 › TEST-387 / AC-356: create, cancel, keep and a delegate's approval work with the keyboard only (4.5s)
+  ✓  11 [chromium] › e2e/requests/delegation.spec.ts:304:5 › TEST-388 / AC-357: the delegation pages have no horizontal overflow and no serious or critical axe findings at 375, 768 and 1280 px (9.2s)
+
+  11 passed (42.8s)

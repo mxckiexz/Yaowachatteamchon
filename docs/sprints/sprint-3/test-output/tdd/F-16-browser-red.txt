@@ -1,0 +1,242 @@
+2026-12-12 1d29c4b
+
+> purchaseflow-server@1.0.0 prisma:seed
+> tsx --env-file-if-exists=.env prisma/seed.ts
+
+Seeded demo accounts.
+
+Running 5 tests using 1 worker
+
+  ✘  1 [chromium] › e2e/requests/delegation.spec.ts:32:5 › TEST-384 / AC-353: an approver creates, sees and cancels a delegation; the delegate sees it; other roles have no page (7.1s)
+  ✘  2 [chromium] › e2e/requests/delegation.spec.ts:102:5 › TEST-385 / AC-354: loading, empty, load error with Retry, field errors, action errors and disabled button (6.7s)
+  ✘  3 [chromium] › e2e/requests/delegation.spec.ts:185:5 › TEST-386 / AC-355: an allowed delegate sees the acting-for text and controls and approves; an excluded delegate sees none (5.8s)
+  ✘  4 [chromium] › e2e/requests/delegation.spec.ts:231:5 › TEST-387 / AC-356: create, cancel, keep and a delegate's approval work with the keyboard only (8.2s)
+  ✘  5 [chromium] › e2e/requests/delegation.spec.ts:301:5 › TEST-388 / AC-357: the delegation pages have no horizontal overflow and no serious or critical axe findings at 375, 768 and 1280 px (8.7s)
+
+
+  1) [chromium] › e2e/requests/delegation.spec.ts:32:5 › TEST-384 / AC-353: an approver creates, sees and cancels a delegation; the delegate sees it; other roles have no page 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Delegations', level: 1 })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Delegations', level: 1 }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Delegations', level: 1 })
+
+
+      40 |     await page.getByRole("link", { name: "Delegations" }).click();
+      41 |     await page.waitForURL("**/delegations");
+    > 42 |     await expect(page.getByRole("heading", { name: "Delegations", level: 1 })).toBeVisible();
+         |                                                                                ^
+      43 |     await expect(page.getByRole("heading", { name: "Delegated by you" })).toBeVisible();
+      44 |     await expect(page.getByRole("heading", { name: "Delegated to you" })).toBeVisible();
+      45 |
+        at /home/user/Yaowachatteamchon/e2e/requests/delegation.spec.ts:42:80
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-0eda4-it-other-roles-have-no-page-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-0eda4-it-other-roles-have-no-page-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-0eda4-it-other-roles-have-no-page-chromium/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/requests-delegation-TEST-3-0eda4-it-other-roles-have-no-page-chromium/error-context.md
+
+  2) [chromium] › e2e/requests/delegation.spec.ts:102:5 › TEST-385 / AC-354: loading, empty, load error with Retry, field errors, action errors and disabled button 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Delegations', level: 1 })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Delegations', level: 1 }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Delegations', level: 1 })
+
+
+      111 |     await expect(page.getByText("Loading...")).toBeVisible();
+      112 |     release();
+    > 113 |     await expect(page.getByRole("heading", { name: "Delegations", level: 1 })).toBeVisible();
+          |                                                                                ^
+      114 |     await page.unroute(DELEGATIONS_API);
+      115 |
+      116 |     // Empty tables
+        at /home/user/Yaowachatteamchon/e2e/requests/delegation.spec.ts:113:80
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-d8d33--errors-and-disabled-button-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-d8d33--errors-and-disabled-button-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-d8d33--errors-and-disabled-button-chromium/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/requests-delegation-TEST-3-d8d33--errors-and-disabled-button-chromium/error-context.md
+
+  3) [chromium] › e2e/requests/delegation.spec.ts:185:5 › TEST-386 / AC-355: an allowed delegate sees the acting-for text and controls and approves; an excluded delegate sees none 
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 403.171875
+    Received:   474.171875
+
+      208 |     const textBox = await delegate.page.getByText("You are acting for Somchai.").boundingBox();
+      209 |     const approveBox = await delegate.page.getByRole("button", { name: "Approve", exact: true }).boundingBox();
+    > 210 |     expect(textBox!.y).toBeLessThan(approveBox!.y);
+          |                        ^
+      211 |     await capture(delegate.page, "delegate-acting-for.png");
+      212 |
+      213 |     await delegate.page.getByRole("button", { name: "Approve", exact: true }).click();
+        at /home/user/Yaowachatteamchon/e2e/requests/delegation.spec.ts:210:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-ec244-excluded-delegate-sees-none-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-ec244-excluded-delegate-sees-none-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-ec244-excluded-delegate-sees-none-chromium/test-failed-4.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-ec244-excluded-delegate-sees-none-chromium/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #5: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-ec244-excluded-delegate-sees-none-chromium/test-failed-5.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #6: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-ec244-excluded-delegate-sees-none-chromium/test-failed-6.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #7: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-ec244-excluded-delegate-sees-none-chromium/test-failed-7.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #8: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-ec244-excluded-delegate-sees-none-chromium/test-failed-8.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/requests-delegation-TEST-3-ec244-excluded-delegate-sees-none-chromium/error-context.md
+
+  4) [chromium] › e2e/requests/delegation.spec.ts:231:5 › TEST-387 / AC-356: create, cancel, keep and a delegate's approval work with the keyboard only 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Delegations', level: 1 })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Delegations', level: 1 }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Delegations', level: 1 })
+
+
+      235 |   try {
+      236 |     await page.goto("/delegations");
+    > 237 |     await expect(page.getByRole("heading", { name: "Delegations", level: 1 })).toBeVisible();
+          |                                                                                ^
+      238 |
+      239 |     // Fields in reading order, all with visible labels
+      240 |     const delegateSelect = page.getByLabel("Delegate", { exact: true });
+        at /home/user/Yaowachatteamchon/e2e/requests/delegation.spec.ts:237:80
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-c62d6-work-with-the-keyboard-only-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-c62d6-work-with-the-keyboard-only-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-c62d6-work-with-the-keyboard-only-chromium/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-c62d6-work-with-the-keyboard-only-chromium/test-failed-4.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #5: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-c62d6-work-with-the-keyboard-only-chromium/test-failed-5.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/requests-delegation-TEST-3-c62d6-work-with-the-keyboard-only-chromium/error-context.md
+
+  5) [chromium] › e2e/requests/delegation.spec.ts:301:5 › TEST-388 / AC-357: the delegation pages have no horizontal overflow and no serious or critical axe findings at 375, 768 and 1280 px 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('row', { name: /Malee/ })
+    Expected: 1
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('row', { name: /Malee/ }) with timeout 5000ms
+      - waiting for getByRole('row', { name: /Malee/ })
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      311 |       await somchai.page.setViewportSize({ width, height: 800 });
+      312 |       await somchai.page.goto("/delegations");
+    > 313 |       await expect(somchai.page.getByRole("row", { name: /Malee/ })).toHaveCount(1);
+          |                                                                      ^
+      314 |       await fillForm(somchai.page, maleeId, bangkokDay(1), bangkokDay(3));
+      315 |       await somchai.page.getByRole("button", { name: "Delegate", exact: true }).click();
+      316 |       await expect(somchai.page.getByRole("alert")).toBeVisible();
+        at /home/user/Yaowachatteamchon/e2e/requests/delegation.spec.ts:313:70
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-a7ced-ings-at-375-768-and-1280-px-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-a7ced-ings-at-375-768-and-1280-px-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-a7ced-ings-at-375-768-and-1280-px-chromium/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-a7ced-ings-at-375-768-and-1280-px-chromium/test-failed-5.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #5: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-a7ced-ings-at-375-768-and-1280-px-chromium/test-failed-4.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #6: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/requests-delegation-TEST-3-a7ced-ings-at-375-768-and-1280-px-chromium/test-failed-6.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/requests-delegation-TEST-3-a7ced-ings-at-375-768-and-1280-px-chromium/error-context.md
+
+  5 failed
+    [chromium] › e2e/requests/delegation.spec.ts:32:5 › TEST-384 / AC-353: an approver creates, sees and cancels a delegation; the delegate sees it; other roles have no page 
+    [chromium] › e2e/requests/delegation.spec.ts:102:5 › TEST-385 / AC-354: loading, empty, load error with Retry, field errors, action errors and disabled button 
+    [chromium] › e2e/requests/delegation.spec.ts:185:5 › TEST-386 / AC-355: an allowed delegate sees the acting-for text and controls and approves; an excluded delegate sees none 
+    [chromium] › e2e/requests/delegation.spec.ts:231:5 › TEST-387 / AC-356: create, cancel, keep and a delegate's approval work with the keyboard only 
+    [chromium] › e2e/requests/delegation.spec.ts:301:5 › TEST-388 / AC-357: the delegation pages have no horizontal overflow and no serious or critical axe findings at 375, 768 and 1280 px 

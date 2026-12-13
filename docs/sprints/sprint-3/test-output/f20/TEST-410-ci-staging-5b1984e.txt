@@ -1,0 +1,23 @@
+Command: gh run view 49094655744 (CI & Docker Build, pull_request run of release PR #114)
+Commit: 5b1984e250fde28334e05607bba894a2822f12c0 (staging)
+Recorded: 2026-12-13T10:10:54Z
+
+url: https://github.com/mxckiexz/Yaowachatteamchon/actions/runs/49094655744
+created: 2026-12-13T09:48:09Z
+head: 5b1984e250fde28334e05607bba894a2822f12c0
+conclusion: success
+job test-and-docker: success
+  success  Set up job
+  success  Initialize containers
+  success  Checkout repository
+  success  Setup Node.js 24
+  success  Setup Python 3.14
+  success  Check deployment scripts without accessing GCP
+  success  Install & Test Backend (Prisma Migrate + Seed + Vitest)
+  success  Install, Test & Build Frontend (Vitest + Production Build)
+  success  Verify Unified Production Dockerfile Build
+  success  Post Setup Python 3.14
+  success  Post Setup Node.js 24
+  success  Post Checkout repository
+  success  Stop containers
+  success  Complete job

@@ -49,9 +49,11 @@ export default function Layout() {
         <div className="navbar-nav me-auto flex-wrap">
           {user.role !== "ADMIN" && <Link className="nav-link" to="/requests">My requests</Link>}
           {user.role === "APPROVER" && <Link className="nav-link" to="/reviews">Review queue</Link>}
+          {user.role === "APPROVER" && <Link className="nav-link" to="/delegations">Delegations</Link>}
           {user.role === "ADMIN" && <Link className="nav-link" to="/all-requests">All requests</Link>}
           {user.role === "ADMIN" && <Link className="nav-link" to="/admin/users">Users</Link>}
           {user.role === "ADMIN" && <Link className="nav-link" to="/admin/departments">Departments</Link>}
+          {user.role === "ADMIN" && <Link className="nav-link" to="/admin/audit-log">Audit log</Link>}
           <Link className="nav-link" to="/dashboard">Dashboard</Link>
           <Link className="nav-link" to="/reports">Reports</Link>
           {user.role !== "ADMIN" && (

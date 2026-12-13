@@ -1,0 +1,15 @@
+Command: curl /api/health, /api/ready, /api/version; python3 deploy/smoke_test.py <production URL> (no smoke credentials, no EXPECTED_COMMIT)
+Target: https://sad61263d-4d7hbszvwq-as.a.run.app
+Date: 2026-12-13T08:17:25+00:00
+Purpose: record that the production database is reachable again before the Sprint 3 release. The running revision is still the old one (b909a19); this is not a release check.
+
+GET /api/health -> {"status":"ok"} [HTTP 200]
+GET /api/ready -> {"status":"ready","db":"connected"} [HTTP 200]
+GET /api/version -> {"commit":"b909a19f2b1a8870a9635399a5121b89c639d2dc"} [HTTP 200]
+
+PASS /api/health
+PASS /api/ready
+PASS /
+PASS /api/auth/me is protected (401 without a session)
+SKIP login: optional smoke credentials not configured
+exit=0

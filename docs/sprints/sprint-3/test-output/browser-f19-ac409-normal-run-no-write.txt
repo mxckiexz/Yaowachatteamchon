@@ -1,0 +1,26 @@
+Command: npx playwright test e2e/quality/f19-ac409.spec.ts --trace off (F19_UPDATE_EVIDENCE not set)
+Commit: 0f1ac89 plus the uncommitted change to e2e/quality/f19-ac409.spec.ts shown in this PR
+Date: 2026-12-13T05:23:47+00:00
+Node: v22.23.5
+Database: new empty PostgreSQL 16 database, migrations applied, seeded by the Playwright global setup
+
+
+> purchaseflow-server@1.0.0 prisma:seed
+> tsx --env-file-if-exists=.env prisma/seed.ts
+
+Seeded demo accounts.
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e/quality/f19-ac409.spec.ts:11:5 › TEST-409 / AC-409: moderate and minor axe findings on Users and Departments are recorded (3.8s)
+
+  1 passed (6.0s)
+exit=0
+
+--- after the run ---
+md5 before: e6d5696268aaf1fb064a90453e41db6a  docs/sprints/sprint-3/evidence/f19/axe-moderate-minor.json
+md5 after:  e6d5696268aaf1fb064a90453e41db6a  docs/sprints/sprint-3/evidence/f19/axe-moderate-minor.json
+git status --porcelain docs/sprints/sprint-3/evidence/f19/:
+(empty above = tracked artifact not modified)
+Output written to:
+test-results/quality-f19-ac409-TEST-409-c328b-nd-Departments-are-recorded-chromium/axe-moderate-minor.json

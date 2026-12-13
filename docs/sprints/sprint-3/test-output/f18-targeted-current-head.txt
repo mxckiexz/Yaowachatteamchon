@@ -1,0 +1,22 @@
+Command: npm test -- tests/f18
+Commit tested: d1bef5f
+Date and time: 2026-12-12 21:03:50 Asia/Bangkok
+Operating system: Windows 11, PowerShell
+Working directory: server/
+
+> purchaseflow-server@1.0.0 test
+> vitest run tests/f18
+
+ RUN v2.1.9 C:/Users/Thanwarat/OneDrive/KMUTT/cpe/CPE334/Yaowachatteamchon/server
+
+ ✓ tests/f18/delegationAudit.test.ts (3 tests) 6008ms
+   ✓ F-18 audit events for F-16 delegation > records delegate as the audit actor and onBehalfOfId as the delegator 477ms
+   ✓ F-18 audit events for F-16 delegation > records onBehalfOfId when a delegate returns a request 385ms
+ ✓ tests/f18/audit.test.ts (7 tests) 5266ms
+   ✓ F-18 audit log > TEST-419 / AC-419: a submitted request creates exactly one audit event 491ms
+   ✓ F-18 audit log > TEST-422: a typed decision comment is never copied into the audit context 991ms
+
+ Test Files 2 passed (2)
+      Tests 10 passed (10)
+   Start at 21:03:50
+   Duration 14.00s (transform 471ms, setup 0ms, collect 1.92s, tests 11.27s, environment 1ms, prepare 322ms)

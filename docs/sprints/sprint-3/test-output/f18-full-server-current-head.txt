@@ -1,0 +1,19 @@
+Command: npm test
+Commit tested: d1bef5f
+Date: 2026-12-12 (Asia/Bangkok)
+Operating system: Windows 11, PowerShell
+Working directory: server/
+
+Final Vitest summary from the run:
+ Test Files  1 failed | 33 passed (34)
+      Tests  7 failed | 287 passed (294)
+   Duration  337.87s
+
+The failures were confined to tests/f15/departments.test.ts. This run used a database with existing department rows, so fixture department codes already existed and the tests expecting fresh department creation received 409. The run is not reported as a passing full suite. The reviewer independently reported 294 passed on a clean database for this commit.
+
+Failing cases:
+- TEST-390: expected department create 201, received 409 (code already existed).
+- TEST-392, TEST-393, TEST-395, TEST-397, TEST-402: setup could not create a department and then read `department.id` from the missing response.
+- TEST-398: both concurrent create calls received 409 because the test code already existed; expected one 201 and one 409.
+
+All F-18 tests passed in the same full-suite run: 10 tests total across `tests/f18/audit.test.ts` and `tests/f18/delegationAudit.test.ts`.

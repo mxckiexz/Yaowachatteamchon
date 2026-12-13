@@ -1,7 +1,7 @@
 # PurchaseFlow Software Requirements Specification (SRS)
 
 PurchaseFlow: Equipment Purchase Approval System. Theme 5: Workflow and Approval System.
-Document version 3.2. Version 1.0 described an earlier design called BuyFlow; version 2.0 realigned the whole baseline with the team's project proposal, version 2.1 records the approved BR-21 baseline addition for F-06, version 2.2 adds BR-22 and BR-23 for F-09, version 2.3 adds BR-24 and BR-25 for F-10, version 2.4 adds BR-26 for F-11, version 2.5 adds BR-27 and BR-28 for F-12, version 2.6 adds BR-29 for F-13, version 2.7 revises F-13 cross-feature rules, version 2.8 adds BR-40 and BR-41 for F-17, version 2.9 adds BR-42 for F-14, version 2.10 adds BR-45 and BR-46 for F-15, version 3.0 adds the Lab 7 rejected-to-draft maintenance rule, version 3.1 records F-15 implementation, and version 3.2 adds BR-43 and BR-44 for F-16 (see the change log).
+Document version 3.3. Version 1.0 described an earlier design called BuyFlow; version 2.0 realigned the whole baseline with the team's project proposal, version 2.1 records the approved BR-21 baseline addition for F-06, version 2.2 adds BR-22 and BR-23 for F-09, version 2.3 adds BR-24 and BR-25 for F-10, version 2.4 adds BR-26 for F-11, version 2.5 adds BR-27 and BR-28 for F-12, version 2.6 adds BR-29 for F-13, version 2.7 revises F-13 cross-feature rules, version 2.8 adds BR-40 and BR-41 for F-17, version 2.9 adds BR-42 for F-14, version 2.10 adds BR-45 and BR-46 for F-15, version 3.0 adds the Lab 7 rejected-to-draft maintenance rule, version 3.1 records F-15 implementation, version 3.2 adds BR-43 and BR-44 for F-16, and version 3.3 adds BR-47 for the planned F-18 append-only audit log (see the change log).
 
 ## 1. Stakeholder problem and context
 
@@ -132,6 +132,7 @@ BR-01 to BR-14 are those of the proposal (BR-09 and BR-10 refined). BR-15 to BR-
 | BR-44 | A delegate must not decide a step when they are the requester, are assigned to any step of that chain, or have already decided a step of the request since it was last submitted. A delegate's decision records the delegate as actor and the delegator as the approver acted for. | 3 |
 | BR-45 | Every user belongs to exactly one active department. Department codes are unique, upper-case identifiers and names are non-empty. A user cannot be assigned to an inactive department. | 3 |
 | BR-46 | Only an administrator manages departments and assigns a user's department. A department with users cannot be made inactive, departments are never deleted, and an administrator cannot change their own department through F-05. | 3 |
+| BR-47 | Supported security and lifecycle actions create exactly one append-only audit event in the same transaction as the action. Events contain only an authenticated actor, safe target data and allow-listed context; credentials, tokens, hashes and unrestricted request bodies are never recorded. Only administrators may read the log. | 3 |
 
 ## 8. Non-functional requirements (NFR)
 
@@ -198,3 +199,4 @@ NFR-01 to NFR-08 are those of the proposal, with measurable targets and a verifi
 | 3.0 | 2026-11-29 | Lab 7 maintenance change: FR-29 allows an owner to reopen a REJECTED request as DRAFT, preserve rejection history, reset active decision fields and approval steps, then edit and resubmit it. |
 | 3.1 | 2026-11-29 | Records the implemented F-15 Department entity, department endpoints and required user membership; pull-request evidence and remaining coverage gaps are recorded in Sprint 3 results. |
 | 3.2 | 2026-11-29 | Added BR-43 and BR-44 for F-16 delegation, and let an allowed delegate act and be notified in BR-26, BR-27 and BR-29. Reason: FR-26 had no rules, and a delegation must keep BR-19. |
+| 3.3 | 2026-12-10 | Added BR-47 for F-18's planned append-only audit log, including atomic event creation, safe context and administrator-only access. |
