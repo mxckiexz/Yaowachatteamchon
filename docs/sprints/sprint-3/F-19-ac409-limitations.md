@@ -4,7 +4,7 @@ Source: `e2e/quality/f19-ac409.spec.ts` (TEST-409), which writes `docs/sprints/s
 
 ## 1. Moderate and minor axe findings
 
-24 finding rows (rules: `landmark-one-main`, `region` on every scanned page; `empty-table-header` on Departments only). The result is the same at 375, 768 and 1280 px. These are not fixed in F-19; they are recorded.
+24 finding rows (rules: `landmark-one-main`, `region` on every scanned page; `empty-table-header` on Departments only). The result is the same at 375, 768 and 1280 px. These are not fixed in F-19; they are recorded. The `region` node count depends on how many table rows exist: this table is from a database with extra department rows (24 nodes on Departments); a fresh database run of the same test gave 16 on Departments, with the same rules and impacts.
 
 | Page | Width (px) | Rule | Impact | Nodes | Note |
 |---|---|---|---|---|---|
