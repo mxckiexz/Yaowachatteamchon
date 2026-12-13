@@ -1,0 +1,20 @@
+who        method path                               -> status error
+anonymous  GET    /api/requests                      -> 401 Authentication required.
+anonymous  GET    /api/reports/summary               -> 401 Authentication required.
+anonymous  GET    /api/delegations                   -> 401 Authentication required.
+anonymous  GET    /api/admin/audit-log               -> 401 Authentication required.
+anonymous  POST   /api/requests/1/approve            -> 401 Authentication required.
+ploy       GET    /api/admin/users                   -> 403 FORBIDDEN
+ploy       GET    /api/admin/departments             -> 403 FORBIDDEN
+ploy       GET    /api/admin/audit-log               -> 403 FORBIDDEN
+ploy       GET    /api/delegations                   -> 403 FORBIDDEN
+ploy       GET    /api/requests?scope=review         -> 403 FORBIDDEN
+ploy       POST   /api/requests/1/approve            -> 403 FORBIDDEN
+ploy       PUT    /api/requests/1/approval-steps     -> 403 FORBIDDEN
+somchai    GET    /api/admin/audit-log               -> 403 FORBIDDEN
+somchai    GET    /api/admin/users                   -> 403 FORBIDDEN
+admin      POST   /api/requests                      -> 403 FORBIDDEN
+nat        GET    /api/requests/1                    -> 404 NOT_FOUND
+nat        POST   /api/requests/1/cancel             -> 404 NOT_FOUND
+ploy       GET    /api/requests/1                    -> 200 
+admin      GET    /api/admin/audit-log               -> 200 

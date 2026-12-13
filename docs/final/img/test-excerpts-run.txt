@@ -1,0 +1,9 @@
+Commit: 0922b00  Date: 2026-12-13T05:04Z  Node: v22.23.5
+Command: cd server && npx vitest run tests/f14/approval-by-amount.test.ts tests/f18/audit-dod.test.ts -t 'TEST-354|TEST-425' --reporter=verbose
+ RUN  v2.1.9 /home/user/Yaowachatteamchon/server
+ ✓ tests/f18/audit-dod.test.ts > F-18 audit log: Definition of Done (API) > TEST-425 / AC-425: only an administrator reads the log, and a refusal carries no event data
+ ✓ tests/f14/approval-by-amount.test.ts > F-14 approval by amount > TEST-354 / AC-323: 10,000.01 with fewer than 2 steps is refused with the exact body and nothing changes
+ Test Files  2 passed (2)
+      Tests  2 passed | 22 skipped (24)
+   Start at  05:04:14
+   Duration  8.11s (transform 193ms, setup 0ms, collect 436ms, tests 7.41s, environment 0ms, prepare 76ms)
