@@ -644,6 +644,8 @@ Labels in **bold** are the exact button, link, heading or field texts in the app
   | `DEPARTMENT CHANGED` | 1 |
   | `USER CHANGED` | 4 |
   | **Total** | **27** |
+
+  UAT-12 adds 4 more events: 1 `DEPARTMENT CREATED`, 1 `DEPARTMENT CHANGED` and 2 `USER CHANGED`. That makes 31 after all cases.
 - Step 4: `No audit events match these filters.` for both.
 - Step 5: the full list returns.
 - Step 6: no password, hash, session id, token or secret appears in any **Context**. There is no event for the failed sign-in of the deactivated Nattapong, nor for the refused alerts of earlier cases.
