@@ -1,0 +1,22 @@
+command: npx playwright test e2e/quality/f19-hardening.spec.ts e2e/quality/f19-complete.spec.ts e2e/quality/f19-ac409.spec.ts --trace off
+commit: 90b0b913abbad68a4b96b4c8f892b9588756076f
+date: 2026-12-13T04:49:31Z
+os: Linux 6.18.44-fc-v1607
+node: v22.23.5
+---
+
+> purchaseflow-server@1.0.0 prisma:seed
+> tsx --env-file-if-exists=.env prisma/seed.ts
+
+Seeded demo accounts.
+
+Running 6 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/quality/f19-ac409.spec.ts:11:5 › TEST-409 / AC-409: moderate and minor axe findings on Users and Departments are recorded (3.9s)
+  ✓  2 [chromium] › e2e/quality/f19-complete.spec.ts:9:5 › TEST-405 / AC-405: Departments is responsive and accessible at supported widths (1.6s)
+  ✓  3 [chromium] › e2e/quality/f19-complete.spec.ts:23:5 › TEST-406 / AC-406: keyboard-only create, edit, cancel and user role/department changes restore focus (1.1s)
+  ✓  4 [chromium] › e2e/quality/f19-complete.spec.ts:80:5 › TEST-407 / AC-407: validation and action failures are exposed as alerts (765ms)
+  ✓  5 [chromium] › e2e/quality/f19-complete.spec.ts:101:5 › TEST-408 / AC-408: representative Users and Departments screenshots are captured (850ms)
+  ✓  6 [chromium] › e2e/quality/f19-hardening.spec.ts:7:5 › TEST-404 / AC-404 / F19-TEST-01: the administrator users screen is usable at the supported widths (1.8s)
+
+  6 passed (11.8s)
