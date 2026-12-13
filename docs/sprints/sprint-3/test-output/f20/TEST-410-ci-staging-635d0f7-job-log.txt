@@ -1,0 +1,1296 @@
+﻿2026-12-13T06:07:11.9483825Z Current runner version: '2.338.2'
+2026-12-13T06:07:11.9510307Z ##[group]Runner Image Provisioner
+2026-12-13T06:07:11.9511347Z Hosted Compute Agent
+2026-12-13T06:07:11.9511982Z Version: 20261111.635
+2026-12-13T06:07:11.9512669Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-13T06:07:11.9513624Z Build Date: 2026-11-11T01:49:01Z
+2026-12-13T06:07:11.9514329Z Worker ID: {a8e246f4-e40f-48b1-890c-2331f543b860}
+2026-12-13T06:07:11.9515118Z Region: northcentralus
+2026-12-13T06:07:11.9515742Z Cloud: Azure
+2026-12-13T06:07:11.9516269Z ##[endgroup]
+2026-12-13T06:07:11.9517863Z ##[group]Operating System
+2026-12-13T06:07:11.9518515Z Ubuntu
+2026-12-13T06:07:11.9519148Z 26.04.1
+2026-12-13T06:07:11.9519706Z LTS
+2026-12-13T06:07:11.9520211Z ##[endgroup]
+2026-12-13T06:07:11.9520833Z ##[group]Runner Image
+2026-12-13T06:07:11.9521441Z Image: ubuntu-26.04
+2026-12-13T06:07:11.9522072Z Version: 20261129.15.1
+2026-12-13T06:07:11.9523753Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-13T06:07:11.9525386Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-13T06:07:11.9526354Z ##[endgroup]
+2026-12-13T06:07:11.9528071Z ##[group]GITHUB_TOKEN Permissions
+2026-12-13T06:07:11.9530274Z Contents: read
+2026-12-13T06:07:11.9530952Z Metadata: read
+2026-12-13T06:07:11.9531544Z ##[endgroup]
+2026-12-13T06:07:11.9534445Z Secret source: Actions
+2026-12-13T06:07:11.9535547Z Cache mode: write
+2026-12-13T06:07:11.9536521Z Prepare workflow directory
+2026-12-13T06:07:11.9995896Z Prepare all required actions
+2026-12-13T06:07:12.0070511Z Getting action download info
+2026-12-13T06:07:12.3226877Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-13T06:07:12.4250163Z Download action repository 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+2026-12-13T06:07:12.7576430Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-13T06:07:13.0400222Z Complete job name: test-and-docker
+2026-12-13T06:07:13.1068532Z ##[group]Checking docker version
+2026-12-13T06:07:13.1082282Z ##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
+2026-12-13T06:07:13.2138493Z '1.54'
+2026-12-13T06:07:13.2155892Z Docker daemon API version: '1.54'
+2026-12-13T06:07:13.2156855Z ##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
+2026-12-13T06:07:13.2351172Z '1.54'
+2026-12-13T06:07:13.2370204Z Docker client API version: '1.54'
+2026-12-13T06:07:13.2376890Z ##[endgroup]
+2026-12-13T06:07:13.2380216Z ##[group]Clean up resources from previous jobs
+2026-12-13T06:07:13.2387265Z ##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=eacec3"
+2026-12-13T06:07:13.2586594Z ##[command]/usr/bin/docker network prune --force --filter "label=eacec3"
+2026-12-13T06:07:13.2758203Z ##[endgroup]
+2026-12-13T06:07:13.2758859Z ##[group]Create local container network
+2026-12-13T06:07:13.2769590Z ##[command]/usr/bin/docker network create --label eacec3 github_network_42c752222afe45389e5696e9fd8fe897
+2026-12-13T06:07:13.3269889Z fae0f5d5849310170f9017c41b209072e76041d872a4958732435c5e071fa79c
+2026-12-13T06:07:13.3294412Z ##[endgroup]
+2026-12-13T06:07:13.3321407Z ##[group]Starting postgres service container
+2026-12-13T06:07:13.3345033Z ##[command]/usr/bin/docker pull postgres:16-alpine
+2026-12-13T06:07:13.7430441Z 16-alpine: Pulling from library/postgres
+2026-12-13T06:07:14.0438107Z aaf58bcf4530: Pulling fs layer
+2026-12-13T06:07:14.0439897Z 916b0eb93fde: Pulling fs layer
+2026-12-13T06:07:14.0441403Z 27d27886f93b: Pulling fs layer
+2026-12-13T06:07:14.0443051Z 23754c26a4ad: Pulling fs layer
+2026-12-13T06:07:14.0444589Z 898651e0ce15: Pulling fs layer
+2026-12-13T06:07:14.0445810Z 572487191001: Pulling fs layer
+2026-12-13T06:07:14.0447123Z 9097855ad67b: Pulling fs layer
+2026-12-13T06:07:14.0448518Z 500db269cc2e: Pulling fs layer
+2026-12-13T06:07:14.0450394Z 0f410340a957: Pulling fs layer
+2026-12-13T06:07:14.0451987Z e2a854d6d25e: Pulling fs layer
+2026-12-13T06:07:14.1560377Z 23754c26a4ad: Download complete
+2026-12-13T06:07:14.1572334Z 572487191001: Download complete
+2026-12-13T06:07:14.1585799Z 500db269cc2e: Download complete
+2026-12-13T06:07:14.1588897Z 0f410340a957: Download complete
+2026-12-13T06:07:14.1590968Z e2a854d6d25e: Download complete
+2026-12-13T06:07:14.1593374Z 11c1972e35d8: Download complete
+2026-12-13T06:07:14.1611450Z 916b0eb93fde: Download complete
+2026-12-13T06:07:14.1619853Z 898651e0ce15: Download complete
+2026-12-13T06:07:14.1634415Z eb872e918173: Download complete
+2026-12-13T06:07:14.1653973Z aaf58bcf4530: Download complete
+2026-12-13T06:07:14.2535154Z 9097855ad67b: Download complete
+2026-12-13T06:07:14.3653866Z 916b0eb93fde: Pull complete
+2026-12-13T06:07:14.3669041Z 898651e0ce15: Pull complete
+2026-12-13T06:07:14.3702507Z 9097855ad67b: Pull complete
+2026-12-13T06:07:14.4617151Z 500db269cc2e: Pull complete
+2026-12-13T06:07:14.4668287Z 0f410340a957: Pull complete
+2026-12-13T06:07:14.7535662Z 27d27886f93b: Download complete
+2026-12-13T06:07:16.4544596Z 23754c26a4ad: Pull complete
+2026-12-13T06:07:16.4563964Z 572487191001: Pull complete
+2026-12-13T06:07:16.4614081Z 27d27886f93b: Pull complete
+2026-12-13T06:07:16.4881486Z e2a854d6d25e: Pull complete
+2026-12-13T06:07:16.4891473Z aaf58bcf4530: Pull complete
+2026-12-13T06:07:16.4899342Z Digest: sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
+2026-12-13T06:07:16.4901853Z Status: Downloaded newer image for postgres:16-alpine
+2026-12-13T06:07:16.4909335Z docker.io/library/postgres:16-alpine
+2026-12-13T06:07:16.5007149Z ##[command]/usr/bin/docker create --name 430ed0c0fc4d4497ae2abd824d4d84a6_postgres16alpine_25eb89 --label eacec3 --network github_network_42c752222afe45389e5696e9fd8fe897 --network-alias postgres -p 5432:5432 --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10 -e "POSTGRES_USER=purchaseflow" -e "POSTGRES_PASSWORD=purchaseflow" -e "POSTGRES_DB=purchaseflow" -e GITHUB_ACTIONS=true -e CI=true postgres:16-alpine
+2026-12-13T06:07:17.2004761Z be7aea41d0b75c4b6bbe83299227604483de61394366f2897287f87d8b73a0f5
+2026-12-13T06:07:17.2055209Z ##[command]/usr/bin/docker start be7aea41d0b75c4b6bbe83299227604483de61394366f2897287f87d8b73a0f5
+2026-12-13T06:07:17.4261369Z be7aea41d0b75c4b6bbe83299227604483de61394366f2897287f87d8b73a0f5
+2026-12-13T06:07:17.4292161Z ##[command]/usr/bin/docker ps --all --filter id=be7aea41d0b75c4b6bbe83299227604483de61394366f2897287f87d8b73a0f5 --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
+2026-12-13T06:07:17.4627885Z be7aea41d0b75c4b6bbe83299227604483de61394366f2897287f87d8b73a0f5 Up Less than a second (health: starting)
+2026-12-13T06:07:17.4658154Z ##[command]/usr/bin/docker port be7aea41d0b75c4b6bbe83299227604483de61394366f2897287f87d8b73a0f5
+2026-12-13T06:07:17.4832717Z 5432/tcp -> 0.0.0.0:5432
+2026-12-13T06:07:17.4833534Z 5432/tcp -> [::]:5432
+2026-12-13T06:07:17.4889730Z ##[endgroup]
+2026-12-13T06:07:17.4899436Z ##[group]Waiting for all services to be ready
+2026-12-13T06:07:17.4914062Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" be7aea41d0b75c4b6bbe83299227604483de61394366f2897287f87d8b73a0f5
+2026-12-13T06:07:17.5084120Z starting
+2026-12-13T06:07:17.5112371Z postgres service is starting, waiting 2 seconds before checking again.
+2026-12-13T06:07:19.5119878Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" be7aea41d0b75c4b6bbe83299227604483de61394366f2897287f87d8b73a0f5
+2026-12-13T06:07:19.5268330Z starting
+2026-12-13T06:07:19.5286051Z postgres service is starting, waiting 3 seconds before checking again.
+2026-12-13T06:07:23.1621962Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" be7aea41d0b75c4b6bbe83299227604483de61394366f2897287f87d8b73a0f5
+2026-12-13T06:07:23.1772495Z healthy
+2026-12-13T06:07:23.1793191Z postgres service is healthy.
+2026-12-13T06:07:23.1794004Z ##[endgroup]
+2026-12-13T06:07:23.2193554Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-13T06:07:23.2194429Z with:
+2026-12-13T06:07:23.2194666Z   persist-credentials: false
+2026-12-13T06:07:23.2194959Z   repository: mxckiexz/Yaowachatteamchon
+2026-12-13T06:07:23.2197611Z   token: ***
+2026-12-13T06:07:23.2197836Z   ssh-strict: true
+2026-12-13T06:07:23.2198061Z   ssh-user: git
+2026-12-13T06:07:23.2198270Z   clean: true
+2026-12-13T06:07:23.2198489Z   sparse-checkout-cone-mode: true
+2026-12-13T06:07:23.2198766Z   fetch-depth: 1
+2026-12-13T06:07:23.2198975Z   fetch-tags: false
+2026-12-13T06:07:23.2199198Z   show-progress: true
+2026-12-13T06:07:23.2199418Z   lfs: false
+2026-12-13T06:07:23.2199619Z   submodules: false
+2026-12-13T06:07:23.2199847Z   set-safe-directory: true
+2026-12-13T06:07:23.2200110Z   allow-unsafe-pr-checkout: false
+2026-12-13T06:07:23.2200619Z ##[endgroup]
+2026-12-13T06:07:23.5185436Z Syncing repository: mxckiexz/Yaowachatteamchon
+2026-12-13T06:07:23.5187427Z ##[group]Getting Git version info
+2026-12-13T06:07:23.5187996Z Working directory is '/home/runner/work/Yaowachatteamchon/Yaowachatteamchon'
+2026-12-13T06:07:23.5189264Z [command]/usr/bin/git version
+2026-12-13T06:07:23.5228471Z git version 2.56.1
+2026-12-13T06:07:23.5251811Z ##[endgroup]
+2026-12-13T06:07:23.5265612Z Temporarily overriding HOME='/home/runner/work/_temp/44e67c20-0101-44c4-bbb3-d63f56fc6a51' before making global git config changes
+2026-12-13T06:07:23.5267314Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-13T06:07:23.5274337Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Yaowachatteamchon/Yaowachatteamchon
+2026-12-13T06:07:23.5351742Z Deleting the contents of '/home/runner/work/Yaowachatteamchon/Yaowachatteamchon'
+2026-12-13T06:07:23.5355617Z ##[group]Determining repository object format
+2026-12-13T06:07:23.5357587Z ##[endgroup]
+2026-12-13T06:07:23.5358343Z ##[group]Initializing the repository
+2026-12-13T06:07:23.5364100Z [command]/usr/bin/git init /home/runner/work/Yaowachatteamchon/Yaowachatteamchon
+2026-12-13T06:07:23.5482086Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-13T06:07:23.5483694Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-13T06:07:23.5484849Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-13T06:07:23.5485816Z hint: call:
+2026-12-13T06:07:23.5486407Z hint:
+2026-12-13T06:07:23.5487155Z hint: 	git config --global init.defaultBranch <name>
+2026-12-13T06:07:23.5487979Z hint:
+2026-12-13T06:07:23.5488723Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-13T06:07:23.5489791Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-13T06:07:23.5490680Z hint:
+2026-12-13T06:07:23.5491302Z hint: 	git branch -m <name>
+2026-12-13T06:07:23.5492038Z hint:
+2026-12-13T06:07:23.5493040Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-13T06:07:23.5494353Z Initialized empty Git repository in /home/runner/work/Yaowachatteamchon/Yaowachatteamchon/.git/
+2026-12-13T06:07:23.5506902Z [command]/usr/bin/git remote add origin https://github.com/mxckiexz/Yaowachatteamchon
+2026-12-13T06:07:23.5584803Z ##[endgroup]
+2026-12-13T06:07:23.5585280Z ##[group]Disabling automatic garbage collection
+2026-12-13T06:07:23.5585709Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-13T06:07:23.5625393Z ##[endgroup]
+2026-12-13T06:07:23.5626399Z ##[group]Setting up auth
+2026-12-13T06:07:23.5626981Z Removing SSH command configuration
+2026-12-13T06:07:23.5632394Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-13T06:07:23.5682280Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-13T06:07:23.6203296Z Removing HTTP extra header
+2026-12-13T06:07:23.6211577Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-13T06:07:23.6252168Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-13T06:07:23.6536914Z Removing includeIf entries pointing to credentials config files
+2026-12-13T06:07:23.6543410Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-13T06:07:23.6588193Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-13T06:07:23.6874020Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-9dc8c0f7-0018-47bf-bd3b-94b85cce5e22.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-13T06:07:23.6915206Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/.git.path /home/runner/work/_temp/git-credentials-9dc8c0f7-0018-47bf-bd3b-94b85cce5e22.config
+2026-12-13T06:07:23.6950187Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-9dc8c0f7-0018-47bf-bd3b-94b85cce5e22.config
+2026-12-13T06:07:23.6988705Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-9dc8c0f7-0018-47bf-bd3b-94b85cce5e22.config
+2026-12-13T06:07:23.7023246Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-9dc8c0f7-0018-47bf-bd3b-94b85cce5e22.config
+2026-12-13T06:07:23.7056152Z ##[endgroup]
+2026-12-13T06:07:23.7056851Z ##[group]Fetching the repository
+2026-12-13T06:07:23.7063889Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +635d0f74112fc9384c0a2a86fea4cd55d5870131:refs/remotes/origin/staging
+2026-12-13T06:07:24.2551012Z From https://github.com/mxckiexz/Yaowachatteamchon
+2026-12-13T06:07:24.2551687Z  * [new ref]         635d0f74112fc9384c0a2a86fea4cd55d5870131 -> origin/staging
+2026-12-13T06:07:24.2561688Z [command]/usr/bin/git branch --list --remote origin/staging
+2026-12-13T06:07:24.2595103Z   origin/staging
+2026-12-13T06:07:24.2602675Z [command]/usr/bin/git rev-parse refs/remotes/origin/staging
+2026-12-13T06:07:24.2629758Z 635d0f74112fc9384c0a2a86fea4cd55d5870131
+2026-12-13T06:07:24.2634325Z ##[endgroup]
+2026-12-13T06:07:24.2635045Z ##[group]Determining the checkout info
+2026-12-13T06:07:24.2636055Z ##[endgroup]
+2026-12-13T06:07:24.2640898Z [command]/usr/bin/git sparse-checkout disable
+2026-12-13T06:07:24.2702232Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-13T06:07:24.2736247Z ##[group]Checking out the ref
+2026-12-13T06:07:24.2740518Z [command]/usr/bin/git checkout --progress --force -B staging refs/remotes/origin/staging
+2026-12-13T06:07:24.3369483Z Switched to a new branch 'staging'
+2026-12-13T06:07:24.3374746Z branch 'staging' set up to track 'origin/staging'.
+2026-12-13T06:07:24.3384959Z ##[endgroup]
+2026-12-13T06:07:24.3444548Z [command]/usr/bin/git log -1 --format=%H
+2026-12-13T06:07:24.3474467Z 635d0f74112fc9384c0a2a86fea4cd55d5870131
+2026-12-13T06:07:24.3489189Z ##[group]Removing auth
+2026-12-13T06:07:24.3489519Z Removing SSH command configuration
+2026-12-13T06:07:24.3489957Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-13T06:07:24.3526874Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-13T06:07:24.3822499Z Removing HTTP extra header
+2026-12-13T06:07:24.3826901Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-13T06:07:24.3865105Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-13T06:07:24.4146266Z Removing includeIf entries pointing to credentials config files
+2026-12-13T06:07:24.4155967Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-13T06:07:24.4186556Z includeif.gitdir:/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/.git.path
+2026-12-13T06:07:24.4188054Z includeif.gitdir:/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/.git/worktrees/*.path
+2026-12-13T06:07:24.4189309Z includeif.gitdir:/github/workspace/.git.path
+2026-12-13T06:07:24.4190153Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-13T06:07:24.4197604Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/.git.path
+2026-12-13T06:07:24.4230526Z /home/runner/work/_temp/git-credentials-9dc8c0f7-0018-47bf-bd3b-94b85cce5e22.config
+2026-12-13T06:07:24.4243870Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-9dc8c0f7\-0018\-47bf\-bd3b\-94b85cce5e22\.config
+2026-12-13T06:07:24.4288315Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/.git/worktrees/*.path
+2026-12-13T06:07:24.4329112Z /home/runner/work/_temp/git-credentials-9dc8c0f7-0018-47bf-bd3b-94b85cce5e22.config
+2026-12-13T06:07:24.4339900Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-9dc8c0f7\-0018\-47bf\-bd3b\-94b85cce5e22\.config
+2026-12-13T06:07:24.4391263Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-13T06:07:24.4420002Z /github/runner_temp/git-credentials-9dc8c0f7-0018-47bf-bd3b-94b85cce5e22.config
+2026-12-13T06:07:24.4430390Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-9dc8c0f7\-0018\-47bf\-bd3b\-94b85cce5e22\.config
+2026-12-13T06:07:24.4473231Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-13T06:07:24.4501295Z /github/runner_temp/git-credentials-9dc8c0f7-0018-47bf-bd3b-94b85cce5e22.config
+2026-12-13T06:07:24.4510735Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-9dc8c0f7\-0018\-47bf\-bd3b\-94b85cce5e22\.config
+2026-12-13T06:07:24.4548285Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-13T06:07:24.4821917Z Removing credentials config '/home/runner/work/_temp/git-credentials-9dc8c0f7-0018-47bf-bd3b-94b85cce5e22.config'
+2026-12-13T06:07:24.4831787Z ##[endgroup]
+2026-12-13T06:07:24.5099214Z ##[group]Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+2026-12-13T06:07:24.5099654Z with:
+2026-12-13T06:07:24.5099866Z   node-version: 24
+2026-12-13T06:07:24.5100085Z   check-latest: false
+2026-12-13T06:07:24.5100321Z   allow-alpha: false
+2026-12-13T06:07:24.5103019Z   token: ***
+2026-12-13T06:07:24.5103289Z   package-manager-cache: true
+2026-12-13T06:07:24.5103560Z ##[endgroup]
+2026-12-13T06:07:24.6474649Z Found in cache @ /opt/hostedtoolcache/node/24.22.3/x64
+2026-12-13T06:07:24.7279768Z ##[group]Environment details
+2026-12-13T06:07:25.0964165Z node: v24.22.3
+2026-12-13T06:07:25.0964884Z npm: 11.19.1
+2026-12-13T06:07:25.0965324Z yarn: 1.22.22
+2026-12-13T06:07:25.0966889Z ##[endgroup]
+2026-12-13T06:07:25.1141025Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-13T06:07:25.1141461Z with:
+2026-12-13T06:07:25.1141857Z   python-version: 3.14
+2026-12-13T06:07:25.1142094Z   check-latest: false
+2026-12-13T06:07:25.1144920Z   token: ***
+2026-12-13T06:07:25.1145271Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-13T06:07:25.1145684Z   update-environment: true
+2026-12-13T06:07:25.1145940Z   allow-prereleases: false
+2026-12-13T06:07:25.1146178Z   freethreaded: false
+2026-12-13T06:07:25.1146411Z ##[endgroup]
+2026-12-13T06:07:25.2399963Z ##[group]Installed versions
+2026-12-13T06:07:25.2523188Z Successfully set up CPython (3.14.10)
+2026-12-13T06:07:25.2523997Z ##[endgroup]
+2026-12-13T06:07:25.2654392Z ##[group]Run bash -n deploy/deploy.sh deploy/release.sh
+2026-12-13T06:07:25.2654887Z [36;1mbash -n deploy/deploy.sh deploy/release.sh[0m
+2026-12-13T06:07:25.2655252Z [36;1mbash deploy/tests/test_deploy_stub.sh[0m
+2026-12-13T06:07:25.2655592Z [36;1mbash deploy/tests/test_release_stub.sh[0m
+2026-12-13T06:07:25.2656018Z [36;1mpython3 -m unittest discover -s deploy/tests -p 'test_smoke.py'[0m
+2026-12-13T06:07:25.2918210Z shell: /usr/bin/bash -e {0}
+2026-12-13T06:07:25.2918623Z env:
+2026-12-13T06:07:25.2918924Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-13T06:07:25.2919833Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-13T06:07:25.2920831Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-13T06:07:25.2921704Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-13T06:07:25.2922547Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-13T06:07:25.2923662Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-13T06:07:25.2924422Z ##[endgroup]
+2026-12-13T06:07:25.3525489Z PASS: dry run is the default and calls neither gcloud nor docker
+2026-12-13T06:07:25.4423226Z PASS: real run with --demo builds for amd64, migrates first, deploys, then sets CLIENT_ORIGIN and APP_COMMIT
+2026-12-13T06:07:25.5128071Z PASS: without --demo only the administrator secret is given to the job
+2026-12-13T06:07:25.5590513Z PASS: a failed migration stops before the service is touched
+2026-12-13T06:07:25.5727392Z PASS: refuses a branch other than main before any call
+2026-12-13T06:07:25.5771246Z PASS: refuses any project other than the course project
+2026-12-13T06:07:25.5839291Z PASS: never creates Cloud SQL, secrets, service accounts, repositories or IAM bindings
+2026-12-13T06:07:25.7093522Z PASS: warns with the fix command when status.url differs from the portal URL, silent when equal
+2026-12-13T06:07:25.7602277Z Service URL: https://demo.example.test
+2026-12-13T06:07:25.7668094Z PASS normal release uses digest and waits for migration
+2026-12-13T06:07:25.7729711Z Rollback: reuse existing image; skip tests, build, migration and seed.
+2026-12-13T06:07:25.7895037Z Service URL: https://demo.example.test
+2026-12-13T06:07:25.7925418Z PASS rollback reuses image without touching migration job
+2026-12-13T06:07:25.8001513Z PASS image failure blocks service update
+2026-12-13T06:07:25.8153606Z PASS migration failure blocks service update
+2026-12-13T06:07:25.8168978Z Invalid image tag.
+2026-12-13T06:07:25.8171786Z PASS invalid tag rejected before GCP calls
+2026-12-13T06:07:27.5489194Z ........
+2026-12-13T06:07:27.5490134Z ----------------------------------------------------------------------
+2026-12-13T06:07:27.5490962Z Ran 8 tests in 0.009s
+2026-12-13T06:07:27.5491273Z 
+2026-12-13T06:07:27.5491474Z OK
+2026-12-13T06:07:27.5491957Z PASS /api/health
+2026-12-13T06:07:27.5492433Z PASS /api/ready
+2026-12-13T06:07:27.5493146Z PASS /
+2026-12-13T06:07:27.5493954Z PASS /api/auth/me is protected (401 without a session)
+2026-12-13T06:07:27.5494496Z PASS /api/health
+2026-12-13T06:07:27.5494790Z PASS /api/health
+2026-12-13T06:07:27.5495079Z PASS /api/ready
+2026-12-13T06:07:27.5495348Z PASS /
+2026-12-13T06:07:27.5495769Z PASS /api/auth/me is protected (401 without a session)
+2026-12-13T06:07:27.5496307Z PASS /api/version matches the released commit
+2026-12-13T06:07:27.5496845Z SKIP login: optional smoke credentials not configured
+2026-12-13T06:07:27.5497825Z PASS /api/health
+2026-12-13T06:07:27.5498113Z PASS /api/ready
+2026-12-13T06:07:27.5498382Z PASS /
+2026-12-13T06:07:27.5498788Z PASS /api/auth/me is protected (401 without a session)
+2026-12-13T06:07:27.5499405Z PASS /api/health
+2026-12-13T06:07:27.5499688Z PASS /api/ready
+2026-12-13T06:07:27.5499947Z PASS /
+2026-12-13T06:07:27.5500190Z PASS /api/health
+2026-12-13T06:07:27.5500452Z PASS /api/ready
+2026-12-13T06:07:27.5500706Z PASS /
+2026-12-13T06:07:27.5501098Z PASS /api/auth/me is protected (401 without a session)
+2026-12-13T06:07:27.5501938Z SKIP login: optional smoke credentials not configured
+2026-12-13T06:07:27.5502275Z PASS /api/health
+2026-12-13T06:07:27.5502494Z PASS /api/ready
+2026-12-13T06:07:27.5502737Z PASS /
+2026-12-13T06:07:27.5503359Z PASS /api/auth/me is protected (401 without a session)
+2026-12-13T06:07:27.5503695Z PASS logout
+2026-12-13T06:07:27.5752203Z ##[group]Run npm ci
+2026-12-13T06:07:27.5752499Z [36;1mnpm ci[0m
+2026-12-13T06:07:27.5752723Z [36;1mnpm run typecheck[0m
+2026-12-13T06:07:27.5753342Z [36;1mnpm run build[0m
+2026-12-13T06:07:27.5753656Z [36;1mnpx prisma migrate deploy[0m
+2026-12-13T06:07:27.5753951Z [36;1mnpm run prisma:seed:container[0m
+2026-12-13T06:07:27.5754226Z [36;1mnpm test[0m
+2026-12-13T06:07:27.5788157Z shell: /usr/bin/bash -e {0}
+2026-12-13T06:07:27.5788429Z env:
+2026-12-13T06:07:27.5788713Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-13T06:07:27.5789185Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-13T06:07:27.5789637Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-13T06:07:27.5790046Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-13T06:07:27.5790456Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-13T06:07:27.5790902Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-13T06:07:27.5791680Z   DATABASE_URL: ***localhost:5432/purchaseflow?schema=public
+2026-12-13T06:07:27.5792073Z   SEED_DEFAULT_PASSWORD: ci-only-demo-password
+2026-12-13T06:07:27.5792422Z   CLIENT_ORIGIN: http://localhost:5173
+2026-12-13T06:07:27.5792704Z ##[endgroup]
+2026-12-13T06:07:34.3144762Z 
+2026-12-13T06:07:34.3145705Z added 171 packages, and audited 172 packages in 7s
+2026-12-13T06:07:34.3146234Z 
+2026-12-13T06:07:34.3146553Z 36 packages are looking for funding
+2026-12-13T06:07:34.3147073Z   run `npm fund` for details
+2026-12-13T06:07:34.3339476Z 
+2026-12-13T06:07:34.3340596Z 6 vulnerabilities (3 moderate, 1 high, 2 critical)
+2026-12-13T06:07:34.3341047Z 
+2026-12-13T06:07:34.3341405Z To address all issues (including breaking changes), run:
+2026-12-13T06:07:34.3341957Z   npm audit fix --force
+2026-12-13T06:07:34.3342185Z 
+2026-12-13T06:07:34.3342375Z Run `npm audit` for details.
+2026-12-13T06:07:34.3356255Z npm warn install-scripts 5 packages have install scripts not yet covered by allowScripts:
+2026-12-13T06:07:34.3357746Z npm warn install-scripts   @prisma/client@5.22.0 (postinstall: node scripts/postinstall.js)
+2026-12-13T06:07:34.3359184Z npm warn install-scripts   @prisma/engines@5.22.0 (postinstall: node scripts/postinstall.js)
+2026-12-13T06:07:34.3360038Z npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+2026-12-13T06:07:34.3360750Z npm warn install-scripts   prisma@5.22.0 (preinstall: node scripts/preinstall-entry.js)
+2026-12-13T06:07:34.3361447Z npm warn install-scripts   esbuild@0.21.5 (postinstall: node install.js)
+2026-12-13T06:07:34.3361893Z npm warn install-scripts
+2026-12-13T06:07:34.3362590Z npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+2026-12-13T06:07:34.5063235Z 
+2026-12-13T06:07:34.5063953Z > purchaseflow-server@1.0.0 typecheck
+2026-12-13T06:07:34.5064498Z > tsc --noEmit
+2026-12-13T06:07:34.5064672Z 
+2026-12-13T06:07:38.6250303Z 
+2026-12-13T06:07:38.6251349Z > purchaseflow-server@1.0.0 build
+2026-12-13T06:07:38.6252079Z > tsc -p tsconfig.build.json
+2026-12-13T06:07:38.6252423Z 
+2026-12-13T06:07:41.9487361Z Prisma schema loaded from prisma/schema.prisma
+2026-12-13T06:07:41.9528641Z Datasource "db": PostgreSQL database "purchaseflow", schema "public" at "localhost:5432"
+2026-12-13T06:07:42.0166036Z 
+2026-12-13T06:07:42.0166839Z 12 migrations found in prisma/migrations
+2026-12-13T06:07:42.0167343Z 
+2026-12-13T06:07:42.0587232Z Applying migration `20261115073122_init`
+2026-12-13T06:07:42.0980686Z Applying migration `20261115073650_total_bigint`
+2026-12-13T06:07:42.1128576Z Applying migration `20261127112744_add_attachment`
+2026-12-13T06:07:42.1245792Z Applying migration `20261127155142_add_comment`
+2026-12-13T06:07:42.1351859Z Applying migration `20261128100000_add_returned_history`
+2026-12-13T06:07:42.1377523Z Applying migration `20261128103000_add_notification`
+2026-12-13T06:07:42.1493910Z Applying migration `20261128120000_add_approval_steps`
+2026-12-13T06:07:42.1653219Z Applying migration `20261129120000_add_department`
+2026-12-13T06:07:42.1765781Z Applying migration `20261130100000_add_reopened_history`
+2026-12-13T06:07:42.1790261Z Applying migration `20261210130000_add_audit_event`
+2026-12-13T06:07:42.1936273Z Applying migration `20261211100000_add_delegation`
+2026-12-13T06:07:42.2096010Z Applying migration `20261211103000_add_delegation_audit_actions`
+2026-12-13T06:07:42.2117523Z 
+2026-12-13T06:07:42.2123173Z The following migration(s) have been applied:
+2026-12-13T06:07:42.2123605Z 
+2026-12-13T06:07:42.2123784Z migrations/
+2026-12-13T06:07:42.2124379Z   └─ 20261115073122_init/
+2026-12-13T06:07:42.2124683Z     └─ migration.sql
+2026-12-13T06:07:42.2125001Z   └─ 20261115073650_total_bigint/
+2026-12-13T06:07:42.2125293Z     └─ migration.sql
+2026-12-13T06:07:42.2125597Z   └─ 20261127112744_add_attachment/
+2026-12-13T06:07:42.2125899Z     └─ migration.sql
+2026-12-13T06:07:42.2126189Z   └─ 20261127155142_add_comment/
+2026-12-13T06:07:42.2126627Z     └─ migration.sql
+2026-12-13T06:07:42.2127085Z   └─ 20261128100000_add_returned_history/
+2026-12-13T06:07:42.2127412Z     └─ migration.sql
+2026-12-13T06:07:42.2127711Z   └─ 20261128103000_add_notification/
+2026-12-13T06:07:42.2128260Z     └─ migration.sql
+2026-12-13T06:07:42.2128607Z   └─ 20261128120000_add_approval_steps/
+2026-12-13T06:07:42.2128912Z     └─ migration.sql
+2026-12-13T06:07:42.2129212Z   └─ 20261129120000_add_department/
+2026-12-13T06:07:42.2129516Z     └─ migration.sql
+2026-12-13T06:07:42.2130081Z   └─ 20261130100000_add_reopened_history/
+2026-12-13T06:07:42.2130681Z     └─ migration.sql
+2026-12-13T06:07:42.2131214Z   └─ 20261210130000_add_audit_event/
+2026-12-13T06:07:42.2131787Z     └─ migration.sql
+2026-12-13T06:07:42.2132324Z   └─ 20261211100000_add_delegation/
+2026-12-13T06:07:42.2132980Z     └─ migration.sql
+2026-12-13T06:07:42.2133642Z   └─ 20261211103000_add_delegation_audit_actions/
+2026-12-13T06:07:42.2134290Z     └─ migration.sql
+2026-12-13T06:07:42.2134693Z       
+2026-12-13T06:07:42.2135244Z All migrations have been successfully applied.
+2026-12-13T06:07:42.3626249Z 
+2026-12-13T06:07:42.3626915Z > purchaseflow-server@1.0.0 prisma:seed:container
+2026-12-13T06:07:42.3627429Z > tsx prisma/seed.ts
+2026-12-13T06:07:42.3627608Z 
+2026-12-13T06:07:43.0153258Z Seeded demo accounts.
+2026-12-13T06:07:43.1500055Z 
+2026-12-13T06:07:43.1500721Z > purchaseflow-server@1.0.0 test
+2026-12-13T06:07:43.1501129Z > vitest run
+2026-12-13T06:07:43.1501292Z 
+2026-12-13T06:07:43.4533637Z 
+2026-12-13T06:07:43.4536311Z [1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server[39m
+2026-12-13T06:07:43.4537293Z 
+2026-12-13T06:07:57.5959964Z [90mstderr[2m | tests/f16/delegation.test.ts[2m > [22m[2mF-16 delegation[2m > [22m[2mTEST-380 / AC-349: a failed history or notification insert during a delegate's decision changes nothing
+2026-12-13T06:07:57.5962312Z [22m[39mPrismaClientUnknownRequestError: 
+2026-12-13T06:07:57.5963740Z Invalid `tx.requestHistory.create()` invocation in
+2026-12-13T06:07:57.5964799Z /home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/src/requestRoutes.ts:267:33
+2026-12-13T06:07:57.5965215Z 
+2026-12-13T06:07:57.5966049Z   264     await notifyEffectiveDelegates(tx, id, next.approverId, locked.requesterId, locked.submittedAt);
+2026-12-13T06:07:57.5966567Z   265   }
+2026-12-13T06:07:57.5966764Z   266 }
+2026-12-13T06:07:57.5967153Z → 267 await tx.requestHistory.create(
+2026-12-13T06:07:57.5967599Z Error occurred during query execution:
+2026-12-13T06:07:57.5969089Z ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "forced by F-16 test", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+2026-12-13T06:07:57.5971697Z     at $n.handleRequestError [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7505[90m)[39m
+2026-12-13T06:07:57.5974258Z     at $n.handleAndLogRequestError [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6623[90m)[39m
+2026-12-13T06:07:57.5975908Z     at $n.request [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6307[90m)[39m
+2026-12-13T06:07:57.5977446Z     at l [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9633[90m)[39m
+2026-12-13T06:07:57.5979306Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/requestRoutes.ts:267:9
+2026-12-13T06:07:57.5981021Z     at Proxy._transactionWithCallback [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8000[90m)[39m
+2026-12-13T06:07:57.5982355Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/requestRoutes.ts:237:21 {
+2026-12-13T06:07:57.5983389Z   clientVersion: [32m'5.22.0'[39m
+2026-12-13T06:07:57.5983678Z }
+2026-12-13T06:07:57.5983802Z 
+2026-12-13T06:07:57.6651686Z [90mstderr[2m | tests/f16/delegation.test.ts[2m > [22m[2mF-16 delegation[2m > [22m[2mTEST-380 / AC-349: a failed history or notification insert during a delegate's decision changes nothing
+2026-12-13T06:07:57.6653590Z [22m[39mPrismaClientUnknownRequestError: 
+2026-12-13T06:07:57.6654291Z Invalid `tx.notification.create()` invocation in
+2026-12-13T06:07:57.6655270Z /home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/src/notifications.ts:20:25
+2026-12-13T06:07:57.6655909Z 
+2026-12-13T06:07:57.6656054Z   17 }
+2026-12-13T06:07:57.6656355Z   18 
+2026-12-13T06:07:57.6657338Z   19 export async function notifyApprover(tx: Prisma.TransactionClient, requestId: number, approverId: number, actorId: number) {
+2026-12-13T06:07:57.6658464Z → 20   await tx.notification.create(
+2026-12-13T06:07:57.6659027Z Error occurred during query execution:
+2026-12-13T06:07:57.6660984Z ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "forced by F-16 test", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+2026-12-13T06:07:57.6666969Z     at $n.handleRequestError [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7505[90m)[39m
+2026-12-13T06:07:57.6669737Z     at $n.handleAndLogRequestError [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6623[90m)[39m
+2026-12-13T06:07:57.6672426Z     at $n.request [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6307[90m)[39m
+2026-12-13T06:07:57.6675355Z     at l [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9633[90m)[39m
+2026-12-13T06:07:57.6677727Z     at Module.notifyApprover [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/notifications.ts:20:3[90m)[39m
+2026-12-13T06:07:57.6679769Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/requestRoutes.ts:263:13
+2026-12-13T06:07:57.6681797Z     at Proxy._transactionWithCallback [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8000[90m)[39m
+2026-12-13T06:07:57.6690763Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/requestRoutes.ts:237:21 {
+2026-12-13T06:07:57.6691759Z   clientVersion: [32m'5.22.0'[39m
+2026-12-13T06:07:57.6692265Z }
+2026-12-13T06:07:57.6692438Z 
+2026-12-13T06:07:58.5916210Z  [32m✓[39m tests/f16/delegation.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 14508[2mms[22m[39m
+2026-12-13T06:07:58.5919046Z    [33m[2m✓[22m[39m F-16 delegation[2m > [22mTEST-370 / AC-339: periods of one delegator never overlap, also when created at the same time; mutual delegations both succeed [33m552[2mms[22m[39m
+2026-12-13T06:07:58.5922171Z    [33m[2m✓[22m[39m F-16 delegation[2m > [22mTEST-374 / AC-343: a delegate approves an intermediate step, a final step, rejects and returns, with the same lifecycle results; the delegator also acts [33m598[2mms[22m[39m
+2026-12-13T06:07:58.5925259Z    [33m[2m✓[22m[39m F-16 delegation[2m > [22mTEST-376 / AC-345: a delegate in the chain, one who already decided, and the requester cannot act; allowed again after a new submit [33m385[2mms[22m[39m
+2026-12-13T06:07:58.5927930Z    [33m[2m✓[22m[39m F-16 delegation[2m > [22mTEST-379 / AC-348: assigned approver against delegate, a cancel against a decision, and a chain that moves during a call [33m6040[2mms[22m[39m
+2026-12-13T06:07:58.5930744Z    [33m[2m✓[22m[39m F-16 delegation[2m > [22mTEST-381 / AC-350: a delegation changes nothing anyone can see; actingFor only on a request the caller may decide now [33m362[2mms[22m[39m
+2026-12-13T06:07:58.5933393Z    [33m[2m✓[22m[39m F-16 delegation[2m > [22mTEST-383 / AC-352: a delegate's role and state can change; an assigned approver stays protected [33m439[2mms[22m[39m
+2026-12-13T06:08:06.3485344Z  [32m✓[39m tests/f17/reports.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 7393[2mms[22m[39m
+2026-12-13T06:08:06.3487736Z    [33m[2m✓[22m[39m F-17 reports and export[2m > [22mTEST-339 / AC-308: headers, exact file name with the Bangkok date, line ends, order and the same set as the summary [33m1067[2mms[22m[39m
+2026-12-13T06:08:06.3490125Z    [33m[2m✓[22m[39m F-17 reports and export[2m > [22mTEST-343 / AC-312: 5,000 rows export, 5,001 are refused, and hidden rows do not count [33m1780[2mms[22m[39m
+2026-12-13T06:08:11.7360428Z [90mstderr[2m | tests/f12/notifications.test.ts[2m > [22m[2mF-12 in-app notifications API[2m > [22m[2mTEST-217 / AC-186: if the notification or the transaction fails, nothing changes
+2026-12-13T06:08:11.7363103Z [22m[39mPrismaClientUnknownRequestError: 
+2026-12-13T06:08:11.7364434Z Invalid `tx.notification.createMany()` invocation in
+2026-12-13T06:08:11.7366085Z /home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/src/notifications.ts:14:25
+2026-12-13T06:08:11.7366982Z 
+2026-12-13T06:08:11.7367327Z   11   select: { id: true },
+2026-12-13T06:08:11.7367772Z   12   orderBy: { id: "asc" },
+2026-12-13T06:08:11.7368597Z   13 });
+2026-12-13T06:08:11.7369450Z → 14 await tx.notification.createMany(
+2026-12-13T06:08:11.7374001Z Error occurred during query execution:
+2026-12-13T06:08:11.7376373Z ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "forced notification failure", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+2026-12-13T06:08:11.7379672Z     at $n.handleRequestError [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7505[90m)[39m
+2026-12-13T06:08:11.7382741Z     at $n.handleAndLogRequestError [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6623[90m)[39m
+2026-12-13T06:08:11.7386510Z     at $n.request [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6307[90m)[39m
+2026-12-13T06:08:11.7389104Z     at l [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9633[90m)[39m
+2026-12-13T06:08:11.7391839Z     at Module.notifyApprovers [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/notifications.ts:14:3[90m)[39m
+2026-12-13T06:08:11.7394310Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/requestRoutes.ts:168:14
+2026-12-13T06:08:11.7397681Z     at Proxy._transactionWithCallback [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8000[90m)[39m
+2026-12-13T06:08:11.7400064Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/requestRoutes.ts:142:21 {
+2026-12-13T06:08:11.7401571Z   clientVersion: [32m'5.22.0'[39m
+2026-12-13T06:08:11.7402790Z }
+2026-12-13T06:08:11.7403360Z 
+2026-12-13T06:08:11.7804505Z [90mstderr[2m | tests/f12/notifications.test.ts[2m > [22m[2mF-12 in-app notifications API[2m > [22m[2mTEST-217 / AC-186: if the notification or the transaction fails, nothing changes
+2026-12-13T06:08:11.7806333Z [22m[39mPrismaClientUnknownRequestError: 
+2026-12-13T06:08:11.7806900Z Invalid `tx.notification.create()` invocation in
+2026-12-13T06:08:11.7807716Z /home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/src/notifications.ts:38:25
+2026-12-13T06:08:11.7808228Z 
+2026-12-13T06:08:11.7808797Z   35   note: { requestId: number; requesterId: number; actorId: number; type: "APPROVED" | "REJECTED" | "RETURNED" }
+2026-12-13T06:08:11.7809481Z   36 ) {
+2026-12-13T06:08:11.7809888Z   37   const { requestId, requesterId, actorId, type } = note;
+2026-12-13T06:08:11.7810501Z → 38   await tx.notification.create(
+2026-12-13T06:08:11.7811196Z Error occurred during query execution:
+2026-12-13T06:08:11.7813686Z ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "forced notification failure", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+2026-12-13T06:08:11.7816090Z     at $n.handleRequestError [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7505[90m)[39m
+2026-12-13T06:08:11.7817561Z     at $n.handleAndLogRequestError [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6623[90m)[39m
+2026-12-13T06:08:11.7819316Z     at $n.request [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6307[90m)[39m
+2026-12-13T06:08:11.7820998Z     at l [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9633[90m)[39m
+2026-12-13T06:08:11.7823558Z     at Module.notifyRequester [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/notifications.ts:38:3[90m)[39m
+2026-12-13T06:08:11.7825175Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/requestRoutes.ts:271:52
+2026-12-13T06:08:11.7826528Z     at Proxy._transactionWithCallback [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8000[90m)[39m
+2026-12-13T06:08:11.7827911Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/requestRoutes.ts:237:21 {
+2026-12-13T06:08:11.7828643Z   clientVersion: [32m'5.22.0'[39m
+2026-12-13T06:08:11.7829042Z }
+2026-12-13T06:08:11.7829154Z 
+2026-12-13T06:08:11.8173477Z [90mstderr[2m | tests/f12/notifications.test.ts[2m > [22m[2mF-12 in-app notifications API[2m > [22m[2mTEST-217 / AC-186: if the notification or the transaction fails, nothing changes
+2026-12-13T06:08:11.8175164Z [22m[39mPrismaClientUnknownRequestError: 
+2026-12-13T06:08:11.8175667Z Invalid `tx.notification.create()` invocation in
+2026-12-13T06:08:11.8176385Z /home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/src/notifications.ts:38:25
+2026-12-13T06:08:11.8176772Z 
+2026-12-13T06:08:11.8177182Z   35   note: { requestId: number; requesterId: number; actorId: number; type: "APPROVED" | "REJECTED" | "RETURNED" }
+2026-12-13T06:08:11.8177729Z   36 ) {
+2026-12-13T06:08:11.8178184Z   37   const { requestId, requesterId, actorId, type } = note;
+2026-12-13T06:08:11.8178892Z → 38   await tx.notification.create(
+2026-12-13T06:08:11.8179260Z Error occurred during query execution:
+2026-12-13T06:08:11.8181306Z ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "forced notification failure", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+2026-12-13T06:08:11.8184385Z     at $n.handleRequestError [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7505[90m)[39m
+2026-12-13T06:08:11.8186173Z     at $n.handleAndLogRequestError [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6623[90m)[39m
+2026-12-13T06:08:11.8187814Z     at $n.request [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6307[90m)[39m
+2026-12-13T06:08:11.8189360Z     at l [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9633[90m)[39m
+2026-12-13T06:08:11.8190792Z     at Module.notifyRequester [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/notifications.ts:38:3[90m)[39m
+2026-12-13T06:08:11.8191795Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/requestRoutes.ts:394:9
+2026-12-13T06:08:11.8193544Z     at Proxy._transactionWithCallback [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8000[90m)[39m
+2026-12-13T06:08:11.8195567Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/requestRoutes.ts:369:21 {
+2026-12-13T06:08:11.8196371Z   clientVersion: [32m'5.22.0'[39m
+2026-12-13T06:08:11.8196670Z }
+2026-12-13T06:08:11.8196797Z 
+2026-12-13T06:08:14.1355917Z  [32m✓[39m tests/f12/notifications.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 7419[2mms[22m[39m
+2026-12-13T06:08:14.1362709Z    [33m[2m✓[22m[39m F-12 in-app notifications API[2m > [22mTEST-216 / AC-185: of simultaneous changes only the winner notifies [33m350[2mms[22m[39m
+2026-12-13T06:08:14.1367469Z    [33m[2m✓[22m[39m F-12 in-app notifications API[2m > [22mTEST-219 / AC-188: the list holds the caller's 50 newest with exact fields and the full unread count [33m693[2mms[22m[39m
+2026-12-13T06:08:14.1371264Z    [33m[2m✓[22m[39m F-12 in-app notifications API[2m > [22mTEST-223 / AC-192: mark all reads every visible one, also beyond 50, and nothing else [33m691[2mms[22m[39m
+2026-12-13T06:08:14.1383634Z    [33m[2m✓[22m[39m F-12 in-app notifications API[2m > [22mTEST-226 / AC-195: notifications and their read state survive a new session [33m370[2mms[22m[39m
+2026-12-13T06:08:20.3438461Z  [32m✓[39m tests/f09/attachments.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 5856[2mms[22m[39m
+2026-12-13T06:08:20.3440378Z    [33m[2m✓[22m[39m F-09 attachments API[2m > [22mTEST-155 / AC-124: nothing changes on a request that is not a draft [33m510[2mms[22m[39m
+2026-12-13T06:08:20.3442368Z    [33m[2m✓[22m[39m F-09 attachments API[2m > [22mTEST-157 / AC-126: only the owner can add or remove [33m1061[2mms[22m[39m
+2026-12-13T06:08:20.3444681Z    [33m[2m✓[22m[39m F-09 attachments API[2m > [22mTEST-165 / AC-134: files stay through the request lifecycle and a new session [33m496[2mms[22m[39m
+2026-12-13T06:08:26.4585461Z  [32m✓[39m tests/lab7/reopen.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 5768[2mms[22m[39m
+2026-12-13T06:08:26.4587786Z    [33m[2m✓[22m[39m Lab 7: reopen a rejected request[2m > [22mL7-TEST-02 / L7-02: an owner who is now an administrator cannot reopen (BR-18) [33m376[2mms[22m[39m
+2026-12-13T06:08:31.3757024Z [90mstderr[2m | tests/f18/audit-dod.test.ts[2m > [22m[2mF-18 audit log: Definition of Done (API)[2m > [22m[2mTEST-424 / AC-424: a failed event insert undoes the action, and a failed action leaves no event
+2026-12-13T06:08:31.3759220Z [22m[39mPrismaClientUnknownRequestError: 
+2026-12-13T06:08:31.3760431Z Invalid `tx.auditEvent.create()` invocation in
+2026-12-13T06:08:31.3761513Z /home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/src/audit.ts:15:24
+2026-12-13T06:08:31.3762110Z 
+2026-12-13T06:08:31.3762359Z   12     context?: Prisma.InputJsonValue;
+2026-12-13T06:08:31.3763008Z   13   },
+2026-12-13T06:08:31.3763304Z   14 ) {
+2026-12-13T06:08:31.3765657Z → 15   return tx.auditEvent.create(
+2026-12-13T06:08:31.3766333Z Error occurred during query execution:
+2026-12-13T06:08:31.3768177Z ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "forced by F-18 test", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+2026-12-13T06:08:31.3770404Z     at $n.handleRequestError [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7505[90m)[39m
+2026-12-13T06:08:31.3771893Z     at $n.handleAndLogRequestError [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6623[90m)[39m
+2026-12-13T06:08:31.3774518Z     at $n.request [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6307[90m)[39m
+2026-12-13T06:08:31.3776707Z     at l [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9633[90m)[39m
+2026-12-13T06:08:31.3778099Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/requestRoutes.ts:165:9
+2026-12-13T06:08:31.3779452Z     at Proxy._transactionWithCallback [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8000[90m)[39m
+2026-12-13T06:08:31.3780625Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/requestRoutes.ts:142:21 {
+2026-12-13T06:08:31.3781230Z   clientVersion: [32m'5.22.0'[39m
+2026-12-13T06:08:31.3781582Z }
+2026-12-13T06:08:31.3781780Z 
+2026-12-13T06:08:31.3978023Z [90mstderr[2m | tests/f18/audit-dod.test.ts[2m > [22m[2mF-18 audit log: Definition of Done (API)[2m > [22m[2mTEST-424 / AC-424: a failed event insert undoes the action, and a failed action leaves no event
+2026-12-13T06:08:31.3979456Z [22m[39mPrismaClientUnknownRequestError: 
+2026-12-13T06:08:31.3980236Z Invalid `tx.auditEvent.create()` invocation in
+2026-12-13T06:08:31.3981294Z /home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/src/audit.ts:15:24
+2026-12-13T06:08:31.3981944Z 
+2026-12-13T06:08:31.3982205Z   12     context?: Prisma.InputJsonValue;
+2026-12-13T06:08:31.3982704Z   13   },
+2026-12-13T06:08:31.3983256Z   14 ) {
+2026-12-13T06:08:31.3983867Z → 15   return tx.auditEvent.create(
+2026-12-13T06:08:31.3984489Z Error occurred during query execution:
+2026-12-13T06:08:31.3986642Z ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "forced by F-18 test", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+2026-12-13T06:08:31.3988950Z     at $n.handleRequestError [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7505[90m)[39m
+2026-12-13T06:08:31.3990761Z     at $n.handleAndLogRequestError [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6623[90m)[39m
+2026-12-13T06:08:31.3992102Z     at $n.request [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6307[90m)[39m
+2026-12-13T06:08:31.3993727Z     at l [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9633[90m)[39m
+2026-12-13T06:08:31.3994976Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/adminRoutes.ts:96:7
+2026-12-13T06:08:31.3996172Z     at Proxy._transactionWithCallback [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8000[90m)[39m
+2026-12-13T06:08:31.3997301Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/adminRoutes.ts:70:20 {
+2026-12-13T06:08:31.3997875Z   clientVersion: [32m'5.22.0'[39m
+2026-12-13T06:08:31.3998143Z }
+2026-12-13T06:08:31.3998246Z 
+2026-12-13T06:08:31.4337315Z [90mstderr[2m | tests/f18/audit-dod.test.ts[2m > [22m[2mF-18 audit log: Definition of Done (API)[2m > [22m[2mTEST-424 / AC-424: a failed event insert undoes the action, and a failed action leaves no event
+2026-12-13T06:08:31.4339065Z [22m[39mPrismaClientUnknownRequestError: 
+2026-12-13T06:08:31.4339777Z Invalid `tx.requestHistory.create()` invocation in
+2026-12-13T06:08:31.4340813Z /home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/src/requestRoutes.ts:267:33
+2026-12-13T06:08:31.4341462Z 
+2026-12-13T06:08:31.4342152Z   264     await notifyEffectiveDelegates(tx, id, next.approverId, locked.requesterId, locked.submittedAt);
+2026-12-13T06:08:31.4343375Z   265   }
+2026-12-13T06:08:31.4343769Z   266 }
+2026-12-13T06:08:31.4344281Z → 267 await tx.requestHistory.create(
+2026-12-13T06:08:31.4344659Z Error occurred during query execution:
+2026-12-13T06:08:31.4346888Z ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "forced by F-18 test", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+2026-12-13T06:08:31.4349886Z     at $n.handleRequestError [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7505[90m)[39m
+2026-12-13T06:08:31.4352203Z     at $n.handleAndLogRequestError [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6623[90m)[39m
+2026-12-13T06:08:31.4354908Z     at $n.request [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6307[90m)[39m
+2026-12-13T06:08:31.4356358Z     at l [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9633[90m)[39m
+2026-12-13T06:08:31.4357774Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/requestRoutes.ts:267:9
+2026-12-13T06:08:31.4359109Z     at Proxy._transactionWithCallback [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8000[90m)[39m
+2026-12-13T06:08:31.4360880Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/requestRoutes.ts:237:21 {
+2026-12-13T06:08:31.4362017Z   clientVersion: [32m'5.22.0'[39m
+2026-12-13T06:08:31.4362495Z }
+2026-12-13T06:08:31.4362682Z 
+2026-12-13T06:08:31.5856703Z  [32m✓[39m tests/f18/audit-dod.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 4737[2mms[22m[39m
+2026-12-13T06:08:31.5859254Z    [33m[2m✓[22m[39m F-18 audit log: Definition of Done (API)[2m > [22mTEST-419a / AC-419: every mandatory action writes exactly one event, with the actor and target [33m342[2mms[22m[39m
+2026-12-13T06:08:31.5862703Z    [33m[2m✓[22m[39m F-18 audit log: Definition of Done (API)[2m > [22mTEST-419b / AC-419: two administrators who change each other's account at the same time never deadlock [33m336[2mms[22m[39m
+2026-12-13T06:08:40.5581804Z  [32m✓[39m tests/f14/approval-by-amount.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 8602[2mms[22m[39m
+2026-12-13T06:08:40.5584073Z    [33m[2m✓[22m[39m F-14 approval by amount[2m > [22mTEST-360 / AC-329: a submit that runs with a change never stores too few steps [33m1151[2mms[22m[39m
+2026-12-13T06:08:40.5586096Z    [33m[2m✓[22m[39m F-14 approval by amount[2m > [22mTEST-360 / AC-329: the check reads the amount and the steps after the request row is locked [33m1040[2mms[22m[39m
+2026-12-13T06:08:44.7131101Z  [32m✓[39m tests/f10/comments.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 3806[2mms[22m[39m
+2026-12-13T06:08:44.7133113Z    [33m[2m✓[22m[39m F-10 comments API[2m > [22mTEST-185 / AC-154: comments stay after status changes and a new session [33m441[2mms[22m[39m
+2026-12-13T06:08:51.7495442Z [90mstderr[2m | tests/f13/multi-step-approval.test.ts[2m > [22m[2mF-13 multi-step approval[2m > [22m[2mTEST-246 / AC-215: history failure rolls back the step decision
+2026-12-13T06:08:51.7497319Z [22m[39mPrismaClientUnknownRequestError: 
+2026-12-13T06:08:51.7498122Z Invalid `tx.requestHistory.create()` invocation in
+2026-12-13T06:08:51.7499207Z /home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/src/requestRoutes.ts:267:33
+2026-12-13T06:08:51.7499824Z 
+2026-12-13T06:08:51.7500532Z   264     await notifyEffectiveDelegates(tx, id, next.approverId, locked.requesterId, locked.submittedAt);
+2026-12-13T06:08:51.7501268Z   265   }
+2026-12-13T06:08:51.7501486Z   266 }
+2026-12-13T06:08:51.7501859Z → 267 await tx.requestHistory.create(
+2026-12-13T06:08:51.7502249Z Error occurred during query execution:
+2026-12-13T06:08:51.7504448Z ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "forced f13 history failure", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+2026-12-13T06:08:51.7507535Z     at $n.handleRequestError [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7505[90m)[39m
+2026-12-13T06:08:51.7509740Z     at $n.handleAndLogRequestError [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6623[90m)[39m
+2026-12-13T06:08:51.7511636Z     at $n.request [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6307[90m)[39m
+2026-12-13T06:08:51.7513353Z     at l [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9633[90m)[39m
+2026-12-13T06:08:51.7514413Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/requestRoutes.ts:267:9
+2026-12-13T06:08:51.7515986Z     at Proxy._transactionWithCallback [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8000[90m)[39m
+2026-12-13T06:08:51.7517273Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/requestRoutes.ts:237:21 {
+2026-12-13T06:08:51.7517862Z   clientVersion: [32m'5.22.0'[39m
+2026-12-13T06:08:51.7518134Z }
+2026-12-13T06:08:51.7518249Z 
+2026-12-13T06:08:51.9512436Z  [32m✓[39m tests/f13/multi-step-approval.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 6901[2mms[22m[39m
+2026-12-13T06:08:59.9938298Z [90mstdout[2m | tests/f07/search-filter.test.ts[2m > [22m[2mF-07 search and filter[2m > [22m[2mTEST-118 / AC-86: measures 20 unfiltered calls over 200 rows
+2026-12-13T06:08:59.9943673Z [22m[39m{"test":"TEST-118","rows":200,"warmup":1,"calls":20,"medianMs":7.922484499999882,"p95Ms":9.878806999999142,"maxMs":10.338842999999542,"durationsMs":[7.573468999999932,7.57732599999963,7.585170999999718,7.6127419999993435,7.62404399999923,7.635715999999775,7.753396999999495,7.779435999999805,7.7882620000000315,7.887448999999833,7.957519999999931,8.023393999999826,8.065703000000212,8.083526000000347,9.000438000000031,9.153374999999869,9.171439000000646,9.519462999999632,9.878806999999142,10.338842999999542]}
+2026-12-13T06:08:59.9945943Z 
+2026-12-13T06:09:02.8009258Z  [32m✓[39m tests/f07/search-filter.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 10505[2mms[22m[39m
+2026-12-13T06:09:02.8011727Z    [33m[2m✓[22m[39m F-07 search and filter[2m > [22mTEST-106 / AC-74: keeps the default mine list [33m421[2mms[22m[39m
+2026-12-13T06:09:02.8013770Z    [33m[2m✓[22m[39m F-07 search and filter[2m > [22mTEST-107 / AC-75: filters each valid status [33m364[2mms[22m[39m
+2026-12-13T06:09:02.8015447Z    [33m[2m✓[22m[39m F-07 search and filter[2m > [22mTEST-108 / AC-76: filters each valid category [33m387[2mms[22m[39m
+2026-12-13T06:09:02.8016920Z    [33m[2m✓[22m[39m F-07 search and filter[2m > [22mTEST-109 / AC-77: searches request number, item name, description and reason [33m355[2mms[22m[39m
+2026-12-13T06:09:02.8017963Z    [33m[2m✓[22m[39m F-07 search and filter[2m > [22mTEST-110 / AC-78: combines filters with AND [33m343[2mms[22m[39m
+2026-12-13T06:09:02.8019060Z    [33m[2m✓[22m[39m F-07 search and filter[2m > [22mTEST-111 / AC-79: clear-equivalent empty filters return the complete list [33m337[2mms[22m[39m
+2026-12-13T06:09:02.8020213Z    [33m[2m✓[22m[39m F-07 search and filter[2m > [22mTEST-112 / AC-80: all roles keep their visibility scope [33m1323[2mms[22m[39m
+2026-12-13T06:09:02.8021261Z    [33m[2m✓[22m[39m F-07 search and filter[2m > [22mTEST-114 / AC-82: administrator can filter all requests [33m980[2mms[22m[39m
+2026-12-13T06:09:02.8022696Z    [33m[2m✓[22m[39m F-07 search and filter[2m > [22mTEST-116 / AC-84: anonymous and unauthorized scopes return no data [33m655[2mms[22m[39m
+2026-12-13T06:09:02.8024944Z    [33m[2m✓[22m[39m F-07 search and filter[2m > [22mTEST-117 / AC-85: hidden rows never appear in the payload [33m681[2mms[22m[39m
+2026-12-13T06:09:02.8026904Z    [33m[2m✓[22m[39m F-07 search and filter[2m > [22mTEST-118 / AC-86: measures 20 unfiltered calls over 200 rows [33m519[2mms[22m[39m
+2026-12-13T06:09:02.8028760Z    [33m[2m✓[22m[39m F-07 search and filter[2m > [22mTEST-124 / AC-92: searches every literal metacharacter [33m395[2mms[22m[39m
+2026-12-13T06:09:02.8030878Z    [33m[2m✓[22m[39m F-07 search and filter[2m > [22mTEST-113 / AC-81: review filtering returns other users submitted rows and narrows by text [33m709[2mms[22m[39m
+2026-12-13T06:09:02.8032479Z    [33m[2m✓[22m[39m F-07 search and filter[2m > [22mTEST-115 / AC-83: rejects invalid scope, status and category with field errors [33m329[2mms[22m[39m
+2026-12-13T06:09:02.8035069Z    [33m[2m✓[22m[39m F-07 search and filter[2m > [22mTEST-125 / AC-93: handles repeated, lower-case and empty parameters [33m340[2mms[22m[39m
+2026-12-13T06:09:02.8036245Z    [33m[2m✓[22m[39m F-07 search and filter[2m > [22mTEST-126 / AC-94: accepts 100 characters and rejects 101 [33m331[2mms[22m[39m
+2026-12-13T06:09:02.8037270Z    [33m[2m✓[22m[39m F-07 search and filter[2m > [22mTEST-127 / AC-95: NULL category and reason are safe to filter [33m351[2mms[22m[39m
+2026-12-13T06:09:02.8038367Z    [33m[2m✓[22m[39m F-07 search and filter[2m > [22mTEST-128 / AC-96: review status filtering returns an empty list for APPROVED [33m327[2mms[22m[39m
+2026-12-13T06:09:12.1738588Z  [32m✓[39m tests/f02/create-edit-submit.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 9017[2mms[22m[39m
+2026-12-13T06:09:12.1748709Z    [33m[2m✓[22m[39m F-02 create[2m > [22mTEST-16 / AC-13: creates a DRAFT with a request number; the server calculates the total and ignores a client total [33m383[2mms[22m[39m
+2026-12-13T06:09:12.1752188Z    [33m[2m✓[22m[39m F-02 create[2m > [22mTEST-18 / AC-14: item name and description rules; nothing is stored on failure [33m377[2mms[22m[39m
+2026-12-13T06:09:12.1755254Z    [33m[2m✓[22m[39m F-02 create[2m > [22mTEST-19 / AC-14: quantity boundaries (0, 1001, 1.5, -1 and text fail; 1 and 1000 pass) [33m354[2mms[22m[39m
+2026-12-13T06:09:12.1765040Z    [33m[2m✓[22m[39m F-02 create[2m > [22mTEST-20 / AC-14: unit price boundaries (0, -1, 10.505, 1000000.01 fail; 0.01 and 1000000 pass) [33m361[2mms[22m[39m
+2026-12-13T06:09:12.1767777Z    [33m[2m✓[22m[39m F-02 create[2m > [22mTEST-21 / AC-14: the category must be one of the list and the reason has a length limit [33m373[2mms[22m[39m
+2026-12-13T06:09:12.1768968Z    [33m[2m✓[22m[39m F-02 create[2m > [22mTEST-22 / AC-15: 20 simultaneous creates get 20 different request numbers [33m414[2mms[22m[39m
+2026-12-13T06:09:12.1770400Z    [33m[2m✓[22m[39m F-02 create[2m > [22mTEST-31 / AC-22: the administrator cannot create a request [33m327[2mms[22m[39m
+2026-12-13T06:09:12.1771580Z    [33m[2m✓[22m[39m F-02 create[2m > [22mTEST-32 / AC-22: an approver can create a request of their own [33m328[2mms[22m[39m
+2026-12-13T06:09:12.1772611Z    [33m[2m✓[22m[39m F-02 edit[2m > [22mTEST-23 / AC-16: the owner edits a DRAFT; the total is recalculated and the number stays [33m343[2mms[22m[39m
+2026-12-13T06:09:12.1775886Z    [33m[2m✓[22m[39m F-02 edit[2m > [22mTEST-24 / AC-17: only a DRAFT can be edited (SUBMITTED, APPROVED, REJECTED, CANCELLED are refused) [33m381[2mms[22m[39m
+2026-12-13T06:09:12.1777966Z    [33m[2m✓[22m[39m F-02 edit[2m > [22mTEST-25 / AC-17: someone who is not the owner (requester, approver, administrator) gets 404 [33m1305[2mms[22m[39m
+2026-12-13T06:09:12.1779789Z    [33m[2m✓[22m[39m F-02 submit[2m > [22mTEST-26 / AC-18: the owner submits a complete DRAFT [33m340[2mms[22m[39m
+2026-12-13T06:09:12.1781503Z    [33m[2m✓[22m[39m F-02 submit[2m > [22mTEST-27 / AC-19: a draft without a reason or a category cannot be submitted (INCOMPLETE) [33m375[2mms[22m[39m
+2026-12-13T06:09:12.1782733Z    [33m[2m✓[22m[39m F-02 submit[2m > [22mTEST-28 / AC-20: submitting a request that is not a DRAFT gives 409 and changes nothing [33m346[2mms[22m[39m
+2026-12-13T06:09:12.1785072Z    [33m[2m✓[22m[39m F-02 submit[2m > [22mTEST-29 / AC-20: someone who is not the owner gets 404 when submitting [33m983[2mms[22m[39m
+2026-12-13T06:09:12.1787179Z    [33m[2m✓[22m[39m F-02 submit[2m > [22mTEST-30 / AC-21: editing and submitting one user's request leaves another user's request untouched [33m677[2mms[22m[39m
+2026-12-13T06:09:16.7755555Z  [32m✓[39m tests/f15/departments.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 4241[2mms[22m[39m
+2026-12-13T06:09:16.7759154Z    [33m[2m✓[22m[39m F-15 departments[2m > [22mTEST-394 / AC-394: department responses contain only safe fields [33m333[2mms[22m[39m
+2026-12-13T06:09:16.7760558Z    [33m[2m✓[22m[39m F-15 departments[2m > [22mTEST-395 / AC-395: assignment returns the safe department in login, me and list [33m664[2mms[22m[39m
+2026-12-13T06:09:16.7761996Z    [33m[2m✓[22m[39m F-15 departments[2m > [22mTEST-396 / AC-396: self-change and protected approver checks keep priority [33m381[2mms[22m[39m
+2026-12-13T06:09:16.7764169Z    [33m[2m✓[22m[39m F-15 departments[2m > [22mTEST-397 / AC-397: changing membership does not alter request rows [33m393[2mms[22m[39m
+2026-12-13T06:09:16.7765932Z    [33m[2m✓[22m[39m F-15 departments[2m > [22mTEST-399 / AC-399: only administrators can access department administration [33m649[2mms[22m[39m
+2026-12-13T06:09:26.0317387Z [90mstderr[2m | tests/f11/return-editing.test.ts[2m > [22m[2mF-11 return for editing[2m > [22m[2mTEST-199 / AC-170: history failure rolls back status
+2026-12-13T06:09:26.0321575Z [22m[39mError: forced history failure
+2026-12-13T06:09:26.0323282Z     at Object.history.create [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mtests/f11/return-editing.test.ts:91:265[90m)[39m
+2026-12-13T06:09:26.0325154Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/requestRoutes.ts:390:33
+2026-12-13T06:09:26.0327348Z     at Proxy._transactionWithCallback [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8000[90m)[39m
+2026-12-13T06:09:26.0328497Z 
+2026-12-13T06:09:26.0546572Z  [32m✓[39m tests/f11/return-editing.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 8940[2mms[22m[39m
+2026-12-13T06:09:26.0549587Z    [33m[2m✓[22m[39m F-11 return for editing[2m > [22mTEST-191 / AC-160 to AC-162: valid return updates status and records history [33m744[2mms[22m[39m
+2026-12-13T06:09:26.0551211Z    [33m[2m✓[22m[39m F-11 return for editing[2m > [22mTEST-192 / AC-163: owner edits and resubmits a returned request [33m706[2mms[22m[39m
+2026-12-13T06:09:26.0552488Z    [33m[2m✓[22m[39m F-11 return for editing[2m > [22mTEST-193 / AC-164: only another approver may return [33m1390[2mms[22m[39m
+2026-12-13T06:09:26.0554660Z    [33m[2m✓[22m[39m F-11 return for editing[2m > [22mTEST-194 / AC-165: draft is hidden and terminal statuses return 409 [33m755[2mms[22m[39m
+2026-12-13T06:09:26.0555851Z    [33m[2m✓[22m[39m F-11 return for editing[2m > [22mTEST-195 / AC-166 and AC-179: valid boundaries pass and invalid reasons fail [33m821[2mms[22m[39m
+2026-12-13T06:09:26.0556963Z    [33m[2m✓[22m[39m F-11 return for editing[2m > [22mTEST-196 / AC-167: hidden, unknown and non-numeric ids return 404 [33m708[2mms[22m[39m
+2026-12-13T06:09:26.0559030Z    [33m[2m✓[22m[39m F-11 return for editing[2m > [22mTEST-197 / AC-168: origin, session and malformed JSON checks are enforced [33m347[2mms[22m[39m
+2026-12-13T06:09:26.0561520Z    [33m[2m✓[22m[39m F-11 return for editing[2m > [22mTEST-198 / AC-169: concurrent returns and cancel have only contract-allowed outcomes [33m1128[2mms[22m[39m
+2026-12-13T06:09:26.0564170Z    [33m[2m✓[22m[39m F-11 return for editing[2m > [22mTEST-199 / AC-170: history failure rolls back status [33m678[2mms[22m[39m
+2026-12-13T06:09:35.6109441Z  [32m✓[39m tests/f04/lists-detail-history.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 9201[2mms[22m[39m
+2026-12-13T06:09:35.6111359Z    [33m[2m✓[22m[39m F-04 lists[2m > [22mTEST-51 / AC-33: a user lists only their own requests, newest first [33m744[2mms[22m[39m
+2026-12-13T06:09:35.6113195Z    [33m[2m✓[22m[39m F-04 lists[2m > [22mTEST-52 / AC-34: the review queue holds only submitted requests of others, oldest first [33m1412[2mms[22m[39m
+2026-12-13T06:09:35.6114484Z    [33m[2m✓[22m[39m F-04 lists[2m > [22mTEST-53 / AC-34: a requester and the administrator get 403 and no data from the review queue [33m648[2mms[22m[39m
+2026-12-13T06:09:35.6115681Z    [33m[2m✓[22m[39m F-04 lists[2m > [22mTEST-58 / AC-37: only the administrator can list all requests, and can read any of them [33m1649[2mms[22m[39m
+2026-12-13T06:09:35.6116866Z    [33m[2m✓[22m[39m F-04 detail and history[2m > [22mTEST-54 / AC-35: the owner sees every field, the rejection reason and the history in order [33m705[2mms[22m[39m
+2026-12-13T06:09:35.6118123Z    [33m[2m✓[22m[39m F-04 detail and history[2m > [22mTEST-55 / AC-35: an approver can open a submitted request but not another user's draft [33m691[2mms[22m[39m
+2026-12-13T06:09:35.6119272Z    [33m[2m✓[22m[39m F-04 detail and history[2m > [22mTEST-56 / AC-35: another requester gets 404 and no request data [33m676[2mms[22m[39m
+2026-12-13T06:09:35.6120502Z    [33m[2m✓[22m[39m F-04 detail and history[2m > [22mTEST-57 / AC-36: the history endpoint has the same visibility and order as the detail [33m1010[2mms[22m[39m
+2026-12-13T06:09:42.4018977Z  [32m✓[39m tests/q/security.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 6462[2mms[22m[39m
+2026-12-13T06:09:42.4022163Z    [33m[2m✓[22m[39m NFR-09 input is data (penetration-style checks, automated)[2m > [22mTEST-80 / AC-45: SQL metacharacters never log anyone in, never cause a 500, and are stored unchanged [33m2975[2mms[22m[39m
+2026-12-13T06:09:42.4025507Z    [33m[2m✓[22m[39m NFR-09 input is data (penetration-style checks, automated)[2m > [22mTEST-81 / AC-46: fields owned by the server cannot be set by the client [33m1060[2mms[22m[39m
+2026-12-13T06:09:42.4028197Z    [33m[2m✓[22m[39m NFR-09 input is data (penetration-style checks, automated)[2m > [22mTEST-83 / AC-48: an oversized body gives 413 and a JSON error without a stack [33m326[2mms[22m[39m
+2026-12-13T06:09:42.4031419Z    [33m[2m✓[22m[39m NFR-09 input is data (penetration-style checks, automated)[2m > [22mTEST-84 / AC-49: the session cookie is HttpOnly, SameSite=Lax, Path=/ and lasts 8 hours [33m322[2mms[22m[39m
+2026-12-13T06:09:42.4034425Z    [33m[2m✓[22m[39m AC-51 data side: HTML in text is stored as typed[2m > [22mreturns HTML text unchanged from the API (the UI escapes it, see TEST-86) [33m704[2mms[22m[39m
+2026-12-13T06:09:49.9055052Z  [32m✓[39m tests/f08-dashboard.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 7175[2mms[22m[39m
+2026-12-13T06:09:49.9057118Z    [33m[2m✓[22m[39m F-08 dashboard[2m > [22mTEST-132 / AC-100: requester receives only own status counts [33m721[2mms[22m[39m
+2026-12-13T06:09:49.9058998Z    [33m[2m✓[22m[39m F-08 dashboard[2m > [22mTEST-134 / AC-102: approver gets own counts and review waiting [33m1067[2mms[22m[39m
+2026-12-13T06:09:49.9060851Z    [33m[2m✓[22m[39m F-08 dashboard[2m > [22mTEST-135 / AC-103: administrator counts match database groupBy [33m328[2mms[22m[39m
+2026-12-13T06:09:49.9062968Z    [33m[2m✓[22m[39m F-08 dashboard[2m > [22mTEST-138 / AC-106: response contains counts only for requester [33m990[2mms[22m[39m
+2026-12-13T06:09:49.9064767Z    [33m[2m✓[22m[39m F-08 dashboard[2m > [22mTEST-133 / AC-101: unknown query parameters cannot change scope [33m330[2mms[22m[39m
+2026-12-13T06:09:49.9066464Z    [33m[2m✓[22m[39m F-08 dashboard[2m > [22mTEST-136 / AC-104: every status key is present and numeric [33m326[2mms[22m[39m
+2026-12-13T06:09:49.9068110Z    [33m[2m✓[22m[39m F-08 dashboard[2m > [22mTEST-146 / AC-115: a new requester starts with five zero counts [33m1313[2mms[22m[39m
+2026-12-13T06:09:49.9069841Z    [33m[2m✓[22m[39m F-08 dashboard[2m > [22mTEST-147 / AC-116: status transitions move dashboard counts [33m754[2mms[22m[39m
+2026-12-13T06:09:55.8973549Z [90mstderr[2m | tests/f06/cancel-request.test.ts[2m > [22m[2mF-06 cancel request[2m > [22m[2mTEST-100 / AC-67: a history failure rolls back the status update
+2026-12-13T06:09:55.8974573Z [22m[39mError: forced history failure
+2026-12-13T06:09:55.8975494Z     at Object.failingHistory.create [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mtests/f06/cancel-request.test.ts:102:53[90m)[39m
+2026-12-13T06:09:55.8977294Z     at [90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39msrc/requestRoutes.ts:317:33
+2026-12-13T06:09:55.8979648Z     at Proxy._transactionWithCallback [90m(/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/server/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8000[90m)[39m
+2026-12-13T06:09:55.8980779Z 
+2026-12-13T06:09:57.2710106Z  [32m✓[39m tests/f06/cancel-request.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 7037[2mms[22m[39m
+2026-12-13T06:09:57.2711524Z    [33m[2m✓[22m[39m F-06 cancel request[2m > [22mTEST-93 / AC-58: the owner cancels a draft [33m405[2mms[22m[39m
+2026-12-13T06:09:57.2715156Z    [33m[2m✓[22m[39m F-06 cancel request[2m > [22mTEST-94 / AC-59: the owner cancels a submitted request [33m364[2mms[22m[39m
+2026-12-13T06:09:57.2716457Z    [33m[2m✓[22m[39m F-06 cancel request[2m > [22mTEST-95 / AC-60, AC-61: cancellation keeps data and appends one history row [33m358[2mms[22m[39m
+2026-12-13T06:09:57.2717974Z    [33m[2m✓[22m[39m F-06 cancel request[2m > [22mTEST-96 / AC-62, AC-63: non-owners receive 404 [33m1325[2mms[22m[39m
+2026-12-13T06:09:57.2719033Z    [33m[2m✓[22m[39m F-06 cancel request[2m > [22mTEST-97 / AC-64: terminal requests cannot be cancelled [33m393[2mms[22m[39m
+2026-12-13T06:09:57.2720145Z    [33m[2m✓[22m[39m F-06 cancel request[2m > [22mTEST-98 / AC-65: concurrent cancels produce one transition [33m446[2mms[22m[39m
+2026-12-13T06:09:57.2721278Z    [33m[2m✓[22m[39m F-06 cancel request[2m > [22mTEST-99 / AC-66: a decision racing with cancel produces one transition [33m694[2mms[22m[39m
+2026-12-13T06:09:57.2722608Z    [33m[2m✓[22m[39m F-06 cancel request[2m > [22mTEST-100 / AC-67: a history failure rolls back the status update [33m340[2mms[22m[39m
+2026-12-13T06:09:57.2724137Z    [33m[2m✓[22m[39m F-06 cancel request[2m > [22mTEST-101 / AC-68: nonnumeric id is 404 and anonymous request with the correct origin is 401 [33m325[2mms[22m[39m
+2026-12-13T06:09:57.2726186Z    [33m[2m✓[22m[39m F-06 cancel request[2m > [22mTEST-102 / AC-69: a foreign origin is refused [33m331[2mms[22m[39m
+2026-12-13T06:09:57.2728847Z    [33m[2m✓[22m[39m F-06 cancel request[2m > [22mTEST-103 / AC-70: cancellation blocks later actions and leaves the owner-visible request [33m692[2mms[22m[39m
+2026-12-13T06:10:06.5125570Z  [32m✓[39m tests/f03/approve-reject.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 8911[2mms[22m[39m
+2026-12-13T06:10:06.5128602Z    [33m[2m✓[22m[39m F-03 approve and reject[2m > [22mTEST-36 / AC-24: an approver approves a submitted request and one history row is written [33m757[2mms[22m[39m
+2026-12-13T06:10:06.5134295Z    [33m[2m✓[22m[39m F-03 approve and reject[2m > [22mTEST-37 / AC-25: an approver rejects with a reason; the reason is stored in the request and in the history [33m680[2mms[22m[39m
+2026-12-13T06:10:06.5137313Z    [33m[2m✓[22m[39m F-03 approve and reject[2m > [22mTEST-38 / AC-25: a rejection needs a reason of at least 5 characters [33m722[2mms[22m[39m
+2026-12-13T06:10:06.5139858Z    [33m[2m✓[22m[39m F-03 approve and reject[2m > [22mTEST-39 / AC-26: a requester and the administrator cannot approve or reject [33m996[2mms[22m[39m
+2026-12-13T06:10:06.5142424Z    [33m[2m✓[22m[39m F-03 approve and reject[2m > [22mTEST-40 / AC-27: an approver cannot approve or reject their own request [33m349[2mms[22m[39m
+2026-12-13T06:10:06.5145356Z    [33m[2m✓[22m[39m F-03 approve and reject[2m > [22mTEST-41 / AC-28: any other approver can decide a submitted request (there is no assignment) [33m674[2mms[22m[39m
+2026-12-13T06:10:06.5148093Z    [33m[2m✓[22m[39m F-03 approve and reject[2m > [22mTEST-42 / AC-29: a decided request cannot be decided again [33m689[2mms[22m[39m
+2026-12-13T06:10:06.5150318Z    [33m[2m✓[22m[39m F-03 approve and reject[2m > [22mTEST-43 / AC-29: the draft of another user is not found [33m1025[2mms[22m[39m
+2026-12-13T06:10:06.5174490Z    [33m[2m✓[22m[39m F-03 approve and reject[2m > [22mTEST-44 / AC-29: a CANCELLED request cannot be decided [33m666[2mms[22m[39m
+2026-12-13T06:10:06.5176551Z    [33m[2m✓[22m[39m F-03 approve and reject[2m > [22mTEST-45 / AC-30: two simultaneous decisions produce exactly one decision [33m1001[2mms[22m[39m
+2026-12-13T06:10:11.0227056Z  [32m✓[39m tests/lab6/uat-defects.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 4184[2mms[22m[39m
+2026-12-13T06:10:11.0229980Z    [33m[2m✓[22m[39m DEF-02 (#68): zero-width characters do not count as text[2m > [22mTEST-L6-01 / BR-01, BR-02: an item name or description made only of invisible characters is refused, and nothing is stored [33m406[2mms[22m[39m
+2026-12-13T06:10:11.0233377Z    [33m[2m✓[22m[39m DEF-02 (#68): zero-width characters do not count as text[2m > [22mTEST-L6-02 / BR-01: invisible characters around real text are removed before storing; visible text is kept unchanged [33m339[2mms[22m[39m
+2026-12-13T06:10:11.0237507Z    [33m[2m✓[22m[39m DEF-02 (#68): zero-width characters do not count as text[2m > [22mTEST-L6-03 / BR-06: a reason made only of invisible characters is missing, so the draft cannot be submitted [33m335[2mms[22m[39m
+2026-12-13T06:10:11.0240402Z    [33m[2m✓[22m[39m DEF-02 (#68): zero-width characters do not count as text[2m > [22mTEST-L6-04 / BR-06: a stored reason of invisible characters (saved before this fix) also blocks the submit [33m341[2mms[22m[39m
+2026-12-13T06:10:11.0243436Z    [33m[2m✓[22m[39m DEF-02 (#68): zero-width characters do not count as text[2m > [22mTEST-L6-05 / BR-09: a rejection reason needs five visible characters; invisible ones are not counted [33m699[2mms[22m[39m
+2026-12-13T06:10:11.0246912Z    [33m[2m✓[22m[39m DEF-03 (#69): an administrator cannot edit or submit, even a draft created before the promotion[2m > [22mTEST-L6-06 / AC-17, BR-18: after promotion to ADMIN, PATCH and submit of the user's own draft return 404 and change nothing [33m678[2mms[22m[39m
+2026-12-13T06:10:11.0250081Z    [33m[2m✓[22m[39m DEF-03 (#69): an administrator cannot edit or submit, even a draft created before the promotion[2m > [22mTEST-L6-07 / BR-18: demoted back to REQUESTER, the owner can edit and submit the same draft again [33m350[2mms[22m[39m
+2026-12-13T06:10:15.6871425Z  [32m✓[39m tests/f01/auth.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 4330[2mms[22m[39m
+2026-12-13T06:10:15.6873802Z    [33m[2m✓[22m[39m F-01 authentication[2m > [22mTEST-01 / AC-01: correct credentials return the user and an HttpOnly cookie, no hash [33m354[2mms[22m[39m
+2026-12-13T06:10:15.6875875Z    [33m[2m✓[22m[39m F-01 authentication[2m > [22mTEST-02 / AC-02: a wrong password gives 401 with the standard message [33m325[2mms[22m[39m
+2026-12-13T06:10:15.6877957Z    [33m[2m✓[22m[39m F-01 authentication[2m > [22mTEST-03 / AC-02: an unknown e-mail gives exactly the same response as a wrong password [33m642[2mms[22m[39m
+2026-12-13T06:10:15.6879981Z    [33m[2m✓[22m[39m F-01 authentication[2m > [22mTEST-04 / AC-03: me returns the current user for a valid session [33m335[2mms[22m[39m
+2026-12-13T06:10:15.6881757Z    [33m[2m✓[22m[39m F-01 authentication[2m > [22mTEST-06 / AC-04: logout destroys the session and is idempotent [33m335[2mms[22m[39m
+2026-12-13T06:10:15.6883583Z    [33m[2m✓[22m[39m F-01 authentication[2m > [22mTEST-07 / AC-05: an expired session gives 401 [33m326[2mms[22m[39m
+2026-12-13T06:10:15.6885143Z    [33m[2m✓[22m[39m F-01 authentication[2m > [22mTEST-10 / AC-07: a deactivated user cannot log in [33m319[2mms[22m[39m
+2026-12-13T06:10:15.6887280Z    [33m[2m✓[22m[39m F-01 authentication[2m > [22mTEST-11 / AC-07: the session of a user who is deactivated afterwards stops working at once [33m336[2mms[22m[39m
+2026-12-13T06:10:15.6889752Z    [33m[2m✓[22m[39m F-01 authentication[2m > [22mTEST-13 / AC-09: a state-changing request with a foreign Origin is rejected and the session survives [33m325[2mms[22m[39m
+2026-12-13T06:10:18.8892325Z  [32m✓[39m tests/f18/delegationAudit.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 2885[2mms[22m[39m
+2026-12-13T06:10:22.7495209Z  [32m✓[39m tests/release/integration-defects.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 3524[2mms[22m[39m
+2026-12-13T06:10:22.7497840Z    [33m[2m✓[22m[39m Release integration: UAT fixes on the Sprint 2 write paths[2m > [22mTEST-INT-01 / BR-12, DEF-03: a promoted administrator cannot cancel their own earlier requests [33m1050[2mms[22m[39m
+2026-12-13T06:10:22.7500847Z    [33m[2m✓[22m[39m Release integration: UAT fixes on the Sprint 2 write paths[2m > [22mTEST-INT-02 / BR-12, BR-23, DEF-03: a promoted administrator cannot add or remove attachments of their own draft [33m1001[2mms[22m[39m
+2026-12-13T06:10:25.5880733Z  [32m✓[39m tests/f18/audit.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 2499[2mms[22m[39m
+2026-12-13T06:10:25.5883481Z    [33m[2m✓[22m[39m F-18 audit log[2m > [22mTEST-422b / AC-422: a typed decision comment is never copied into the audit context [33m361[2mms[22m[39m
+2026-12-13T06:10:31.0310158Z  [32m✓[39m tests/f05/admin-users.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 5119[2mms[22m[39m
+2026-12-13T06:10:31.0312768Z    [33m[2m✓[22m[39m F-05 administrator, user management[2m > [22mTEST-61 / AC-39: the administrator lists users without any password hash [33m368[2mms[22m[39m
+2026-12-13T06:10:31.0315692Z    [33m[2m✓[22m[39m F-05 administrator, user management[2m > [22mTEST-62 / AC-39: a requester and an approver get 403 and no data, and cannot change a user [33m697[2mms[22m[39m
+2026-12-13T06:10:31.0318695Z    [33m[2m✓[22m[39m F-05 administrator, user management[2m > [22mTEST-63 / AC-40: after the administrator deactivates a user, they cannot log in and their session stops at once [33m1015[2mms[22m[39m
+2026-12-13T06:10:31.0321144Z    [33m[2m✓[22m[39m F-05 administrator, user management[2m > [22mTEST-64 / AC-41: the administrator reactivates a user, who can then log in [33m652[2mms[22m[39m
+2026-12-13T06:10:31.0323804Z    [33m[2m✓[22m[39m F-05 administrator, user management[2m > [22mTEST-65 / AC-41: the role can be changed to a valid value; invalid values and an empty body give 422 [33m352[2mms[22m[39m
+2026-12-13T06:10:31.0326116Z    [33m[2m✓[22m[39m F-05 administrator, user management[2m > [22mTEST-66 / AC-42: the administrator cannot change their own account [33m338[2mms[22m[39m
+2026-12-13T06:10:31.0328184Z    [33m[2m✓[22m[39m F-05 administrator, user management[2m > [22mTEST-67 / AC-43: an unknown id gives 404 and an invalid body gives 422 [33m334[2mms[22m[39m
+2026-12-13T06:10:35.3387441Z  [32m✓[39m tests/deploy/seedSafety.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 3961[2mms[22m[39m
+2026-12-13T06:10:35.3389453Z    [33m[2m✓[22m[39m seed does not destroy data on a later run (production rule)[2m > [22mcreates the accounts when they are missing [33m658[2mms[22m[39m
+2026-12-13T06:10:35.3390975Z    [33m[2m✓[22m[39m seed does not destroy data on a later run (production rule)[2m > [22mwith overwrite off, a second run keeps a changed role, a deactivation and a changed password [33m331[2mms[22m[39m
+2026-12-13T06:10:35.3392556Z    [33m[2m✓[22m[39m seed does not destroy data on a later run (production rule)[2m > [22mwith overwrite on (local development), a rerun resets role, status and password [33m644[2mms[22m[39m
+2026-12-13T06:10:35.3394453Z    [33m[2m✓[22m[39m seed does not destroy data on a later run (production rule)[2m > [22mseeds the administrator with its own password and skips the other accounts when there is no demo password [33m655[2mms[22m[39m
+2026-12-13T06:10:35.3396113Z    [33m[2m✓[22m[39m seed does not destroy data on a later run (production rule)[2m > [22mgives the administrator a different password from the demo accounts when both are set [33m1613[2mms[22m[39m
+2026-12-13T06:10:35.5365898Z  [32m✓[39m tests/f02/money-validation.unit.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 6[2mms[22m[39m
+2026-12-13T06:10:35.7492051Z  [32m✓[39m tests/deploy/seedPassword.test.ts [2m([22m[2m10 tests[22m[2m)[22m[90m 9[2mms[22m[39m
+2026-12-13T06:10:37.4813697Z [90mstdout[2m | tests/q/performance.test.ts[2m > [22m[2mNFR-12 early smoke checks (this is not a load test)[2m > [22m[2mTEST-89 / AC-54: the list of 200 requests has a median response time under 500 ms
+2026-12-13T06:10:37.4815928Z [22m[39mTEST-89 measured median 9.1 ms, max 19.8 ms over 20 calls, 200 requests
+2026-12-13T06:10:37.4816517Z 
+2026-12-13T06:10:37.9826457Z [90mstdout[2m | tests/q/performance.test.ts[2m > [22m[2mNFR-12 early smoke checks (this is not a load test)[2m > [22m[2mTEST-90 / AC-55: 50 simultaneous list calls and 20 simultaneous creates all succeed and exactly 20 are stored
+2026-12-13T06:10:37.9827725Z [22m[39mTEST-90 70 simultaneous calls finished in 170 ms
+2026-12-13T06:10:37.9829211Z 
+2026-12-13T06:10:38.0145681Z  [32m✓[39m tests/q/performance.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1943[2mms[22m[39m
+2026-12-13T06:10:38.0155703Z    [33m[2m✓[22m[39m NFR-12 early smoke checks (this is not a load test)[2m > [22mTEST-89 / AC-54: the list of 200 requests has a median response time under 500 ms [33m733[2mms[22m[39m
+2026-12-13T06:10:38.0158886Z    [33m[2m✓[22m[39m NFR-12 early smoke checks (this is not a load test)[2m > [22mTEST-90 / AC-55: 50 simultaneous list calls and 20 simultaneous creates all succeed and exactly 20 are stored [33m504[2mms[22m[39m
+2026-12-13T06:10:41.1696318Z  [32m✓[39m tests/q/regression.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 2804[2mms[22m[39m
+2026-12-13T06:10:41.1699079Z    [33m[2m✓[22m[39m Regression: one journey through the features[2m > [22mTEST-91 / AC-56: create, edit, submit, list, queue, approve, detail, second decision refused, outsider refused, administrator reads [33m1455[2mms[22m[39m
+2026-12-13T06:10:41.5118258Z  [32m✓[39m tests/deploy/staticSite.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 49[2mms[22m[39m
+2026-12-13T06:10:41.9307610Z  [32m✓[39m tests/deploy/ready.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 72[2mms[22m[39m
+2026-12-13T06:10:42.3079173Z  [32m✓[39m tests/f01/protected-routes.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 61[2mms[22m[39m
+2026-12-13T06:10:42.6549468Z  [32m✓[39m tests/deploy/version.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 34[2mms[22m[39m
+2026-12-13T06:10:44.1946520Z  [32m✓[39m tests/f01/password.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1328[2mms[22m[39m
+2026-12-13T06:10:44.1948671Z    [33m[2m✓[22m[39m F-01 password handling[2m > [22mTEST-08 / AC-06: hashPassword produces a bcrypt hash (cost >= 10) that verifies only the right password [33m960[2mms[22m[39m
+2026-12-13T06:10:44.1950886Z    [33m[2m✓[22m[39m F-01 password handling[2m > [22mTEST-09 / AC-06: seeded users hold bcrypt hashes, never the plaintext password [33m360[2mms[22m[39m
+2026-12-13T06:10:44.3870062Z  [32m✓[39m tests/f09/attachment-rules.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 4[2mms[22m[39m
+2026-12-13T06:10:44.5719942Z  [32m✓[39m tests/f10/comment-rules.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 3[2mms[22m[39m
+2026-12-13T06:10:44.7479605Z  [32m✓[39m tests/f03/transitions.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 3[2mms[22m[39m
+2026-12-13T06:10:44.7588110Z 
+2026-12-13T06:10:44.7601273Z [2m Test Files [22m [1m[32m37 passed[39m[22m[90m (37)[39m
+2026-12-13T06:10:44.7613995Z [2m      Tests [22m [1m[32m327 passed[39m[22m[90m (327)[39m
+2026-12-13T06:10:44.7615081Z [2m   Start at [22m 06:07:43
+2026-12-13T06:10:44.7616887Z [2m   Duration [22m 181.31s[2m (transform 537ms, setup 0ms, collect 5.22s, tests 169.30s, environment 7ms, prepare 2.01s)[22m
+2026-12-13T06:10:44.7617923Z 
+2026-12-13T06:10:44.7924328Z ##[group]Run npm ci
+2026-12-13T06:10:44.7924635Z [36;1mnpm ci[0m
+2026-12-13T06:10:44.7924875Z [36;1mnpm test[0m
+2026-12-13T06:10:44.7925086Z [36;1mnpm run build[0m
+2026-12-13T06:10:44.7958313Z shell: /usr/bin/bash -e {0}
+2026-12-13T06:10:44.7958584Z env:
+2026-12-13T06:10:44.7958863Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-13T06:10:44.7959333Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-13T06:10:44.7959784Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-13T06:10:44.7960178Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-13T06:10:44.7960573Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-13T06:10:44.7960969Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-13T06:10:44.7961302Z ##[endgroup]
+2026-12-13T06:10:49.8094929Z 
+2026-12-13T06:10:49.8095745Z added 190 packages, and audited 191 packages in 5s
+2026-12-13T06:10:49.8096177Z 
+2026-12-13T06:10:49.8096549Z 34 packages are looking for funding
+2026-12-13T06:10:49.8097409Z   run `npm fund` for details
+2026-12-13T06:10:49.8486050Z 
+2026-12-13T06:10:49.8486880Z 8 vulnerabilities (4 moderate, 2 high, 2 critical)
+2026-12-13T06:10:49.8487384Z 
+2026-12-13T06:10:49.8487810Z To address all issues (including breaking changes), run:
+2026-12-13T06:10:49.8488425Z   npm audit fix --force
+2026-12-13T06:10:49.8488956Z 
+2026-12-13T06:10:49.8489181Z Run `npm audit` for details.
+2026-12-13T06:10:49.8503394Z npm warn install-scripts 3 packages have install scripts not yet covered by allowScripts:
+2026-12-13T06:10:49.8504661Z npm warn install-scripts   esbuild@0.25.12 (postinstall: node install.js)
+2026-12-13T06:10:49.8505700Z npm warn install-scripts   esbuild@0.21.5 (postinstall: node install.js)
+2026-12-13T06:10:49.8506732Z npm warn install-scripts   esbuild@0.21.5 (postinstall: node install.js)
+2026-12-13T06:10:49.8507454Z npm warn install-scripts
+2026-12-13T06:10:49.8508472Z npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+2026-12-13T06:10:49.9956352Z 
+2026-12-13T06:10:49.9957460Z > purchaseflow-client@1.0.0 test
+2026-12-13T06:10:49.9957910Z > vitest run
+2026-12-13T06:10:49.9958075Z 
+2026-12-13T06:10:50.3662417Z 
+2026-12-13T06:10:50.3665107Z [1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90m/home/runner/work/Yaowachatteamchon/Yaowachatteamchon/client[39m
+2026-12-13T06:10:50.3666199Z 
+2026-12-13T06:10:51.6909178Z [90mstderr[2m | tests/requests/uat-defects.test.tsx[2m > [22m[2mLab 6 UAT defects (component)[2m > [22m[2mCT-L6-01 / DEF-03 (#69): an administrator who owns a draft sees it read-only, with no edit form and no Submit button
+2026-12-13T06:10:51.6926707Z [22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+2026-12-13T06:10:51.6933351Z ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+2026-12-13T06:10:51.6935380Z 
+2026-12-13T06:10:51.7017945Z [90mstderr[2m | tests/f01/Login.test.tsx[2m > [22m[2mF-01 login screen (component)[2m > [22m[2mCT-01 / AC-10: shows the server error and keeps the e-mail when login fails
+2026-12-13T06:10:51.7024148Z [22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+2026-12-13T06:10:51.7029100Z ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+2026-12-13T06:10:51.7031142Z 
+2026-12-13T06:10:51.7634477Z [90mstderr[2m | tests/requests/screens.test.tsx[2m > [22m[2mrequest screens (component)[2m > [22m[2mCT-04 / AC-23: the form shows an estimated total and the server's messages beside the fields
+2026-12-13T06:10:51.7640934Z [22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+2026-12-13T06:10:51.7646097Z ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+2026-12-13T06:10:51.7648275Z 
+2026-12-13T06:10:51.8655244Z  [32m✓[39m tests/requests/uat-defects.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 223[2mms[22m[39m
+2026-12-13T06:10:52.2112152Z  [32m✓[39m tests/f01/Login.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 573[2mms[22m[39m
+2026-12-13T06:10:52.2115108Z    [33m[2m✓[22m[39m F-01 login screen (component)[2m > [22mCT-01 / AC-10: shows the server error and keeps the e-mail when login fails [33m334[2mms[22m[39m
+2026-12-13T06:10:52.5055204Z  [32m✓[39m tests/requests/screens.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 861[2mms[22m[39m
+2026-12-13T06:10:52.5057543Z    [33m[2m✓[22m[39m request screens (component)[2m > [22mCT-04 / AC-23: the form shows an estimated total and the server's messages beside the fields [33m378[2mms[22m[39m
+2026-12-13T06:10:52.9471629Z [90mstderr[2m | tests/dashboard.test.tsx[2m > [22m[2mF-08 dashboard[2m > [22m[2mCT-08 / AC-107: requester sees five labelled cards and exact filtered links
+2026-12-13T06:10:52.9477912Z [22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+2026-12-13T06:10:52.9482716Z ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+2026-12-13T06:10:52.9484948Z 
+2026-12-13T06:10:52.9950717Z  [32m✓[39m tests/q/format.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 18[2mms[22m[39m
+2026-12-13T06:10:53.1336685Z  [32m✓[39m tests/dashboard.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 303[2mms[22m[39m
+2026-12-13T06:10:53.1569783Z 
+2026-12-13T06:10:53.1579123Z [2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+2026-12-13T06:10:53.1580822Z [2m      Tests [22m [1m[32m20 passed[39m[22m[90m (20)[39m
+2026-12-13T06:10:53.1582089Z [2m   Start at [22m 06:10:50
+2026-12-13T06:10:53.1584126Z [2m   Duration [22m 2.79s[2m (transform 326ms, setup 343ms, collect 1.30s, tests 1.98s, environment 2.47s, prepare 428ms)[22m
+2026-12-13T06:10:53.1585284Z 
+2026-12-13T06:10:53.2847902Z 
+2026-12-13T06:10:53.2848550Z > purchaseflow-client@1.0.0 build
+2026-12-13T06:10:53.2849129Z > tsc && vite build
+2026-12-13T06:10:53.2849341Z 
+2026-12-13T06:10:55.9386809Z [36mvite v6.4.6 [32mbuilding for production...[36m[39m
+2026-12-13T06:10:56.0144178Z transforming...
+2026-12-13T06:10:57.0007154Z [32m✓[39m 51 modules transformed.
+2026-12-13T06:10:57.1723919Z rendering chunks...
+2026-12-13T06:10:57.1795715Z computing gzip size...
+2026-12-13T06:10:57.1886367Z [2mdist/[22m[32mindex.html                 [39m[1m[2m  0.40 kB[22m[1m[22m[2m │ gzip:  0.27 kB[22m
+2026-12-13T06:10:57.1888454Z [2mdist/[22m[2massets/[22m[35mindex-QDGkDLLU.css  [39m[1m[2m231.39 kB[22m[1m[22m[2m │ gzip: 30.72 kB[22m
+2026-12-13T06:10:57.1890287Z [2mdist/[22m[2massets/[22m[36mindex-s5rlRXUo.js   [39m[1m[2m234.01 kB[22m[1m[22m[2m │ gzip: 70.53 kB[22m
+2026-12-13T06:10:57.1891365Z [32m✓ built in 1.22s[39m
+2026-12-13T06:10:57.2392668Z ##[group]Run docker build -t purchaseflow-ci:latest .
+2026-12-13T06:10:57.2393443Z [36;1mdocker build -t purchaseflow-ci:latest .[0m
+2026-12-13T06:10:57.2427438Z shell: /usr/bin/bash -e {0}
+2026-12-13T06:10:57.2427705Z env:
+2026-12-13T06:10:57.2427983Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-13T06:10:57.2428448Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-13T06:10:57.2428899Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-13T06:10:57.2429293Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-13T06:10:57.2429691Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-13T06:10:57.2430081Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-13T06:10:57.2430415Z ##[endgroup]
+2026-12-13T06:10:57.7563577Z #0 building with "default" instance using docker driver
+2026-12-13T06:10:57.7564607Z 
+2026-12-13T06:10:57.7565043Z #1 [internal] load build definition from Dockerfile
+2026-12-13T06:10:57.7565707Z #1 transferring dockerfile: 4.96kB done
+2026-12-13T06:10:57.7566221Z #1 DONE 0.0s
+2026-12-13T06:10:57.7566420Z 
+2026-12-13T06:10:57.7566790Z #2 [auth] library/node:pull token for registry-1.docker.io
+2026-12-13T06:10:57.7567344Z #2 DONE 0.0s
+2026-12-13T06:10:57.7567530Z 
+2026-12-13T06:10:57.7567942Z #3 [internal] load metadata for docker.io/library/node:24-alpine
+2026-12-13T06:10:58.0621209Z #3 DONE 0.5s
+2026-12-13T06:10:58.1695255Z 
+2026-12-13T06:10:58.1695959Z #4 [internal] load .dockerignore
+2026-12-13T06:10:58.1696736Z #4 transferring context: 182B done
+2026-12-13T06:10:58.1697258Z #4 DONE 0.0s
+2026-12-13T06:10:58.1697497Z 
+2026-12-13T06:10:58.1697746Z #5 [internal] load build context
+2026-12-13T06:10:58.1698357Z #5 transferring context: 4.34MB 0.1s done
+2026-12-13T06:10:58.1698887Z #5 DONE 0.1s
+2026-12-13T06:10:58.1699137Z 
+2026-12-13T06:10:58.1700087Z #6 [client-builder 1/6] FROM docker.io/library/node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4
+2026-12-13T06:10:58.1701333Z #6 resolve docker.io/library/node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 0.0s done
+2026-12-13T06:10:58.1702267Z #6 sha256:7b62b8e38beab85244cc1306cc9aeacc9909777a56116a30f2ca2618e58d1c90 443B / 443B 0.0s done
+2026-12-13T06:10:58.2945586Z #6 sha256:487164e95a662de394cc9bd2a8b1a331e06801976f93a82797634478c9800b58 1.26MB / 1.26MB 0.1s done
+2026-12-13T06:10:58.2947441Z #6 sha256:3657a7aaa0e0d001cdb443efe10f07ebbba8eb7256415a36b07541b1c13b1051 22.02MB / 57.67MB 0.2s
+2026-12-13T06:10:58.4067376Z #6 sha256:3657a7aaa0e0d001cdb443efe10f07ebbba8eb7256415a36b07541b1c13b1051 57.67MB / 57.67MB 0.3s done
+2026-12-13T06:10:58.5606865Z #6 extracting sha256:3657a7aaa0e0d001cdb443efe10f07ebbba8eb7256415a36b07541b1c13b1051
+2026-12-13T06:10:59.4532665Z #6 extracting sha256:3657a7aaa0e0d001cdb443efe10f07ebbba8eb7256415a36b07541b1c13b1051 1.0s done
+2026-12-13T06:10:59.4533702Z #6 DONE 1.4s
+2026-12-13T06:10:59.6462046Z 
+2026-12-13T06:10:59.6463899Z #6 [client-builder 1/6] FROM docker.io/library/node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4
+2026-12-13T06:10:59.6465542Z #6 extracting sha256:487164e95a662de394cc9bd2a8b1a331e06801976f93a82797634478c9800b58 0.0s done
+2026-12-13T06:10:59.6466803Z #6 extracting sha256:7b62b8e38beab85244cc1306cc9aeacc9909777a56116a30f2ca2618e58d1c90 done
+2026-12-13T06:10:59.6467561Z #6 DONE 1.4s
+2026-12-13T06:10:59.6467753Z 
+2026-12-13T06:10:59.6468038Z #7 [server-builder 2/7] WORKDIR /app/server
+2026-12-13T06:11:00.1152756Z #7 ...
+2026-12-13T06:11:00.1153247Z 
+2026-12-13T06:11:00.1153482Z #8 [client-builder 2/6] WORKDIR /app/client
+2026-12-13T06:11:00.1153948Z #8 DONE 0.6s
+2026-12-13T06:11:00.2976463Z 
+2026-12-13T06:11:00.2977651Z #7 [server-builder 2/7] WORKDIR /app/server
+2026-12-13T06:11:00.2978352Z #7 DONE 0.6s
+2026-12-13T06:11:00.2978627Z 
+2026-12-13T06:11:00.2979027Z #9 [client-builder 3/6] COPY client/package*.json ./
+2026-12-13T06:11:00.2979607Z #9 DONE 0.0s
+2026-12-13T06:11:00.2980384Z 
+2026-12-13T06:11:00.2980708Z #10 [client-builder 4/6] RUN npm ci
+2026-12-13T06:11:00.9929347Z #10 ...
+2026-12-13T06:11:00.9930668Z 
+2026-12-13T06:11:00.9931371Z #11 [server-builder 3/7] RUN apk add --no-cache openssl
+2026-12-13T06:11:00.9932073Z #11 0.630 (1/1) Installing openssl (3.5.10-r0)
+2026-12-13T06:11:00.9933234Z #11 0.640 Executing busybox-1.38.0-r9.trigger
+2026-12-13T06:11:00.9934257Z #11 0.648 OK: 11.7 MiB in 20 packages
+2026-12-13T06:11:00.9935187Z #11 DONE 0.7s
+2026-12-13T06:11:00.9935622Z 
+2026-12-13T06:11:00.9936198Z #12 [server-builder 4/7] COPY server/package*.json ./
+2026-12-13T06:11:00.9937077Z #12 DONE 0.0s
+2026-12-13T06:11:01.1417101Z 
+2026-12-13T06:11:01.1418719Z #13 [server-builder 5/7] RUN npm ci
+2026-12-13T06:11:07.5957348Z #13 ...
+2026-12-13T06:11:07.5958288Z 
+2026-12-13T06:11:07.5958831Z #10 [client-builder 4/6] RUN npm ci
+2026-12-13T06:11:07.5960080Z #10 7.449 
+2026-12-13T06:11:07.5960807Z #10 7.449 added 190 packages, and audited 191 packages in 7s
+2026-12-13T06:11:07.8084053Z #10 7.449 
+2026-12-13T06:11:07.8084925Z #10 7.449 34 packages are looking for funding
+2026-12-13T06:11:07.8085767Z #10 7.449   run `npm fund` for details
+2026-12-13T06:11:07.8086412Z #10 7.504 
+2026-12-13T06:11:07.8087095Z #10 7.504 8 vulnerabilities (4 moderate, 2 high, 2 critical)
+2026-12-13T06:11:07.8087834Z #10 7.504 
+2026-12-13T06:11:07.8088788Z #10 7.504 To address all issues (including breaking changes), run:
+2026-12-13T06:11:07.8089504Z #10 7.504   npm audit fix --force
+2026-12-13T06:11:07.8089986Z #10 7.504 
+2026-12-13T06:11:07.8090443Z #10 7.504 Run `npm audit` for details.
+2026-12-13T06:11:07.8091477Z #10 7.506 npm warn install-scripts 3 packages have install scripts not yet covered by allowScripts:
+2026-12-13T06:11:07.8104203Z #10 7.506 npm warn install-scripts   esbuild@0.25.12 (postinstall: node install.js)
+2026-12-13T06:11:07.8105607Z #10 7.506 npm warn install-scripts   esbuild@0.21.5 (postinstall: node install.js)
+2026-12-13T06:11:07.8106820Z #10 7.506 npm warn install-scripts   esbuild@0.21.5 (postinstall: node install.js)
+2026-12-13T06:11:07.8107753Z #10 7.506 npm warn install-scripts
+2026-12-13T06:11:07.8109063Z #10 7.506 npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+2026-12-13T06:11:07.8110167Z #10 7.510 npm notice
+2026-12-13T06:11:07.8110987Z #10 7.510 npm notice New major version of npm available! 11.21.3 -> 12.2.3
+2026-12-13T06:11:07.8112139Z #10 7.510 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+2026-12-13T06:11:07.8113433Z #10 7.510 npm notice To update run: npm install -g npm@12.2.3
+2026-12-13T06:11:07.8114161Z #10 7.510 npm notice
+2026-12-13T06:11:08.3865810Z #10 DONE 8.2s
+2026-12-13T06:11:08.3871815Z 
+2026-12-13T06:11:08.3872677Z #13 [server-builder 5/7] RUN npm ci
+2026-12-13T06:11:08.5381645Z #13 ...
+2026-12-13T06:11:08.5384534Z 
+2026-12-13T06:11:08.5385451Z #14 [client-builder 5/6] COPY client/ ./
+2026-12-13T06:11:08.5397501Z #14 DONE 0.2s
+2026-12-13T06:11:08.5397950Z 
+2026-12-13T06:11:08.5398401Z #13 [server-builder 5/7] RUN npm ci
+2026-12-13T06:11:08.6915912Z #13 ...
+2026-12-13T06:11:08.6916288Z 
+2026-12-13T06:11:08.6916903Z #15 [client-builder 6/6] RUN npm run build
+2026-12-13T06:11:09.0021979Z #15 0.461 
+2026-12-13T06:11:09.0023454Z #15 0.461 > purchaseflow-client@1.0.0 build
+2026-12-13T06:11:09.0024179Z #15 0.461 > tsc && vite build
+2026-12-13T06:11:09.0025118Z #15 0.461 
+2026-12-13T06:11:09.4264827Z #15 ...
+2026-12-13T06:11:09.4266933Z 
+2026-12-13T06:11:09.4267794Z #13 [server-builder 5/7] RUN npm ci
+2026-12-13T06:11:09.4268676Z #13 8.382 
+2026-12-13T06:11:09.4269501Z #13 8.382 added 171 packages, and audited 172 packages in 8s
+2026-12-13T06:11:09.4270292Z #13 8.382 
+2026-12-13T06:11:09.4270968Z #13 8.382 36 packages are looking for funding
+2026-12-13T06:11:09.4271768Z #13 8.383   run `npm fund` for details
+2026-12-13T06:11:09.4276463Z #13 8.406 
+2026-12-13T06:11:09.4277460Z #13 8.406 6 vulnerabilities (3 moderate, 1 high, 2 critical)
+2026-12-13T06:11:09.4280295Z #13 8.406 
+2026-12-13T06:11:09.4281317Z #13 8.406 To address all issues (including breaking changes), run:
+2026-12-13T06:11:09.4282243Z #13 8.406   npm audit fix --force
+2026-12-13T06:11:09.4283095Z #13 8.406 
+2026-12-13T06:11:09.4283808Z #13 8.406 Run `npm audit` for details.
+2026-12-13T06:11:09.4285180Z #13 8.409 npm warn install-scripts 5 packages have install scripts not yet covered by allowScripts:
+2026-12-13T06:11:09.4286796Z #13 8.409 npm warn install-scripts   @prisma/client@5.22.0 (postinstall: node scripts/postinstall.js)
+2026-12-13T06:11:09.4288434Z #13 8.409 npm warn install-scripts   @prisma/engines@5.22.0 (postinstall: node scripts/postinstall.js)
+2026-12-13T06:11:09.4290056Z #13 8.409 npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+2026-12-13T06:11:09.4291550Z #13 8.409 npm warn install-scripts   prisma@5.22.0 (preinstall: node scripts/preinstall-entry.js)
+2026-12-13T06:11:09.4293772Z #13 8.409 npm warn install-scripts   esbuild@0.21.5 (postinstall: node install.js)
+2026-12-13T06:11:09.4294877Z #13 8.409 npm warn install-scripts
+2026-12-13T06:11:09.4300456Z #13 8.409 npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+2026-12-13T06:11:09.4303469Z #13 8.411 npm notice
+2026-12-13T06:11:09.4304555Z #13 8.411 npm notice New major version of npm available! 11.21.3 -> 12.2.3
+2026-12-13T06:11:09.4305920Z #13 8.411 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+2026-12-13T06:11:09.4306876Z #13 8.411 npm notice To update run: npm install -g npm@12.2.3
+2026-12-13T06:11:09.4307492Z #13 8.411 npm notice
+2026-12-13T06:11:09.4307869Z #13 DONE 8.6s
+2026-12-13T06:11:09.5558015Z 
+2026-12-13T06:11:09.5560942Z #16 [server-builder 6/7] COPY server/ ./
+2026-12-13T06:11:09.5564544Z #16 DONE 0.1s
+2026-12-13T06:11:09.5565174Z 
+2026-12-13T06:11:09.5565838Z #15 [client-builder 6/6] RUN npm run build
+2026-12-13T06:11:13.5971166Z #15 ...
+2026-12-13T06:11:13.6013506Z 
+2026-12-13T06:11:13.6014807Z #17 [server-builder 7/7] RUN npx prisma generate && npm run build
+2026-12-13T06:11:13.6043829Z #17 1.732 Prisma schema loaded from prisma/schema.prisma
+2026-12-13T06:11:13.6073508Z #17 2.695 
+2026-12-13T06:11:13.6074951Z #17 2.695 ✔ Generated Prisma Client (v5.22.0) to ./node_modules/@prisma/client in 321ms
+2026-12-13T06:11:13.6075700Z #17 2.695 
+2026-12-13T06:11:13.6076521Z #17 2.695 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+2026-12-13T06:11:13.6077280Z #17 2.695 
+2026-12-13T06:11:13.6078421Z #17 2.695 Tip: Want real-time updates to your database without manual polling? Discover how with Pulse: https://pris.ly/tip-0-pulse
+2026-12-13T06:11:13.6079427Z #17 2.695 
+2026-12-13T06:11:13.6079742Z #17 3.139 
+2026-12-13T06:11:13.6080197Z #17 3.139 > purchaseflow-server@1.0.0 build
+2026-12-13T06:11:13.6080796Z #17 3.139 > tsc -p tsconfig.build.json
+2026-12-13T06:11:13.6081285Z #17 3.139 
+2026-12-13T06:11:16.9459023Z #17 ...
+2026-12-13T06:11:16.9459355Z 
+2026-12-13T06:11:16.9459749Z #15 [client-builder 6/6] RUN npm run build
+2026-12-13T06:11:16.9460471Z #15 5.594 vite v6.4.6 building for production...
+2026-12-13T06:11:16.9461050Z #15 5.741 transforming...
+2026-12-13T06:11:16.9461764Z #15 8.092 ✓ 51 modules transformed.
+2026-12-13T06:11:16.9462117Z #15 8.405 rendering chunks...
+2026-12-13T06:11:17.0765132Z #15 8.417 computing gzip size...
+2026-12-13T06:11:17.0766675Z #15 8.429 dist/index.html                   0.40 kB │ gzip:  0.27 kB
+2026-12-13T06:11:17.0768043Z #15 8.429 dist/assets/index-QDGkDLLU.css  231.39 kB │ gzip: 30.72 kB
+2026-12-13T06:11:17.0769311Z #15 8.429 dist/assets/index-s5rlRXUo.js   234.01 kB │ gzip: 70.53 kB
+2026-12-13T06:11:17.0770338Z #15 8.430 ✓ built in 2.77s
+2026-12-13T06:11:17.0771081Z #15 DONE 8.5s
+2026-12-13T06:11:17.0771358Z 
+2026-12-13T06:11:17.0771834Z #17 [server-builder 7/7] RUN npx prisma generate && npm run build
+2026-12-13T06:11:17.8306414Z #17 DONE 8.3s
+2026-12-13T06:11:18.3127723Z 
+2026-12-13T06:11:18.3129769Z #18 [production  4/11] COPY --from=server-builder /app/server/package*.json ./
+2026-12-13T06:11:18.5154600Z #18 DONE 0.1s
+2026-12-13T06:11:18.5154899Z 
+2026-12-13T06:11:18.5155505Z #19 [production  5/11] COPY --from=server-builder /app/server/node_modules ./node_modules
+2026-12-13T06:11:18.8506383Z #19 DONE 0.5s
+2026-12-13T06:11:19.0901857Z 
+2026-12-13T06:11:19.0903151Z #20 [production  6/11] COPY --from=server-builder /app/server/dist ./dist
+2026-12-13T06:11:19.0904034Z #20 DONE 0.0s
+2026-12-13T06:11:19.0904284Z 
+2026-12-13T06:11:19.0904875Z #21 [production  7/11] COPY --from=server-builder /app/server/src ./src
+2026-12-13T06:11:19.0905589Z #21 DONE 0.0s
+2026-12-13T06:11:19.0905794Z 
+2026-12-13T06:11:19.0906462Z #22 [production  8/11] COPY --from=server-builder /app/server/prisma ./prisma
+2026-12-13T06:11:19.0907019Z #22 DONE 0.0s
+2026-12-13T06:11:19.0907160Z 
+2026-12-13T06:11:19.0908054Z #23 [production  9/11] COPY --from=server-builder /app/server/docker-entrypoint.sh ./docker-entrypoint.sh
+2026-12-13T06:11:19.0910252Z #23 DONE 0.0s
+2026-12-13T06:11:19.0910443Z 
+2026-12-13T06:11:19.0910828Z #24 [production 10/11] COPY --from=client-builder /app/client/dist /app/client/dist
+2026-12-13T06:11:19.0911455Z #24 DONE 0.0s
+2026-12-13T06:11:19.0911581Z 
+2026-12-13T06:11:19.0911837Z #25 [production 11/11] RUN chmod +x ./docker-entrypoint.sh
+2026-12-13T06:11:19.1037825Z #25 DONE 0.2s
+2026-12-13T06:11:19.2562788Z 
+2026-12-13T06:11:19.2563681Z #26 exporting to image
+2026-12-13T06:11:19.2564233Z #26 exporting layers
+2026-12-13T06:11:25.0825066Z #26 exporting layers 6.0s done
+2026-12-13T06:11:25.2558525Z #26 exporting manifest sha256:67fb82f9ce4ae11d3b2b246f8da8ced74930ce34d8e811ecc7c36fbc805f5b8a done
+2026-12-13T06:11:25.2560725Z #26 exporting config sha256:9c3b616743219aadb010711efe91bee55b9e44e23f69d6b9b0bc7c204a10818a done
+2026-12-13T06:11:25.2562431Z #26 exporting attestation manifest sha256:fa9d1297c9a6b80faa1e0b2160b29231be6c376697f596ff0a3bbd3dfeade876 done
+2026-12-13T06:11:25.2564471Z #26 exporting manifest list sha256:0c47f6bf3736fb47e7a0c7f7d3949b2b0d01da2d135332935ca846792ad8bd7f done
+2026-12-13T06:11:25.2566041Z #26 naming to docker.io/library/purchaseflow-ci:latest done
+2026-12-13T06:11:25.2567003Z #26 unpacking to docker.io/library/purchaseflow-ci:latest
+2026-12-13T06:11:26.1442043Z #26 unpacking to docker.io/library/purchaseflow-ci:latest 1.0s done
+2026-12-13T06:11:26.2624732Z #26 DONE 7.1s
+2026-12-13T06:11:26.2795266Z Post job cleanup.
+2026-12-13T06:11:26.4222468Z Post job cleanup.
+2026-12-13T06:11:26.5750674Z Post job cleanup.
+2026-12-13T06:11:26.6674783Z [command]/usr/bin/git version
+2026-12-13T06:11:26.6725418Z git version 2.56.1
+2026-12-13T06:11:26.6768619Z Temporarily overriding HOME='/home/runner/work/_temp/187bd6dd-8da4-4ff3-95a3-1d0bc8022861' before making global git config changes
+2026-12-13T06:11:26.6770733Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-13T06:11:26.6774875Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Yaowachatteamchon/Yaowachatteamchon
+2026-12-13T06:11:26.6812444Z Removing SSH command configuration
+2026-12-13T06:11:26.6819012Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-13T06:11:26.6859140Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-13T06:11:26.7173815Z Removing HTTP extra header
+2026-12-13T06:11:26.7180651Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-13T06:11:26.7232791Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-13T06:11:26.7556817Z Removing includeIf entries pointing to credentials config files
+2026-12-13T06:11:26.7575798Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-13T06:11:26.7617691Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-13T06:11:26.8049842Z Print service container logs: 430ed0c0fc4d4497ae2abd824d4d84a6_postgres16alpine_25eb89
+2026-12-13T06:11:26.8055181Z ##[command]/usr/bin/docker logs --details be7aea41d0b75c4b6bbe83299227604483de61394366f2897287f87d8b73a0f5
+2026-12-13T06:11:26.8203254Z  sh: line 0: locale: not found
+2026-12-13T06:11:26.8204018Z  The files belonging to this database system will be owned by user "postgres".
+2026-12-13T06:11:26.8206964Z  This user must also own the server process.
+2026-12-13T06:11:26.8207528Z  
+2026-12-13T06:11:26.8208094Z  The database cluster will be initialized with locale "en_US.utf8".
+2026-12-13T06:11:26.8208800Z  The default database encoding has accordingly been set to "UTF8".
+2026-12-13T06:11:26.8209272Z  The default text search configuration will be set to "english".
+2026-12-13T06:11:26.8210115Z  
+2026-12-13T06:11:26.8210448Z  Data page checksums are disabled.
+2026-12-13T06:11:26.8210881Z  
+2026-12-13T06:11:26.8211238Z  fixing permissions on existing directory /var/lib/postgresql/data ... ok
+2026-12-13T06:11:26.8211664Z  creating subdirectories ... ok
+2026-12-13T06:11:26.8212013Z  selecting dynamic shared memory implementation ... posix
+2026-12-13T06:11:26.8212374Z  selecting default max_connections ... 100
+2026-12-13T06:11:26.8212688Z  selecting default shared_buffers ... 128MB
+2026-12-13T06:11:26.8213249Z  selecting default time zone ... UTC
+2026-12-13T06:11:26.8213543Z  creating configuration files ... ok
+2026-12-13T06:11:26.8213821Z  running bootstrap script ... ok
+2026-12-13T06:11:26.8214120Z  performing post-bootstrap initialization ... ok
+2026-12-13T06:11:26.8214435Z  syncing data to disk ... ok
+2026-12-13T06:11:26.8214665Z  
+2026-12-13T06:11:26.8214843Z  
+2026-12-13T06:11:26.8215073Z  Success. You can now start the database server using:
+2026-12-13T06:11:26.8215426Z  
+2026-12-13T06:11:26.8215671Z      pg_ctl -D /var/lib/postgresql/data -l logfile start
+2026-12-13T06:11:26.8215981Z  
+2026-12-13T06:11:26.8216563Z  waiting for server to start....2026-12-13 06:07:18.477 UTC [41] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+2026-12-13T06:11:26.8217376Z  2026-12-13 06:07:18.477 UTC [41] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+2026-12-13T06:11:26.8217932Z  2026-12-13 06:07:18.480 UTC [44] LOG:  database system was shut down at 2026-12-13 06:07:18 UTC
+2026-12-13T06:11:26.8218449Z  2026-12-13 06:07:18.484 UTC [41] LOG:  database system is ready to accept connections
+2026-12-13T06:11:26.8218823Z   done
+2026-12-13T06:11:26.8219008Z  server started
+2026-12-13T06:11:26.8219208Z  CREATE DATABASE
+2026-12-13T06:11:26.8219405Z  
+2026-12-13T06:11:26.8219577Z  
+2026-12-13T06:11:26.8219900Z  /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+2026-12-13T06:11:26.8220310Z  
+2026-12-13T06:11:26.8220680Z  waiting for server to shut down....2026-12-13 06:07:18.628 UTC [41] LOG:  received fast shutdown request
+2026-12-13T06:11:26.8221223Z  2026-12-13 06:07:18.629 UTC [41] LOG:  aborting any active transactions
+2026-12-13T06:11:26.8221831Z  2026-12-13 06:07:18.632 UTC [41] LOG:  background worker "logical replication launcher" (PID 47) exited with exit code 1
+2026-12-13T06:11:26.8222390Z  2026-12-13 06:07:18.633 UTC [42] LOG:  shutting down
+2026-12-13T06:11:26.8222962Z  2026-12-13 06:07:18.633 UTC [42] LOG:  checkpoint starting: shutdown immediate
+2026-12-13T06:11:26.8224912Z  2026-12-13 06:07:18.651 UTC [42] LOG:  checkpoint complete: wrote 935 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.014 s, sync=0.003 s, total=0.018 s; sync files=301, longest=0.001 s, average=0.001 s; distance=4355 kB, estimate=4355 kB; lsn=0/1949CE0, redo lsn=0/1949CE0
+2026-12-13T06:11:26.8226016Z  2026-12-13 06:07:18.659 UTC [41] LOG:  database system is shut down
+2026-12-13T06:11:26.8226359Z   done
+2026-12-13T06:11:26.8226550Z  server stopped
+2026-12-13T06:11:26.8226745Z  
+2026-12-13T06:11:26.8226987Z  PostgreSQL init process complete; ready for start up.
+2026-12-13T06:11:26.8227291Z  
+2026-12-13T06:11:26.8227838Z  2026-12-13 06:07:17.895 UTC [35] WARNING:  no usable system locales were found
+2026-12-13T06:11:26.8228332Z  initdb: warning: enabling "trust" authentication for local connections
+2026-12-13T06:11:26.8229046Z  initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+2026-12-13T06:11:26.8229919Z  2026-12-13 06:07:18.751 UTC [1] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+2026-12-13T06:11:26.8230584Z  2026-12-13 06:07:18.751 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-13T06:11:26.8231068Z  2026-12-13 06:07:18.751 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-13T06:11:26.8231708Z  2026-12-13 06:07:18.752 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+2026-12-13T06:11:26.8232262Z  2026-12-13 06:07:18.755 UTC [57] LOG:  database system was shut down at 2026-12-13 06:07:18 UTC
+2026-12-13T06:11:26.8232779Z  2026-12-13 06:07:18.760 UTC [1] LOG:  database system is ready to accept connections
+2026-12-13T06:11:26.8252530Z  2026-12-13 06:07:22.466 UTC [67] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8253405Z  2026-12-13 06:07:27.510 UTC [74] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8254077Z  2026-12-13 06:07:32.575 UTC [81] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8254534Z  2026-12-13 06:07:37.646 UTC [88] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8254959Z  2026-12-13 06:07:42.700 UTC [97] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8255375Z  2026-12-13 06:07:47.744 UTC [107] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8255808Z  2026-12-13 06:07:52.791 UTC [116] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8256220Z  2026-12-13 06:07:57.586 UTC [100] ERROR:  forced by F-16 test
+2026-12-13T06:11:26.8256687Z  2026-12-13 06:07:57.586 UTC [100] CONTEXT:  PL/pgSQL function f16_fail() line 1 at RAISE
+2026-12-13T06:11:26.8259170Z  2026-12-13 06:07:57.586 UTC [100] STATEMENT:  INSERT INTO "public"."RequestHistory" ("requestId","actorId","action","fromStatus","toStatus","comment","createdAt","onBehalfOfId") VALUES ($1,$2,CAST($3::text AS "public"."HistoryAction"),CAST($4::text AS "public"."RequestStatus"),CAST($5::text AS "public"."RequestStatus"),$6,$7,$8) RETURNING "public"."RequestHistory"."id", "public"."RequestHistory"."requestId", "public"."RequestHistory"."actorId", "public"."RequestHistory"."action"::text, "public"."RequestHistory"."fromStatus"::text, "public"."RequestHistory"."toStatus"::text, "public"."RequestHistory"."comment", "public"."RequestHistory"."createdAt", "public"."RequestHistory"."onBehalfOfId"
+2026-12-13T06:11:26.8261562Z  2026-12-13 06:07:57.661 UTC [100] ERROR:  forced by F-16 test
+2026-12-13T06:11:26.8262026Z  2026-12-13 06:07:57.661 UTC [100] CONTEXT:  PL/pgSQL function f16_fail() line 1 at RAISE
+2026-12-13T06:11:26.8264171Z  2026-12-13 06:07:57.661 UTC [100] STATEMENT:  INSERT INTO "public"."Notification" ("recipientId","requestId","actorId","type","createdAt") VALUES ($1,$2,$3,CAST($4::text AS "public"."NotificationType"),$5) RETURNING "public"."Notification"."id", "public"."Notification"."recipientId", "public"."Notification"."requestId", "public"."Notification"."actorId", "public"."Notification"."type"::text, "public"."Notification"."createdAt", "public"."Notification"."readAt"
+2026-12-13T06:11:26.8266201Z  2026-12-13 06:07:57.848 UTC [123] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8266623Z  2026-12-13 06:08:02.899 UTC [135] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8267073Z  2026-12-13 06:08:07.942 UTC [143] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8267495Z  2026-12-13 06:08:11.724 UTC [146] ERROR:  forced notification failure
+2026-12-13T06:11:26.8268008Z  2026-12-13 06:08:11.724 UTC [146] CONTEXT:  PL/pgSQL function f12_fail_insert() line 1 at RAISE
+2026-12-13T06:11:26.8269657Z  2026-12-13 06:08:11.724 UTC [146] STATEMENT:  INSERT INTO "public"."Notification" ("requestId","recipientId","type","actorId","createdAt") VALUES ($1,$2,CAST($3::text AS "public"."NotificationType"),$4,$5), ($6,$7,CAST($8::text AS "public"."NotificationType"),$9,$10), ($11,$12,CAST($13::text AS "public"."NotificationType"),$14,$15), ($16,$17,CAST($18::text AS "public"."NotificationType"),$19,$20)
+2026-12-13T06:11:26.8271038Z  2026-12-13 06:08:11.758 UTC [146] ERROR:  forced commit failure
+2026-12-13T06:11:26.8271512Z  2026-12-13 06:08:11.758 UTC [146] CONTEXT:  PL/pgSQL function f12_fail_commit() line 1 at RAISE
+2026-12-13T06:11:26.8271971Z  2026-12-13 06:08:11.758 UTC [146] STATEMENT:  COMMIT
+2026-12-13T06:11:26.8272378Z  2026-12-13 06:08:11.759 UTC [146] WARNING:  there is no transaction in progress
+2026-12-13T06:11:26.8273272Z  2026-12-13 06:08:11.777 UTC [146] ERROR:  forced notification failure
+2026-12-13T06:11:26.8273784Z  2026-12-13 06:08:11.777 UTC [146] CONTEXT:  PL/pgSQL function f12_fail_insert() line 1 at RAISE
+2026-12-13T06:11:26.8275531Z  2026-12-13 06:08:11.777 UTC [146] STATEMENT:  INSERT INTO "public"."Notification" ("recipientId","requestId","actorId","type","createdAt") VALUES ($1,$2,$3,CAST($4::text AS "public"."NotificationType"),$5) RETURNING "public"."Notification"."id", "public"."Notification"."recipientId", "public"."Notification"."requestId", "public"."Notification"."actorId", "public"."Notification"."type"::text, "public"."Notification"."createdAt", "public"."Notification"."readAt"
+2026-12-13T06:11:26.8277174Z  2026-12-13 06:08:11.797 UTC [146] ERROR:  forced commit failure
+2026-12-13T06:11:26.8277638Z  2026-12-13 06:08:11.797 UTC [146] CONTEXT:  PL/pgSQL function f12_fail_commit() line 1 at RAISE
+2026-12-13T06:11:26.8278102Z  2026-12-13 06:08:11.797 UTC [146] STATEMENT:  COMMIT
+2026-12-13T06:11:26.8278503Z  2026-12-13 06:08:11.797 UTC [146] WARNING:  there is no transaction in progress
+2026-12-13T06:11:26.8278948Z  2026-12-13 06:08:11.814 UTC [146] ERROR:  forced notification failure
+2026-12-13T06:11:26.8279432Z  2026-12-13 06:08:11.814 UTC [146] CONTEXT:  PL/pgSQL function f12_fail_insert() line 1 at RAISE
+2026-12-13T06:11:26.8281147Z  2026-12-13 06:08:11.814 UTC [146] STATEMENT:  INSERT INTO "public"."Notification" ("recipientId","requestId","actorId","type","createdAt") VALUES ($1,$2,$3,CAST($4::text AS "public"."NotificationType"),$5) RETURNING "public"."Notification"."id", "public"."Notification"."recipientId", "public"."Notification"."requestId", "public"."Notification"."actorId", "public"."Notification"."type"::text, "public"."Notification"."createdAt", "public"."Notification"."readAt"
+2026-12-13T06:11:26.8282960Z  2026-12-13 06:08:11.831 UTC [146] ERROR:  forced commit failure
+2026-12-13T06:11:26.8283489Z  2026-12-13 06:08:11.831 UTC [146] CONTEXT:  PL/pgSQL function f12_fail_commit() line 1 at RAISE
+2026-12-13T06:11:26.8283946Z  2026-12-13 06:08:11.831 UTC [146] STATEMENT:  COMMIT
+2026-12-13T06:11:26.8284344Z  2026-12-13 06:08:11.832 UTC [146] WARNING:  there is no transaction in progress
+2026-12-13T06:11:26.8284801Z  2026-12-13 06:08:12.988 UTC [155] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8285204Z  2026-12-13 06:08:18.031 UTC [166] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8285807Z  2026-12-13 06:08:23.076 UTC [177] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8286211Z  2026-12-13 06:08:28.121 UTC [186] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8286600Z  2026-12-13 06:08:31.363 UTC [188] ERROR:  forced by F-18 test
+2026-12-13T06:11:26.8287039Z  2026-12-13 06:08:31.363 UTC [188] CONTEXT:  PL/pgSQL function f18_fail() line 1 at RAISE
+2026-12-13T06:11:26.8288895Z  2026-12-13 06:08:31.363 UTC [188] STATEMENT:  INSERT INTO "public"."AuditEvent" ("action","actorId","targetType","targetId","contextJson","createdAt") VALUES (CAST($1::text AS "public"."AuditAction"),$2,$3,$4,$5,$6) RETURNING "public"."AuditEvent"."id", "public"."AuditEvent"."action"::text, "public"."AuditEvent"."actorId", "public"."AuditEvent"."targetType", "public"."AuditEvent"."targetId", "public"."AuditEvent"."contextJson", "public"."AuditEvent"."createdAt"
+2026-12-13T06:11:26.8290532Z  2026-12-13 06:08:31.393 UTC [188] ERROR:  forced by F-18 test
+2026-12-13T06:11:26.8290982Z  2026-12-13 06:08:31.393 UTC [188] CONTEXT:  PL/pgSQL function f18_fail() line 1 at RAISE
+2026-12-13T06:11:26.8292666Z  2026-12-13 06:08:31.393 UTC [188] STATEMENT:  INSERT INTO "public"."AuditEvent" ("action","actorId","targetType","targetId","contextJson","createdAt") VALUES (CAST($1::text AS "public"."AuditAction"),$2,$3,$4,$5,$6) RETURNING "public"."AuditEvent"."id", "public"."AuditEvent"."action"::text, "public"."AuditEvent"."actorId", "public"."AuditEvent"."targetType", "public"."AuditEvent"."targetId", "public"."AuditEvent"."contextJson", "public"."AuditEvent"."createdAt"
+2026-12-13T06:11:26.8294553Z  2026-12-13 06:08:31.429 UTC [188] ERROR:  forced by F-18 test
+2026-12-13T06:11:26.8295153Z  2026-12-13 06:08:31.429 UTC [188] CONTEXT:  PL/pgSQL function f18_fail() line 1 at RAISE
+2026-12-13T06:11:26.8297581Z  2026-12-13 06:08:31.429 UTC [188] STATEMENT:  INSERT INTO "public"."RequestHistory" ("requestId","actorId","action","fromStatus","toStatus","comment","createdAt","onBehalfOfId") VALUES ($1,$2,CAST($3::text AS "public"."HistoryAction"),CAST($4::text AS "public"."RequestStatus"),CAST($5::text AS "public"."RequestStatus"),$6,$7,$8) RETURNING "public"."RequestHistory"."id", "public"."RequestHistory"."requestId", "public"."RequestHistory"."actorId", "public"."RequestHistory"."action"::text, "public"."RequestHistory"."fromStatus"::text, "public"."RequestHistory"."toStatus"::text, "public"."RequestHistory"."comment", "public"."RequestHistory"."createdAt", "public"."RequestHistory"."onBehalfOfId"
+2026-12-13T06:11:26.8300005Z  2026-12-13 06:08:33.170 UTC [199] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8300519Z  2026-12-13 06:08:38.222 UTC [208] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8300934Z  2026-12-13 06:08:43.265 UTC [218] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8301342Z  2026-12-13 06:08:48.307 UTC [231] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8301741Z  2026-12-13 06:08:51.740 UTC [222] ERROR:  forced f13 history failure
+2026-12-13T06:11:26.8302224Z  2026-12-13 06:08:51.740 UTC [222] CONTEXT:  PL/pgSQL function f13_fail_history() line 1 at RAISE
+2026-12-13T06:11:26.8304918Z  2026-12-13 06:08:51.740 UTC [222] STATEMENT:  INSERT INTO "public"."RequestHistory" ("requestId","actorId","action","fromStatus","toStatus","comment","createdAt","onBehalfOfId") VALUES ($1,$2,CAST($3::text AS "public"."HistoryAction"),CAST($4::text AS "public"."RequestStatus"),CAST($5::text AS "public"."RequestStatus"),$6,$7,$8) RETURNING "public"."RequestHistory"."id", "public"."RequestHistory"."requestId", "public"."RequestHistory"."actorId", "public"."RequestHistory"."action"::text, "public"."RequestHistory"."fromStatus"::text, "public"."RequestHistory"."toStatus"::text, "public"."RequestHistory"."comment", "public"."RequestHistory"."createdAt", "public"."RequestHistory"."onBehalfOfId"
+2026-12-13T06:11:26.8307303Z  2026-12-13 06:08:53.351 UTC [240] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8307707Z  2026-12-13 06:08:58.395 UTC [247] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8308102Z  2026-12-13 06:09:03.439 UTC [254] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8308499Z  2026-12-13 06:09:08.484 UTC [266] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8308896Z  2026-12-13 06:09:13.528 UTC [275] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8309445Z  2026-12-13 06:09:13.943 UTC [268] ERROR:  duplicate key value violates unique constraint "Department_code_key"
+2026-12-13T06:11:26.8310021Z  2026-12-13 06:09:13.943 UTC [268] DETAIL:  Key (code)=(T15B) already exists.
+2026-12-13T06:11:26.8310819Z  2026-12-13 06:09:13.943 UTC [268] STATEMENT:  INSERT INTO "public"."Department" ("code","name","isActive","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5) RETURNING "public"."Department"."id"
+2026-12-13T06:11:26.8311946Z  2026-12-13 06:09:15.843 UTC [276] ERROR:  duplicate key value violates unique constraint "Department_code_key"
+2026-12-13T06:11:26.8312534Z  2026-12-13 06:09:15.843 UTC [276] DETAIL:  Key (code)=(T15H) already exists.
+2026-12-13T06:11:26.8313473Z  2026-12-13 06:09:15.843 UTC [276] STATEMENT:  INSERT INTO "public"."Department" ("code","name","isActive","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5) RETURNING "public"."Department"."id"
+2026-12-13T06:11:26.8314257Z  2026-12-13 06:09:18.571 UTC [284] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8314660Z  2026-12-13 06:09:23.616 UTC [291] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8315059Z  2026-12-13 06:09:28.660 UTC [300] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8315464Z  2026-12-13 06:09:33.703 UTC [308] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8315996Z  2026-12-13 06:09:38.744 UTC [316] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8316404Z  2026-12-13 06:09:43.788 UTC [324] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8316808Z  2026-12-13 06:09:48.832 UTC [332] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8317205Z  2026-12-13 06:09:53.876 UTC [340] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8317601Z  2026-12-13 06:09:58.921 UTC [349] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8317998Z  2026-12-13 06:10:03.963 UTC [356] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8318395Z  2026-12-13 06:10:09.009 UTC [365] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8318790Z  2026-12-13 06:10:14.053 UTC [373] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8319185Z  2026-12-13 06:10:19.105 UTC [381] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8319580Z  2026-12-13 06:10:24.150 UTC [391] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8319980Z  2026-12-13 06:10:29.194 UTC [400] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8320379Z  2026-12-13 06:10:34.243 UTC [408] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8320771Z  2026-12-13 06:10:39.287 UTC [421] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8321172Z  2026-12-13 06:10:44.332 UTC [429] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8321565Z  2026-12-13 06:10:49.387 UTC [437] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8321959Z  2026-12-13 06:10:54.443 UTC [444] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8322359Z  2026-12-13 06:10:59.501 UTC [451] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8322753Z  2026-12-13 06:11:04.564 UTC [458] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8323274Z  2026-12-13 06:11:09.655 UTC [466] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8323671Z  2026-12-13 06:11:14.774 UTC [472] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8324066Z  2026-12-13 06:11:19.822 UTC [479] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8324470Z  2026-12-13 06:11:24.872 UTC [486] FATAL:  role "root" does not exist
+2026-12-13T06:11:26.8330928Z Stop and remove container: 430ed0c0fc4d4497ae2abd824d4d84a6_postgres16alpine_25eb89
+2026-12-13T06:11:26.8336251Z ##[command]/usr/bin/docker rm --force be7aea41d0b75c4b6bbe83299227604483de61394366f2897287f87d8b73a0f5
+2026-12-13T06:11:27.0960415Z be7aea41d0b75c4b6bbe83299227604483de61394366f2897287f87d8b73a0f5
+2026-12-13T06:11:27.0996743Z Remove container network: github_network_42c752222afe45389e5696e9fd8fe897
+2026-12-13T06:11:27.1001685Z ##[command]/usr/bin/docker network rm github_network_42c752222afe45389e5696e9fd8fe897
+2026-12-13T06:11:27.1676246Z github_network_42c752222afe45389e5696e9fd8fe897
+2026-12-13T06:11:27.1765476Z Cleaning up orphan processes

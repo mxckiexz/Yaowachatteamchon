@@ -1,0 +1,64 @@
+Command: REHEARSAL_DB_URL=postgresql://<local user>@localhost:5432/pf_rehearsal scripts/f20-release-rehearsal.sh
+Commit: 635d0f74112fc9384c0a2a86fea4cd55d5870131 (staging) plus the new script scripts/f20-release-rehearsal.sh
+Date: 2026-12-13T06:09:44+00:00
+OS: Linux 6.18.44-fc-v1607
+Node: v22.23.5; Python: Python 3.13.18
+Database: new empty local PostgreSQL 16 database
+Scope: local rehearsal only; this is not the deployed migration job or the deployed smoke test
+
+Commit under test: 635d0f74112fc9384c0a2a86fea4cd55d5870131
+Production state rehearsed: migrations on origin/main (08d4ab4): 9
+Migrations in this release: 12
+
+1. Apply the migrations released on main and store existing rows
+The following migration(s) have been applied:
+All migrations have been successfully applied.
+Department|3|487c00cb332b37fa4ee5ba48dfdc640f
+User|3|00aff899a203df0d88ff7f94ed6ec9fd
+PurchaseRequest|1|1c1b42e3b99aa3cb62c5dd8fd2babbc7
+RequestHistory|1|cbbbec416b590de7d546126ae424ae50
+ApprovalStep|1|71dfb1ad1e611f61230a85a2aa3e0566
+Attachment|0|-
+Comment|0|-
+Notification|0|-
+
+2. Migration job command, first run (NODE_ENV=production): prisma migrate deploy && seed
+Applying migration `20261210130000_add_audit_event`
+Applying migration `20261211100000_add_delegation`
+Applying migration `20261211103000_add_delegation_audit_actions`
+The following migration(s) have been applied:
+All migrations have been successfully applied.
+Seeded demo accounts.
+job exit=0
+
+3. Existing rows are unchanged; only missing objects were added
+Department: existing rows changed or removed: 0; rows added: 1
+User: existing rows changed or removed: 0; rows added: 3
+PurchaseRequest: existing rows changed or removed: 0; rows added: 0
+RequestHistory: existing rows changed or removed: 0; rows added: 0
+ApprovalStep: existing rows changed or removed: 0; rows added: 0
+admin keeps its changed name and password hash: true
+deactivated demo requester stays deactivated with its hash: true
+IT department keeps its changed name: true
+demo accounts created because they were missing: malee@purchaseflow.test, nattapong@purchaseflow.test, somchai@purchaseflow.test
+new tables: AuditEvent, Delegation
+
+4. Migration job command, second run: nothing changes
+No pending migrations to apply.
+Seeded demo accounts.
+job exit=0
+second run: same count and checksum in every table
+
+5. Built server with NODE_ENV=production and APP_COMMIT=635d0f74112fc9384c0a2a86fea4cd55d5870131, then deploy/smoke_test.py
+GET /api/ready -> {"status":"ready","db":"connected"}
+GET /api/version -> {"commit":"635d0f74112fc9384c0a2a86fea4cd55d5870131"}
+PASS /api/health
+PASS /api/ready
+PASS /
+PASS /api/auth/me is protected (401 without a session)
+PASS /api/version matches the released commit
+PASS login and authenticated /api/auth/me
+PASS logout
+
+REHEARSAL PASSED (local only)
+exit=0

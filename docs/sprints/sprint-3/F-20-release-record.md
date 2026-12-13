@@ -1,0 +1,60 @@
+# F-20 release record (draft, not released)
+
+Status: **not ready**. No Sprint 3 release exists on `main`. This record is filled in as each step happens; a field that has not happened says so. It is the TEST-417 artifact for AC-417.
+
+## 1. Release identity
+
+| Field | Value |
+|---|---|
+| Release candidate | `staging` at `635d0f74112fc9384c0a2a86fea4cd55d5870131` (after PR #111) |
+| Release pull request (`staging` into `main`) | Not opened. Opening and merging it deploys immediately (`deploy.yml` runs on every push to `main`). |
+| Release commit on `main` | Not yet. |
+| Release tag | Not yet. |
+| Public URL | https://sad61263d-4d7hbszvwq-as.a.run.app |
+| Cloud Run revision serving the release | Not yet. The running revision was built from `b909a19` (1 December 2026). |
+| `/api/version` on the deployed service | Not yet recorded for a Sprint 3 release. |
+
+## 2. Production state before the release
+
+- The last deployment of `main` (`08d4ab4`, 9 December 2026, workflow run 48310473124) failed in the migration job execution `sad61263d-migrate-6jm58`; the log says only "The execution failed".
+- On 13 December 2026 the owner saw `/api/health` return 200 and `/api/ready` return 503 `{"status":"not_ready"}` on the revision built from `b909a19`.
+- `main` has no migration that `b909a19` lacks (`git diff b909a19..08d4ab4 -- server/prisma` is empty), so the failed job had no new migration to apply. Together with the old revision also failing readiness, this points to the database or its connection settings in the course environment, not to the code. This is an inference; the cause is not confirmed. It was reported to the teaching assistant.
+
+## 3. Pre-release checks on the release candidate
+
+| Criterion | Result | Evidence |
+|---|---|---|
+| AC-410 / TEST-410 | CI (`CI & Docker Build`, job `test-and-docker`) run on `staging` `635d0f7` by manual dispatch: see section 5. The criterion asks for CI on the release commit; it is met only if the merged `main` commit has the same tree. | `test-output/f20/TEST-410-ci-staging-635d0f7.txt` |
+| AC-411 / TEST-411 | Image build: the CI run above builds the production Dockerfile. A local build in this environment could not run because the Alpine package host is not reachable from it (`test-output/f20/TEST-411-local-docker-build-blocked.txt`). Starting the container and calling its health endpoints were not checked. **Partly covered.** | as listed |
+| AC-412 / TEST-412 | Local rehearsal only, **pending** on the deployment database: on a database in the state of `main` (9 migrations, existing rows, an administrator whose name and password were changed, a deactivated demo requester), the migration job command with `NODE_ENV=production` applied the 3 new migrations, changed or removed no existing row, kept the changed administrator, the deactivated account and the renamed department, and created only the 3 missing demo accounts and the missing department. A second run changed nothing. | `test-output/f20/TEST-412-415-local-rehearsal.txt`, `scripts/f20-release-rehearsal.sh` |
+| AC-413 / TEST-413 | Local rehearsal only, **pending** on the deployed service: the built server returned `/api/health` ok and `/api/ready` `{"status":"ready","db":"connected"}`. | same file |
+| AC-414 / TEST-414 | Local rehearsal only, **pending**: `/api/version` returned the full SHA given in `APP_COMMIT`, and `deploy/smoke_test.py` with `EXPECTED_COMMIT` passed. No Cloud Run revision exists for it. | same file |
+| AC-415 / TEST-415 | Local rehearsal only, **pending**: `/api/auth/me` without a session returned 401; sign-in, `/api/auth/me` and logout passed with a demo account and a password generated for that run (not stored). | same file |
+| AC-416 / TEST-416 | **Not ready**: no deployed release to test; partner UAT on the release has not happened. | none |
+| AC-417 / TEST-417 | **Not ready**: this record is incomplete until sections 1 and 4 are filled. | this file |
+| AC-418 / TEST-418 | **Pending**: the final PDF and video must name the same release commit; the PDF draft currently states that no release exists. | `docs/final/` |
+
+## 4. Release steps (to do once the deployment database works again)
+
+Each step below needs an explicit decision by the owner; a push or merge to `main` deploys.
+
+1. Confirm with the teaching assistant that the deployment database and its secret are fixed, and that `/api/ready` on the current revision returns 200.
+2. Open the release pull request `staging` into `main`; wait for `CI & Docker Build` to pass on it; record the run.
+3. Merge it. `deploy.yml` then runs CI again, builds the image tagged with the full commit SHA, runs the migration job (stops before the service update if it fails), updates the service, and runs `deploy/smoke_test.py` with `EXPECTED_COMMIT`.
+4. Record here: release commit, workflow run, migration job execution and result, Cloud Run revision, smoke output, and the `/api/version` response. Store raw outputs under `test-output/f20/`.
+5. Tag the release commit.
+6. Partner UAT on the deployed release (Thanwarat); record accepted, limited or not ready with the tested revision.
+7. Owner signs in on production to check the logged-in parts (the owner enters production passwords; they are never written here).
+8. Put the release commit in the PDF front page and the video, and run the secret check on both (AC-418).
+
+If the migration job fails again: the service is not updated (`deploy/release.sh` stops first), so the old revision keeps serving. Fix forward; database migrations are not rolled back. A rollback to an existing image uses the `deploy.yml` manual run with `image_tag`, which skips the migration and seed.
+
+## 5. CI on the release candidate
+
+See `test-output/f20/TEST-410-ci-staging-635d0f7.txt` (run, commit, job result and step results as returned by the GitHub API).
+
+## 6. Known limitations at this point
+
+- Production database unavailable; cause not confirmed (section 2).
+- The Sprint 3 features (F-13 to F-19) are not on the deployed service.
+- The open Definition of Done items of F-13, F-15, F-16 and F-19 listed in `results.md` and in Part C of the final report.
